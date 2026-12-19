@@ -1,0 +1,9 @@
+node_modules/
+public/
+out/
+src/metrics.json
+*.mp3
+*.wav
+*.m4a
+*.mp4
+__pycache__/

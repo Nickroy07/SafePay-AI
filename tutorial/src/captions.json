@@ -1,0 +1,135 @@
+[
+  {
+    "text": "बिल है दो सौ पैंतालीस रुपये का,",
+    "startMs": 770,
+    "endMs": 3420,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "लेकिन QR माँग रहा है ढाई सौ।",
+    "startMs": 3650,
+    "endMs": 6130,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "क्या आप ये पाँच रुपये का फ़र्क पकड़ पाते?",
+    "startMs": 6600,
+    "endMs": 9500,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "SafePay AI में QR Check खोलिए।",
+    "startMs": 10100,
+    "endMs": 12720,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "QR स्कैन कीजिए या उसकी फोटो डालिए।",
+    "startMs": 12820,
+    "endMs": 15620,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "अब बिल की रकम लिखिए।",
+    "startMs": 16500,
+    "endMs": 18130,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "फ़र्क है, तो स्क्रीन पर चेतावनी दिखेगी।",
+    "startMs": 18180,
+    "endMs": 21000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "अब AI Review में New payee चुनिए।",
+    "startMs": 21180,
+    "endMs": 24100,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "यहाँ स्कोर कम है, फिर भी एक चेतावनी है।",
+    "startMs": 25040,
+    "endMs": 28360,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "इस उदाहरण में पेयी ब्लैकलिस्टेड है।",
+    "startMs": 28460,
+    "endMs": 30790,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "इसलिए रुकिए और सही व्यक्ति से पुष्टि कीजिए।",
+    "startMs": 31100,
+    "endMs": 34450,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "GAN Lab में AI बाईस नकली इनपुट बनाता है।",
+    "startMs": 35090,
+    "endMs": 38680,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "“Try a single edit” दबाइए।",
+    "startMs": 39000,
+    "endMs": 41300,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "सिर्फ़ रकम की वैल्यू बदलेगी।",
+    "startMs": 41560,
+    "endMs": 43620,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "अब दोनों स्कोर साथ देखिए।",
+    "startMs": 44000,
+    "endMs": 46040,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "इस प्रयोग से आपका पिछला रिव्यू नहीं बदलता।",
+    "startMs": 46500,
+    "endMs": 49650,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "SafePay पैसे नहीं भेजता।",
+    "startMs": 50040,
+    "endMs": 52280,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "ये आपको फ़र्क समझने में मदद करता है।",
+    "startMs": 52350,
+    "endMs": 55000,
+    "timestampMs": null,
+    "confidence": null
+  },
+  {
+    "text": "भुगतान से पहले अपने UPI ऐप में नाम और रकम ज़रूर मिलाइए।",
+    "startMs": 55100,
+    "endMs": 59900,
+    "timestampMs": null,
+    "confidence": null
+  }
+]
