@@ -1,0 +1,43 @@
+name: Hindi tutorial preflight
+on:
+  push:
+    branches: [video/hindi-tutorial]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check tools and project
+        run: |
+          node -v && git --version
+          ls -la && ls -la tutorial
+          npm view remotion version
+          npm view @remotion/cli version
+          npm view @fontsource/noto-sans-devanagari version
+          command -v ffmpeg || true
+      - name: Capture actual UI
+        working-directory: tutorial
+        run: |
+          mkdir -p src public
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          node capture.cjs
+      - name: Check the blank studio and fonts
+        run: |
+          npx create-video@latest --yes --blank --no-tailwind studio-check
+          cd studio-check
+          npm i --no-fund --no-audit @fontsource/noto-sans-devanagari
+          ls node_modules/@fontsource/noto-sans-devanagari/files/*devanagari-700-normal.woff2
+          npx remotion studio --no-open --port=3366 > /tmp/safepay-studio.log 2>&1 &
+          for i in $(seq 1 35); do
+            if curl -fsS http://localhost:3366/ -o /tmp/studio.html; then echo "PASS Studio shell loaded"; break; fi
+            sleep 1
+          done
+          cat /tmp/safepay-studio.log | tail -10
