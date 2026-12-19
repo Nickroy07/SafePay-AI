@@ -27,7 +27,7 @@ jobs:
       - name: Render the Hindi walkthrough
         run: |
           mkdir -p out
-          npm run render > ../render.log 2>&1 || { tail -c 3500 ../render.log; exit 1; }
+          npm run render -- --muted > ../render.log 2>&1 || { tail -c 3500 ../render.log; exit 1; }
           tail -c 400 ../render.log
       - name: Prepare playback and inspect the exported film
         run: |
@@ -38,8 +38,7 @@ jobs:
           mv out/fast.mp4 out/SafePay-Hindi.mp4
           "$FF" -v error -ss 7.5 -i out/SafePay-Hindi.mp4 -frames:v 1 -q:v 2 -vf scale=1280:-2 out/SafePay-Hindi.jpg
           "$FP" -v error -show_entries stream=codec_name,width,height,sample_rate,duration,nb_frames -of json out/SafePay-Hindi.mp4
-          "$FF" -hide_banner -i out/SafePay-Hindi.mp4 -af volumedetect -f null - 2>&1 | tail -c 1500
-          for sec in 14 19 24 45; do
+          for sec in 7 15 23 32 40 45 56; do
             "$FF" -v error -ss "$sec" -i out/SafePay-Hindi.mp4 -frames:v 1 -q:v 4 -vf scale=800:-2 "$sec.jpg"
             base64 -w 4900 "$sec.jpg" | sed "s/^/UI_IMAGE $sec /"
           done
@@ -68,5 +67,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f -- docs/media/SafePay-Hindi.mp4 docs/media/SafePay-Hindi.jpg
-          git commit -m "Stage the Hindi tutorial and its poster"
+          git commit -m "Stage silent picture and poster for private audio mastering"
           git push origin HEAD:refs/heads/video/hindi-tutorial

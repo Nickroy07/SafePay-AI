@@ -1,6 +1,6 @@
 import React from "react";
 import {AbsoluteFill, Composition, Sequence, Easing, Img, staticFile, useCurrentFrame, useVideoConfig, interpolate, registerRoot} from "remotion";
-import {Audio} from '@remotion/media';
+
 import type {Caption} from '@remotion/captions';
 import '@fontsource/noto-sans-devanagari/700.css';
 import '@fontsource/noto-sans-devanagari/500.css';
@@ -74,7 +74,7 @@ function Screen({name,width=880,top=0,height=620,at=0,mark=-1,second=-1,switchAt
  </div>
 }
 function Bill(){
- const s=useSeconds(),show=tween(s,2.88,3.69),diff=tween(s,6.01,6.65);
+ const s=useSeconds(),show=tween(s,3.68,4.33),diff=tween(s,6.53,7.13);
  const a=tween(s,-.2,.6);
  return <>
   <Copy tag="NEEM STREET STORE" first="बिल कितना है?" accent="ज़रा मिलाइए।" note="पेमेंट की जल्दी में छोटी सी गलती छूट सकती है।"/>
@@ -90,7 +90,7 @@ function Scan(){
  const s=useSeconds();
  return <>
   <Copy tag="QR CHECK" first="स्कैन करें या" accent="फोटो डालें" note="खुद आज़माने के लिए नीचे “Try an example” चुनें।"/>
-  <Screen name="scan" width={890} height={365} top={504} mark={0} second={1} point={2.3} switchAt={4.2} y={319} paper="#f7f8f3"/>
+  <Screen name="scan" width={890} height={365} top={504} mark={0} second={1} point={3.04} switchAt={4.32} y={319} paper="#f7f8f3"/>
  </>
 }
 function Mismatch(){
@@ -110,8 +110,8 @@ function Review(){
 function Warning(){
  const s=useSeconds();
  return <>
-  {s<5.5?<Copy tag="MODEL SCORE  /  0.2593" first="स्कोर कम है," accent="फिर भी रुकें" note="इस उदाहरण में पेयी पर ब्लैकलिस्ट का फ़्लैग लगा है।" ink={gold}/>:<Copy tag="WHAT TO DO NEXT" first="पहले पहचान" accent="पक्की करें" note="जिसे पैसे भेज रहे हैं, उसके भरोसेमंद नंबर पर बात करें।"/>}
-  <Screen name="decision" width={905} height={538} y={233} top={0} mark={0} second={1} point={.6} switchAt={5.36}/>
+  {s<5.9?<Copy tag="MODEL SCORE  /  0.2593" first="स्कोर कम है," accent="फिर भी रुकें" note="इस उदाहरण में पेयी पर ब्लैकलिस्ट का फ़्लैग लगा है।" ink={gold}/>:<Copy tag="WHAT TO DO NEXT" first="पहले पहचान" accent="पक्की करें" note="जिसे पैसे भेज रहे हैं, उसके भरोसेमंद नंबर पर बात करें।"/>}
+  <Screen name="decision" width={905} height={538} y={233} top={0} mark={0} second={1} point={.6} switchAt={5.98}/>
  </>
 }
 function Lab(){
@@ -130,7 +130,7 @@ function Compare(){
  const s=useSeconds();
  return <>
   {s<5?<Copy tag="ORIGINAL  /  EDITED" first="दोनों स्कोर" accent="साथ देखें" note="वही मॉडल पहले और बाद के इनपुट को अलग-अलग जाँचता है।"/>:<Copy tag="GAN LAB  /  TEST ONLY" first="पुराना रिव्यू" accent="वही रहता है" note="यह स्कोर केवल प्रयोग के लिए है। इससे कोई भुगतान नहीं होता।"/>}
-  <Screen name="result" width={895} height={555} y={230} mark={0} second={1} point={1.6} switchAt={5}/>
+  <Screen name="result" width={895} height={555} y={230} mark={0} second={1} point={2.54} switchAt={5}/>
  </>
 }
 function Recap(){
@@ -159,7 +159,7 @@ function Film(){
   <Sequence name="Compare runs" from={41.5*fps} durationInFrames={8.5*fps}><Compare/></Sequence>
   <Sequence name="Before you pay" from={50*fps} durationInFrames={10*fps}><Recap/></Sequence>
   <Chrome/><HindiCaptions/>
-  <Audio src={staticFile('saath.wav')} volume={.66}/>
+
  </AbsoluteFill>
 }
 const Root=()=> <Composition id="SafePayHindi" component={Film} durationInFrames={1440} fps={24} width={1920} height={1080}/>;

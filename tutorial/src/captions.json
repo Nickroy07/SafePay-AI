@@ -1,134 +1,134 @@
 [
   {
     "text": "बिल है दो सौ पैंतालीस रुपये का,",
-    "startMs": 0,
-    "endMs": 3500,
+    "startMs": 770,
+    "endMs": 3420,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "लेकिन क्यू आर माँग रहा है ढाई सौ।",
-    "startMs": 3500,
-    "endMs": 6500,
+    "text": "लेकिन QR माँग रहा है ढाई सौ।",
+    "startMs": 3650,
+    "endMs": 6130,
     "timestampMs": null,
     "confidence": null
   },
   {
     "text": "क्या आप ये पाँच रुपये का फ़र्क पकड़ पाते?",
-    "startMs": 6500,
-    "endMs": 10000,
+    "startMs": 6600,
+    "endMs": 9500,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "सेफ़पे ए आई में क्यू आर चेक खोलिए।",
-    "startMs": 10000,
-    "endMs": 13000,
+    "text": "SafePay AI में QR Check खोलिए।",
+    "startMs": 10100,
+    "endMs": 12720,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "क्यू आर स्कैन कीजिए या उसकी फोटो डालिए।",
-    "startMs": 13000,
-    "endMs": 16500,
+    "text": "QR स्कैन कीजिए या उसकी फोटो डालिए।",
+    "startMs": 12820,
+    "endMs": 15620,
     "timestampMs": null,
     "confidence": null
   },
   {
     "text": "अब बिल की रकम लिखिए।",
     "startMs": 16500,
-    "endMs": 18500,
+    "endMs": 18130,
     "timestampMs": null,
     "confidence": null
   },
   {
     "text": "फ़र्क है, तो स्क्रीन पर चेतावनी दिखेगी।",
-    "startMs": 18500,
+    "startMs": 18180,
     "endMs": 21000,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "अब ए आई रिव्यू में न्यू पेयी चुनिए।",
-    "startMs": 21000,
-    "endMs": 25000,
+    "text": "अब AI Review में New payee चुनिए।",
+    "startMs": 21180,
+    "endMs": 24100,
     "timestampMs": null,
     "confidence": null
   },
   {
     "text": "यहाँ स्कोर कम है, फिर भी एक चेतावनी है।",
-    "startMs": 25000,
-    "endMs": 28500,
+    "startMs": 25040,
+    "endMs": 28360,
     "timestampMs": null,
     "confidence": null
   },
   {
     "text": "इस उदाहरण में पेयी ब्लैकलिस्टेड है।",
-    "startMs": 28500,
-    "endMs": 31500,
+    "startMs": 28460,
+    "endMs": 30790,
     "timestampMs": null,
     "confidence": null
   },
   {
     "text": "इसलिए रुकिए और सही व्यक्ति से पुष्टि कीजिए।",
-    "startMs": 31500,
-    "endMs": 35000,
+    "startMs": 31100,
+    "endMs": 34450,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "गैन लैब में ए आई बाईस नकली इनपुट बनाता है।",
-    "startMs": 35000,
-    "endMs": 39000,
+    "text": "GAN Lab में AI बाईस नकली इनपुट बनाता है।",
+    "startMs": 35090,
+    "endMs": 38680,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "ट्राय अ सिंगल एडिट दबाइए।",
+    "text": "“Try a single edit” दबाइए।",
     "startMs": 39000,
-    "endMs": 41500,
+    "endMs": 41300,
     "timestampMs": null,
     "confidence": null
   },
   {
     "text": "सिर्फ़ रकम की वैल्यू बदलेगी।",
-    "startMs": 41500,
-    "endMs": 44000,
+    "startMs": 41560,
+    "endMs": 43620,
     "timestampMs": null,
     "confidence": null
   },
   {
     "text": "अब दोनों स्कोर साथ देखिए।",
     "startMs": 44000,
-    "endMs": 46500,
+    "endMs": 46040,
     "timestampMs": null,
     "confidence": null
   },
   {
     "text": "इस प्रयोग से आपका पिछला रिव्यू नहीं बदलता।",
     "startMs": 46500,
-    "endMs": 50000,
+    "endMs": 49650,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "सेफ़पे पैसे नहीं भेजता।",
-    "startMs": 50000,
-    "endMs": 52500,
+    "text": "SafePay पैसे नहीं भेजता।",
+    "startMs": 50040,
+    "endMs": 52280,
     "timestampMs": null,
     "confidence": null
   },
   {
     "text": "ये आपको फ़र्क समझने में मदद करता है।",
-    "startMs": 52500,
-    "endMs": 55500,
+    "startMs": 52350,
+    "endMs": 55000,
     "timestampMs": null,
     "confidence": null
   },
   {
-    "text": "भुगतान से पहले अपने यूपीआई ऐप में नाम और रकम ज़रूर मिलाइए।",
-    "startMs": 55500,
-    "endMs": 60000,
+    "text": "भुगतान से पहले अपने UPI ऐप में नाम और रकम ज़रूर मिलाइए।",
+    "startMs": 55100,
+    "endMs": 59900,
     "timestampMs": null,
     "confidence": null
   }
