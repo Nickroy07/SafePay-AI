@@ -1,71 +1,38 @@
-name: SafePay Hindi video
+name: Stage the public SafePay tutorial
 on:
   push:
     branches: [video/hindi-tutorial]
 permissions:
   contents: read
 jobs:
-  film:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
-    defaults:
-      run:
-        working-directory: tutorial
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install render tools
+      - name: Verify the final public MP4
         run: |
-          npm install --no-audit --no-fund
-          npx remotion browser ensure
-      - name: Capture the example and compose music
-        run: npm run prepareAssets
-      - name: Render the Hindi walkthrough
-        run: |
-          mkdir -p out
-          npm run render -- --muted > ../render.log 2>&1 || { tail -c 3500 ../render.log; exit 1; }
-          tail -c 400 ../render.log
-      - name: Prepare playback and inspect the exported film
-        run: |
-          FF=node_modules/@ffmpeg-installer/linux-x64/ffmpeg
-          FP=node_modules/@ffprobe-installer/linux-x64/ffprobe
-          chmod +x "$FF" "$FP"
-          "$FF" -v error -y -i out/SafePay-Hindi.mp4 -c copy -movflags +faststart out/fast.mp4
-          mv out/fast.mp4 out/SafePay-Hindi.mp4
-          "$FF" -v error -ss 7.5 -i out/SafePay-Hindi.mp4 -frames:v 1 -q:v 2 -vf scale=1280:-2 out/SafePay-Hindi.jpg
-          "$FP" -v error -show_entries stream=codec_name,width,height,sample_rate,duration,nb_frames -of json out/SafePay-Hindi.mp4
-          for sec in 7 15 23 32 40 45 56; do
-            "$FF" -v error -ss "$sec" -i out/SafePay-Hindi.mp4 -frames:v 1 -q:v 4 -vf scale=800:-2 "$sec.jpg"
-            base64 -w 4900 "$sec.jpg" | sed "s/^/UI_IMAGE $sec /"
-          done
-          ls -lh out
+          curl -fsSL --retry 3 -o SafePay-Hindi.mp4 'https://d2ol7oe51mr4n9.cloudfront.net/user_3NJMY1sesVao88EbCHxifCRxwCg/c3942712-9e15-4547-afa9-ac766a354cce.mp4'
+          echo 'a2aef1ab04da0a6a91fb0900758b840312fd2079a540a1dbb84e0268367f8672  SafePay-Hindi.mp4' | sha256sum -c -
+          file SafePay-Hindi.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: hindi-film
-          path: |
-            tutorial/out/SafePay-Hindi.mp4
-            tutorial/out/SafePay-Hindi.jpg
-          if-no-files-found: error
-          retention-days: 2
+          name: public-film
+          path: SafePay-Hindi.mp4
+          retention-days: 1
   stage:
+    needs: verify
     runs-on: ubuntu-latest
-    needs: film
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: hindi-film
+          name: public-film
           path: docs/media
-      - name: Stage only the two rendered files on this video branch
+      - name: Stage the verified publication copy
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f -- docs/media/SafePay-Hindi.mp4 docs/media/SafePay-Hindi.jpg
-          git commit -m "Stage silent picture and poster for private audio mastering"
+          git add -f -- docs/media/SafePay-Hindi.mp4
+          git commit -m "Stage the full Hindi video for GitHub Pages"
           git push origin HEAD:refs/heads/video/hindi-tutorial
