@@ -29,20 +29,19 @@ console.log('PASS no silent clamping & no raw float HTML attributes');
 // 2. Amount validation regression tests (zero raw 16-decimal floats in errors)
 const base = rows[0];
 const withAmt = a => [a, ...base.slice(1)];
-for (const okAmt of [0.01, 1, 36.91, 250.00, 315.75, 1221.16, 4500, LIMITS[0][0], LIMITS[0][1]]) {
+for (const okAmt of [0.01, 1, 36.91, 250.00, 315.75, 1221.16, 4500, LIMITS[0][0], LIMITS[0][1], 5000, 10000, 50000, 100000, 1000000]) {
   const scaled = transform(withAmt(okAmt));
   assert.equal(scaled.length, 22);
   assert.ok(scaled[0] >= 0 && scaled[0] <= 1, `scaled amount out of [0,1] for ${okAmt}`);
+  if (okAmt > LIMITS[0][1]) assert.equal(scaled[0], 1, `high-value amount ${okAmt} should map to upper training boundary 1.0`);
 }
 for (const [badAmt, re] of [
   [0, /positive/i],
   [-10, /positive/i],
   [-0.01, /positive/i],
-  [0.001, /minimum/i],
-  [4748, /outside.*domain/i],
-  [5000, /outside.*domain/i],
-  [10000, /outside.*domain/i],
-  [100000, /outside.*domain/i],
+  [0.001, /at least/i],
+  [1000001, /exceeds.*limit/i],
+  [1e9, /exceeds.*limit/i],
   [NaN, /valid number/i],
   [Infinity, /valid number/i],
   ['', /valid number/i],

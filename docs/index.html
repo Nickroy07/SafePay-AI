@@ -365,7 +365,7 @@ body[data-view="home"] header{position:fixed;left:0;right:0;top:0;z-index:40;wid
 <div class="layout"><form class="panel" id="form" novalidate>
 <div class="spaced"><h2>Payment details</h2><span id="mode" class="mode-pill">Demo / synthetic</span></div>
 <div id="samples"><button type="button">Verified payee</button><button type="button">New payee</button><button type="button">Flagged payee</button></div>
-<p class="note" style="margin:0 0 8px">Demo scenarios load synthetic rows from the upstream research dataset — never real bank records. Model training covers amounts up to about <strong>₹4,747</strong>; higher amounts safely abstain.</p>
+<p class="note" style="margin:0 0 8px">Demo scenarios load synthetic rows from the upstream research dataset — never real bank records. Amounts from <strong>₹0.01 to ₹10,00,000</strong> are accepted; amounts above ~₹4,747 trigger an explicit high-value warning.</p>
 <div id="basic" class="fields"></div>
 <details id="more"><summary>14 additional signals · review defaults &amp; definitions</summary><p class="note">The model needs all 22 scaled features. These defaults come from the selected demo scenario unless edited. Exact time windows are undocumented by the upstream dataset. Device, account and location data are never collected automatically.</p><div class="fields" id="extra"></div></details>
 <p class="note" style="margin-bottom:14px">Use feature values only. Never enter UPI PINs, OTPs, passwords, account numbers or raw UPI IDs.</p>
@@ -403,8 +403,9 @@ const UPSTREAM='https://raw.githubusercontent.com/Shabopp/FraudDetectionUsingGAN
 const JSDELIVR='https://cdn.jsdelivr.net/gh/Shabopp/FraudDetectionUsingGAN@'+REF+'/AI_model_server_Flask/best_rf_model%20%281%29.pkl';
 const RESULT_STATES={low:'Low observed risk',elevated:'Elevated risk signals',insufficient:'Insufficient information',unavailable:'AI unavailable'};
 const FIELD_LABELS=['Amount (₹)','Frequency','Recipient status','Recipient blacklisted','Device flag','VPN or proxy','Location category','Behaviour metric','Time since last payment','Social trust score','Account age','High-risk time','Prior fraud flag','Inconsistent location','Normalised amount','Context anomaly','Fraud complaints','Merchant mismatch','Daily limit exceeded','Recent high value'];
+const UI_MAX_INR=1000000;
 const FIELD_META=[
- {unit:'INR',hint:'Raw transaction amount in ₹ (supported model range: ₹0.01 to ₹4,747).',minText:'₹0.01',maxText:'₹4,747'},
+ {unit:'INR',hint:'Enter UPI payment amount (₹0.01 to ₹10,00,000). Amounts above ~₹4,747 run at the model ceiling with a high-value warning.',minText:'₹0.01',maxText:'₹10,00,000'},
  {unit:'count',hint:'Whole number of recent payments (0–13; window undocumented upstream).',minText:'0',maxText:'13'},
  {unit:'category',hint:'Payee classification from the synthetic schema.'},
  {unit:'binary',hint:'Self-reported blacklist indicator (No/Yes).'},
@@ -437,8 +438,8 @@ function transform(row){
     if(x===''||x===null||x===undefined||typeof x!=='number'||!Number.isFinite(x))fail(label+': enter a valid number',i);
     if(i===0){
       if(x<=0)fail('Amount (₹): enter a positive payment amount greater than ₹0.',i);
-      if(x<min)fail('Amount (₹) is below the experimental model\'s supported minimum (about ₹0.01). SafePay abstained instead of guessing.',i);
-      if(x>max)fail('Amount (₹'+(x.toLocaleString('en-IN',{maximumFractionDigits:2}))+') is outside the experimental model\'s supported domain (up to about ₹4,747). SafePay abstained rather than extrapolating.',i);
+      if(x<min)fail('Amount (₹) must be at least ₹0.01.',i);
+      if(x>UI_MAX_INR)fail('Amount (₹'+x.toLocaleString('en-IN',{maximumFractionDigits:2})+') exceeds the supported UPI review limit (₹10,00,000). Verify directly with your bank.',i);
       return;
     }
     if((max===1||i===1||i===16)&&!Number.isInteger(x))fail(label+': must be a whole number.',i);
@@ -447,8 +448,10 @@ function transform(row){
       fail(label+': value is outside the model\'s supported domain ('+rangeTxt+'). SafePay abstained.',i);
     }
   });
-  return [...NUMERIC.map(i=>(row[i]-LIMITS[i][0])/(LIMITS[i][1]-LIMITS[i][0])),
-    +(row[2]==='suspicious'),+(row[2]==='verified'),+(row[6]==='normal'),+(row[6]==='unusual')];
+  return [...NUMERIC.map(i=>{
+    const v=(row[i]-LIMITS[i][0])/(LIMITS[i][1]-LIMITS[i][0]);
+    return i===0?Math.min(1,Math.max(0,v)):v;
+  }),+(row[2]==='suspicious'),+(row[2]==='verified'),+(row[6]==='normal'),+(row[6]==='unusual')];
 }
 function validate(x){
   if(!Array.isArray(x)||x.length!==22||!x.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1))throw Error('Expected 22 finite scaled values between 0 and 1');
@@ -631,20 +634,21 @@ function getAISignals(item){
  return grouped.map((v,i)=>({i,v,name:names[i],desc:plainDesc[i]})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,3);
 }
 function render(item,id){
- const {res,features,row}=item;
- const elevated=res.prediction[0]===1,tone=elevated?'#ffab89':'#8ce9ca';
+ const {res,features,row,amountOOD}=item;
+ const elevated=res.prediction[0]===1||!!amountOOD,tone=elevated?'#ffab89':'#8ce9ca';
  const stateLabel=elevated?RESULT_STATES.elevated:RESULT_STATES.low;
  const top=getAISignals(item);
  const signal=top.map(({name,desc,v})=>'<div class="signal"><span>'+esc(name)+'<span class="signal-desc">'+esc(desc)+'</span></span><b style="color:'+(v>0?'#ffab89':'#8ce9ca')+'">'+(v>=0?'+':'')+v.toFixed(3)+'</b></div>').join('');
  const ruleFlags=[];
  if(row){
+  if(amountOOD)ruleFlags.push('High-value payment (₹'+Number(row[0]).toLocaleString('en-IN',{maximumFractionDigits:2})+') exceeds synthetic training ceiling (~₹4,747). Model score was evaluated with amount fixed at its upper training boundary (1.0); verify independently.');
   if(row[3]===1)ruleFlags.push('Recipient blacklisted flag is set to Yes.');
   if(row[2]==='suspicious')ruleFlags.push('Recipient status is marked suspicious.');
   if(row[12]===1)ruleFlags.push('Prior fraud flag is set to Yes.');
  }
- const ruleBlock=row?'<div class="line"><h3>Transparent rule-based checks</h3>'+(ruleFlags.length?'<p class="note" style="color:#ffab89">'+esc(ruleFlags.join(' '))+'</p>':'<p class="note">No self-reported payee warning flags are set in the form.</p>')+'<p class="note">Rule-based checks are separate from the Random Forest model.</p></div>':'';
- $(id).innerHTML='<div id="readout'+id+'"><small>'+(row?'Transaction':'GAN output')+' &nbsp; / &nbsp; 100 trees &nbsp; / &nbsp; '+esc(res.version||MODEL_VERSION)+'</small><div class="spaced"><h2 style="color:'+tone+'">'+stateLabel+'</h2><b id="reading'+id+'" style="font-size:32px;letter-spacing:-1px">'+res.score.toFixed(4)+'</b></div><p class="note">Uncalibrated mean class-1 leaf score (threshold &gt; 0.50) · verified via '+esc(res.source||'SHA-256')+(item.timestamp?' · '+esc(fmtTime(item.timestamp)):'')+'</p>'+grid(res.scores)+'<div class="spaced legend"><span style="color:#8ce9ca">■ Class 0</span><span style="color:#f7dca8">■ Mixed leaf</span><span style="color:#ffab89">■ Class 1</span></div><div class="line"><h3>Model-based contributing signals</h3>'+signal+'<p class="note">These describe how the 100 trees split the provided inputs — <strong>not</strong> the actual cause of a transaction or proof of wrongdoing.</p></div>'+ruleBlock+'<p class="line">'+(!row?'Generated features are synthetic research vectors only.':ruleFlags.length?'Warning flags are present even if the model score is low. Verify the recipient independently.':elevated?'Review the payment details and verify the recipient independently before taking action.':'A low observed score does not verify the recipient. Independently confirm recipient name and amount in your UPI app.')+'</p><p class="note">Synthetic, rule-labelled training data · not a calibrated fraud probability · never approves or blocks payments</p><button class="json">Download features JSON ↓</button></div>';
- $(id).querySelector('.json').onclick=()=>download('safepay-input.json',JSON.stringify({modelVersion:res.version||MODEL_VERSION,timestamp:item.timestamp||new Date().toISOString(),state:stateLabel,features}),'application/json');
+ const ruleBlock=row?'<div class="line"><h3>Transparent rule-based checks</h3>'+(ruleFlags.length?'<p class="note" style="color:#ffab89">'+esc(ruleFlags.join(' '))+'</p>':'<p class="note">No self-reported payee or high-value warning flags are set.</p>')+'<p class="note">Rule-based checks are separate from the Random Forest model.</p></div>':'';
+ $(id).innerHTML='<div id="readout'+id+'"><small>'+(row?'Transaction':'GAN output')+' &nbsp; / &nbsp; 100 trees &nbsp; / &nbsp; '+esc(res.version||MODEL_VERSION)+'</small><div class="spaced"><h2 style="color:'+tone+'">'+stateLabel+'</h2><b id="reading'+id+'" style="font-size:32px;letter-spacing:-1px">'+res.score.toFixed(4)+'</b></div><p class="note">Uncalibrated mean class-1 leaf score (threshold &gt; 0.50) · verified via '+esc(res.source||'SHA-256')+(item.timestamp?' · '+esc(fmtTime(item.timestamp)):'')+(amountOOD?' · <strong>high-value rule escalated</strong>':'')+'</p>'+grid(res.scores)+'<div class="spaced legend"><span style="color:#8ce9ca">■ Class 0</span><span style="color:#f7dca8">■ Mixed leaf</span><span style="color:#ffab89">■ Class 1</span></div><div class="line"><h3>Model-based contributing signals</h3>'+signal+'<p class="note">These describe how the 100 trees split the provided inputs — <strong>not</strong> the actual cause of a transaction or proof of wrongdoing.</p></div>'+ruleBlock+'<p class="line">'+(!row?'Generated features are synthetic research vectors only.':ruleFlags.length?'Warning flags are present even if the raw model score is low. Verify the recipient and exact amount independently.':elevated?'Review the payment details and verify the recipient independently before taking action.':'A low observed score does not verify the recipient. Independently confirm recipient name and amount in your UPI app.')+'</p><p class="note">Synthetic, rule-labelled training data · not a calibrated fraud probability · never approves or blocks payments</p><button class="json">Download features JSON ↓</button></div>';
+ $(id).querySelector('.json').onclick=()=>download('safepay-input.json',JSON.stringify({modelVersion:res.version||MODEL_VERSION,timestamp:item.timestamp||new Date().toISOString(),state:stateLabel,amountOOD:!!amountOOD,features}),'application/json');
 }
 function pushHistory(entry){
  if(playing)return;
@@ -654,7 +658,9 @@ function pushHistory(entry){
 function analyse(row,x){
  if(!predict){unavailablePanel(row?'output':'genResult',lastModelErr||'Classifier unavailable');return}
  const ts=new Date().toISOString();
- const res=predict(x),item={kind:row?'review':'gan',features:x,row,res,timestamp:ts,index:row?activeSample:-1,state:res.prediction[0]?RESULT_STATES.elevated:RESULT_STATES.low,modelVersion:res.version||MODEL_VERSION};
+ const amountOOD=!!(row&&row[0]>LIMITS[0][1]);
+ const res=predict(x),elevated=res.prediction[0]===1||amountOOD;
+ const item={kind:row?'review':'gan',features:x,row,res,amountOOD,timestamp:ts,index:row?activeSample:-1,state:elevated?RESULT_STATES.elevated:RESULT_STATES.low,modelVersion:res.version||MODEL_VERSION};
  if(row)lastAI=item;
  pushHistory(item);
  const id=row?'output':'genResult';render(item,id);
@@ -1169,15 +1175,17 @@ $('toReview').onclick=()=>{location.hash='review'};
 $('copyAmtToReview').onclick=()=>{
  if(!requestData||requestData.amount===null)return;
  const val=(requestData.amount/100);
- // Never clamp or alter the real amount — let transform() safely abstain if out of domain.
+ // Never clamp or alter the real amount — carry exact INR value into AI Review.
  $('f0').value=val.toFixed(2);
  activeSample=-1;$('mode').textContent='User-edited values';$('mode').classList.add('edited');
  clearFieldErrors();
  location.hash='review';
- if(val<LIMITS[0][0]||val>LIMITS[0][1]){
-  const w='Copied exact QR amount (₹'+val.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'), which is outside the experimental model\'s supported domain (up to ~₹4,747). Running analysis will safely return Insufficient information.';
+ if(val>UI_MAX_INR){
+  const w='Copied exact QR amount (₹'+val.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'), which exceeds the ₹10,00,000 review limit.';
   $('problem').textContent=w;
   markFieldError(0,w);
+ }else if(val>LIMITS[0][1]){
+  $('problem').textContent='High-value QR amount (₹'+val.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+') copied. Click Analyse transaction — the model runs at its upper training boundary with an explicit high-value warning.';
  }
 };
 $('independentCheck').addEventListener('change',()=>compareRequest(false));
