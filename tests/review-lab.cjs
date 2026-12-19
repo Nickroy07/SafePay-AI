@@ -47,7 +47,7 @@ async function check(browser, base, width) {
   const savedReview = await text('#output');
   await page.click('nav a[href="#generator"]');
   await page.locator('#labEditor').waitFor();
-  
+
   const original = await page.inputValue('#features');
   const originalRow = JSON.parse(original);
   assert.equal(originalRow.length, 22);
@@ -67,7 +67,6 @@ async function check(browser, base, width) {
   assert.deepEqual(JSON.parse(await page.inputValue('#features')), Array(22).fill(.25));
   await page.click('#scoreGen');
   assert.match(await text('#genResult'), /22 of 22 inputs changed/);
-  
   assert.match(await text('#genResult'), /How is this different/);
   await fit();
   await page.click('#labTabs button:first-child');
