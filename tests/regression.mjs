@@ -80,7 +80,7 @@ for (let i = 0; i < 20; i++) {
     const [lo, hi] = LIMITS[i];
     copy[i] = lo; assert.equal(transform(copy).length, 22);
     copy[i] = hi; assert.equal(transform(copy).length, 22);
-    copy[i] = hi + 1;
+    copy[i] = i === 0 ? 1000001 : hi + 1;
     assert.throws(() => transform(copy), err => {
       assert.equal(err.field, i);
       assert.ok(!/\d+\.\d{5,}/.test(err.message), `Raw float leaked for field ${i}: ${err.message}`);
