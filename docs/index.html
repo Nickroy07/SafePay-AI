@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com https://d2ol7oe51mr4n9.cloudfront.net; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://d2ol7oe51mr4n9.cloudfront.net">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com https://d2ol7oe51mr4n9.cloudfront.net; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://d2ol7oe51mr4n9.cloudfront.net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
-<title>SafePay AI · UPI QR checker &amp; transaction review</title><meta name="description" content="Inspect UPI payment QR codes on your device, compare amounts and recipient IDs, and explore SafePay’s experimental fraud model."><script defer src="vendor/jsqr-1.4.0.js"></script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 42'%3E%3Cpath fill='%23006654' d='M2 7 20 1 38 7V20Q36 33 20 41Q4 33 2 20Z'/%3E%3Cpath d='m10 20 7 7 14-15' stroke='white' fill='none' stroke-width='4'/%3E%3C/svg%3E"><title>SafePay AI · UPI QR checker &amp; transaction review</title><meta name="description" content="Inspect UPI payment QR codes on your device, compare amounts and recipient IDs, and explore SafePay’s experimental fraud model."><script defer src="vendor/jsqr-1.4.0.js"></script>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#112e2e;--dim:#506664;--leaf:#006654;--bg:#f4f6f2;--edge:#d5dfda;--aqua:#8ce9ca}
@@ -484,6 +484,18 @@ body[data-view=tutorial] header{flex-wrap:wrap}
 @media(max-width:520px){.studio .intro .hiGuide{grid-column:1/-1;margin:0}}
 
 .hiIntro>div{min-width:0}.hiIntro h1,.hiChapters h2,.hiFoot summary{letter-spacing:0}.hiIntro p{line-height:1.7}.hiSave{flex:none}#tutorial .hiEyebrow{letter-spacing:.04em}#hiChapters button,.hiFoot p,.hiTry,.hiSave{letter-spacing:0}#hiChapters button{border-radius:10px}
+
+@font-face{font-family:SafePayHindi;src:url("vendor/devanagari-500.woff2") format("woff2");font-weight:100 550;font-display:swap;unicode-range:U+0900-097F,U+A8E0-A8FF}
+@font-face{font-family:SafePayHindi;src:url("vendor/devanagari-700.woff2") format("woff2");font-weight:551 900;font-display:swap;unicode-range:U+0900-097F,U+A8E0-A8FF}
+#tutorial,#tutorial :is(h1,h2,button,p,summary,a),body a[lang=hi],#home .m-cta a[lang=hi]{font-family:SafePayHindi,'Segoe UI',system-ui,sans-serif}
+#tutorial .hiChapters h2{margin:0 0 6px}
+#tutorial .hiChapters button{background-color:white}
+#tutorial #hiChapters button[aria-current=true],#tutorial #hiChapters button:hover{background-color:#eaf2ff}
+#tutorial .hiIntro h1{line-height:1.35}
+#tutorial .hiIntro p{margin:0}
+#tutorial .hiSave,#tutorial .hiTry{padding-top:14px;padding-bottom:10px}
+#tutorial .hiFoot summary{font-size:16px}
+#tutorial{scroll-margin-top:100px}
 </style></head>
 <body>
 <div class="m-boot" id="mBoot" hidden><div class="m-bar"><i id="mBootBar"></i></div><p id="mBootPct">LOADING 0%</p></div>
@@ -1751,6 +1763,7 @@ function route(page){
  showTab(tab);
  if(tab!=='scan'){stopReader();paste(false)}
  if(tab!=='tutorial'&&!hiMovie.paused)hiMovie.pause();
+ if(tab==='tutorial'&&hiMovie.preload==='none')hiMovie.preload='metadata';
  if(tab!=='scan'&&tab!=='home'&&tab!=='tutorial'&&!started)init();
  if(tab==='history')historyView();
   if(tab==='generator'&&!vector&&!playing&&!$('draw').disabled)$('draw').onclick();
