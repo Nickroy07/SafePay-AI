@@ -496,6 +496,38 @@ body[data-view=tutorial] header{flex-wrap:wrap}
 #tutorial .hiSave,#tutorial .hiTry{padding-top:14px;padding-bottom:10px}
 #tutorial .hiFoot summary{font-size:16px}
 #tutorial{scroll-margin-top:100px}
+
+/* Tutorial access and overlay transport */
+header nav .tutorialLink{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#1858ce;border:1px solid #1858ce;border-radius:999px;color:#fff;font-size:14px;line-height:1.2;font-weight:650;white-space:nowrap;padding:9px 14px}
+header nav .tutorialLink:is(:hover,:focus-visible,[aria-current=page]){background:#103e9f;color:white;border-color:#103e9f}
+header nav .tutorialLink svg{width:14px;height:14px;fill:currentColor}
+header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:3px}
+.hiFrame{position:relative}
+#hiPlay{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(54px,6vw,78px);aspect-ratio:1;border-radius:50%;padding:0;border:3px solid #fff;background:#1459d6;color:white;box-shadow:0 0 0 6px #ffffff38,0 5px 22px #001d5499;touch-action:manipulation}
+#hiPlay svg{fill:currentColor;width:48%;height:48%;margin-left:5%}
+#hiPlay:hover,#hiPlay:focus-visible{background:#0647bd;outline:3px solid #83eddf;outline-offset:4px}
+#hiPlay:active{transform:translate(-50%,-50%) scale(.95)}
+@media(max-width:1220px){
+ body header{flex-wrap:wrap}
+ body header nav{order:3;flex-basis:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ body[data-view=home] header nav{font-size:14px}
+}
+@media(max-width:800px){
+ header nav .tutorialLink{font-size:13px;padding:9px 12px}
+ body:is([data-view=review],[data-view=generator]) nav{flex-wrap:wrap}
+}
+@media(max-width:720px){
+ body[data-view=home] header nav .tutorialLink{display:inline-flex}
+ body[data-view=home] header nav{justify-content:flex-start}
+ body:not([data-view=home]) header nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 8px;font-size:13px;text-align:center}
+ body:not([data-view=home]) header nav a:not(.tutorialLink){grid-column:span 2}
+ body:not([data-view=home]) header nav :is(.tutorialLink,.nav-pill){grid-column:span 3;min-height:36px;justify-self:stretch}
+ body:is([data-view=review],[data-view=generator]) header nav .nav-pill{display:inline-flex}
+ body:not([data-view=home]) header nav a.tutorialLink{color:white}
+}
+@media(max-width:360px){
+ header nav .tutorialLink,header nav .nav-pill{padding-inline:8px;font-size:12px}
+}
 </style></head>
 <body>
 <div class="m-boot" id="mBoot" hidden><div class="m-bar"><i id="mBootBar"></i></div><p id="mBootPct">LOADING 0%</p></div>
@@ -509,7 +541,7 @@ body[data-view=tutorial] header{flex-wrap:wrap}
 </aside>
 <header>
 <a href="#home" class="logo"><svg viewBox="0 0 40 42" aria-hidden="true"><path fill="#006654" d="M2 7 20 1 38 7V20Q36 33 20 41Q4 33 2 20Z"/><path d="m10 20 7 7 14-15" stroke="#adf4d6" fill="none" stroke-width="4"/></svg>SafePay AI</a>
-<nav aria-label="Sections"><a href="#home">Motion</a><a href="#scan">QR check</a><a href="#review">AI review</a><a href="#generator">GAN lab</a><a href="#history">History</a><a href="#model">Model notes</a><button type="button" class="nav-pill" id="openPilotBtn">Paytm pilot</button></nav><div id="privacy" class="status">On-device scan</div>
+<nav aria-label="Sections"><a href="#home">Motion</a><a href="#scan">QR check</a><a href="#review">AI review</a><a href="#generator">GAN lab</a><a href="#history">History</a><a href="#model">Model notes</a><a class="tutorialLink" href="#tutorial"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 3.7c0-1.43 1.56-2.3 2.79-1.57l13.4 8.3a1.85 1.85 0 0 1 0 3.14l-13.4 8.3A1.84 1.84 0 0 1 5 20.3Z"/></svg>Hindi Tutorial</a><button type="button" class="nav-pill" id="openPilotBtn">Paytm pilot</button></nav><div id="privacy" class="status">On-device scan</div>
 <div id="status" class="status" data-state="loading" role="status">Verifying model</div></header>
 <aside id="guide" hidden><div class="spaced"><div><small id="clock"></small><strong id="cue"></strong></div><button id="exit">End tour</button></div><div id="track"></div></aside>
 <main>
@@ -526,6 +558,7 @@ body[data-view=tutorial] header{flex-wrap:wrap}
      <track kind="captions" srclang="hi" src="media/SafePay-Hindi.vtt" label="हिंदी">
      <a href="media/SafePay-Hindi.mp4">वीडियो खोलें</a>
     </video>
+    <button type="button" id="hiPlay" aria-controls="hindiFilm" aria-label="वीडियो चलाएँ" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M5 3.7c0-1.43 1.56-2.3 2.79-1.57l13.4 8.3a1.85 1.85 0 0 1 0 3.14l-13.4 8.3A1.84 1.84 0 0 1 5 20.3Z"/></svg></button>
    </div>
    <aside class="hiChapters" aria-label="वीडियो के हिस्से">
     <h2>कहाँ से शुरू करें?</h2>
@@ -1738,6 +1771,27 @@ window.addEventListener('pagehide',clearRequest);
 
 // The Hindi video is separate from the guided, interactive tour.
 const hiMovie=$('hindiFilm'),chapterButtons=Array.from($('hiChapters').children);
+const hiPlay=$('hiPlay');
+function syncPlayButton(){
+ hiPlay.hidden=!hiMovie.paused||Boolean(hiMovie.error);
+ const label=hiMovie.ended?'वीडियो फिर से चलाएँ':hiMovie.currentTime>0?'वीडियो आगे चलाएँ':'वीडियो चलाएँ';
+ hiPlay.title=label;
+ hiPlay.setAttribute('aria-label',label);
+}
+function playTutorial(){
+ $('hiStatus').textContent='';
+ hiMovie.play().catch(err=>{
+  syncPlayButton();
+  if(err.name!=='AbortError'&&!hiMovie.error)$('hiStatus').textContent='चलाने के लिए वीडियो में प्ले दबाएँ।';
+ });
+}
+hiPlay.addEventListener('click',()=>{
+ if(hiMovie.ended)hiMovie.currentTime=0;
+ hiMovie.focus({preventScroll:true});
+ playTutorial();
+});
+['play','pause','ended','seeked','error','emptied'].forEach(event=>hiMovie.addEventListener(event,syncPlayButton));
+syncPlayButton();
 function markChapter(seconds){
  const active=chapterButtons.filter(b=>Number(b.dataset.sec)<=seconds).pop();
  chapterButtons.forEach(b=>{if(b===active)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
@@ -1747,7 +1801,7 @@ chapterButtons.forEach(button=>button.onclick=()=>{
  $('hiStatus').textContent='';
  hiMovie.currentTime=sec;
  markChapter(sec);
- hiMovie.play().catch(()=>{$('hiStatus').textContent='चलाने के लिए वीडियो में प्ले दबाएँ।'});
+ playTutorial();
  if(innerWidth<=900)hiMovie.scrollIntoView({block:'center'});
 });
 hiMovie.addEventListener('timeupdate',()=>markChapter(hiMovie.currentTime));
