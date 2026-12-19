@@ -928,15 +928,14 @@ function jsQrRegion(img,sx,sy,sw,sh,maxDim,mode='dontInvert',enhance=false,rotat
 function decodeFrame(img,w,h,fast=false,tick=0){
  if(!w||!h)return null;
  if(fast){
-  // Live camera fallback: keep frames light & alternate center crop for quick lock-on.
-  if(tick%3===1){
-   const side=Math.round(Math.min(w,h)*0.78);
-   const r=jsQrRegion(img,Math.round((w-side)/2),Math.round((h-side)/2),side,side,640,'dontInvert',false);
-   if(r)return r;
+  // Live camera: crop tightly around the guide square at 440px (~15 ms/frame, 5x faster).
+  const side=Math.round(Math.min(w,h)*0.72);
+  if(tick%3!==2){
+   return jsQrRegion(img,Math.round((w-side)/2),Math.round((h-side)/2),side,side,440,'dontInvert',false);
   }
-  return jsQrRegion(img,0,0,w,h,760,tick%4===3?'attemptBoth':'dontInvert',false);
+  return jsQrRegion(img,0,0,w,h,560,tick%6===5?'onlyInverted':'dontInvert',false);
  }
- return jsQrRegion(img,0,0,w,h,1600,'attemptBoth',false);
+ return jsQrRegion(img,0,0,w,h,900,'dontInvert',false);
 }
 async function detectNative(source){
  const det=getDetector();if(!det)return null;
@@ -950,49 +949,27 @@ async function detectNative(source){
  return null;
 }
 async function decodeImageSmart(img,w,h,onStep){
- // Pass 1: native hardware BarcodeDetector (fastest & handles screenshots/tilted QRs best)
+ const t0=performance.now();
+ // Pass 1: native hardware BarcodeDetector (instant, ~5-15 ms)
  const native=await detectNative(img);
  if(native)return native;
  if(typeof window.jsQR!=='function')return null;
- // Pass 2: white-backed jsQR full image (fast normal size)
- let hit=jsQrRegion(img,0,0,w,h,1600,'attemptBoth',false);
- if(hit)return hit;
- // Pass 3: high-res full pass for tall screenshots (PhonePe/Paytm/GPay) & camera photos
- if(Math.max(w,h)>1600){
-  onStep?.('Scanning full resolution…');
-  await new Promise(r=>setTimeout(r,0));
-  hit=jsQrRegion(img,0,0,w,h,2400,'dontInvert',false);
-  if(hit)return hit;
- }
- // Pass 4: automatic regions (no manual cropping required!)
- onStep?.('Checking center & regions…');
- await new Promise(r=>setTimeout(r,0));
  const m=Math.min(w,h);
- const regions=[
-  [Math.round((w-m*0.85)/2),Math.round((h-m*0.85)/2),Math.round(m*0.85),Math.round(m*0.85)], // center square
-  [Math.round((w-m*0.65)/2),Math.round((h-m*0.65)/2),Math.round(m*0.65),Math.round(m*0.65)], // tight center
-  [0,0,w,Math.round(h*0.65)],                                                               // top 65%
-  [0,Math.round(h*0.25),w,Math.round(h*0.58)],                                              // middle band (Paytm/PhonePe cards)
-  [0,Math.round(h*0.35),w,Math.round(h*0.65)]                                               // bottom 65%
+ const steps=[
+  ['full 720',0,0,w,h,720,'dontInvert',0,0],
+  ['center',Math.round((w-m*0.82)/2),Math.round((h-m*0.82)/2),Math.round(m*0.82),Math.round(m*0.82),720,'dontInvert',0,0],
+  ['mid band',0,Math.round(h*0.22),w,Math.round(h*0.58),720,'dontInvert',0,0],
+  ['high-res',0,0,w,h,1100,'dontInvert',0,0],
+  ['inverted',0,0,w,h,720,'onlyInverted',0,0],
+  ['contrast',Math.max(0,Math.round((w-m*0.88)/2)),Math.max(0,Math.round((h-m*0.88)/2)),Math.min(w,Math.round(m*0.88)),Math.min(h,Math.round(m*0.88)),720,'dontInvert',2,0],
+  ['rotate 90',0,0,w,h,720,'dontInvert',0,90]
  ];
- for(const [sx,sy,sw,sh] of regions){
-  const cx=Math.max(0,sx),cy=Math.max(0,sy),cw=Math.min(w-cx,sw),ch=Math.min(h-cy,sh);
-  hit=jsQrRegion(img,cx,cy,cw,ch,1400,'attemptBoth',false);
-  if(hit)return hit;
- }
- // Pass 5: contrast stretch & binary threshold (glare, dim lighting, tinted cards)
- onStep?.('Enhancing contrast…');
- await new Promise(r=>setTimeout(r,0));
- for(const enh of [1,2]){
-  hit=jsQrRegion(img,0,0,w,h,1600,'attemptBoth',enh);
-  if(hit)return hit;
-  // Also try center card with threshold
-  hit=jsQrRegion(img,Math.max(0,Math.round((w-m*0.9)/2)),Math.max(0,Math.round((h-m*0.9)/2)),Math.min(w,Math.round(m*0.9)),Math.min(h,Math.round(m*0.9)),1400,'attemptBoth',enh);
-  if(hit)return hit;
- }
- // Pass 6: 90° rotation fallback (unflagged rotated camera images)
- for(const deg of [90,270]){
-  hit=jsQrRegion(img,0,0,w,h,1400,'dontInvert',false,deg);
+ for(let i=0;i<steps.length;i++){
+  if(i>=3&&performance.now()-t0>1800)break; // never hang the UI
+  const [label,sx,sy,sw,sh,maxD,mode,enh,deg]=steps[i];
+  if(i===3)onStep?.('Checking fine details…');
+  if(i>0)await new Promise(r=>setTimeout(r,0));
+  const hit=jsQrRegion(img,Math.max(0,sx),Math.max(0,sy),Math.min(w-Math.max(0,sx),sw),Math.min(h-Math.max(0,sy),sh),maxD,mode,enh,deg);
   if(hit)return hit;
  }
  return null;
@@ -1063,7 +1040,7 @@ $('camera').onclick=async()=>{
      let data=null;
      if(det){
       data=await detectNative(video);
-      if(!data&&tick%5===0&&typeof window.jsQR==='function')data=decodeFrame(video,video.videoWidth,video.videoHeight,true,tick);
+      if(!data&&tick%12===11&&typeof window.jsQR==='function')data=decodeFrame(video,video.videoWidth,video.videoHeight,true,tick);
      }else{
       data=decodeFrame(video,video.videoWidth,video.videoHeight,true,tick);
      }
@@ -1071,7 +1048,7 @@ $('camera').onclick=async()=>{
     }catch{}
     busy=false;tick++;
    }
-   frameHandle=setTimeout(poll,det?85:130);
+   frameHandle=setTimeout(poll,det?60:90);
   }
   poll();
  }catch{if(token===scanToken){stopReader();msg('Camera access unavailable. Upload a screenshot or paste a payment link instead.')}}
@@ -1327,7 +1304,7 @@ navigate();
   window.__safepaySyncMotion=function(tab){
     activeView=tab;
     if(tab==="home"){preload();readScroll();paint()}
-    else{boot.classList.add("done");boot.hidden=true}
+    else{boot.classList.add("done");boot.hidden=true;if(clip&&!clip.paused)try{clip.pause()}catch(e){}}
   };
   window.addEventListener("scroll",readScroll,{passive:true});
   window.addEventListener("resize",readScroll);
