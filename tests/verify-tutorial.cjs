@@ -8,7 +8,7 @@ const report=(name,buf)=>{for(const c of buf.toString('base64').match(/.{1,4150}
  for(let i=0;i<18;i++){
   const candidate=base+'?tutorial='+Date.now()
   const r=await fetch(candidate)
-  if(r.ok&&(await r.text()).includes('vendor/devanagari-500.woff2')){url=candidate;break}
+  if(r.ok&&(await r.text()).includes('id="hiPlay"')){url=candidate;break}
   await delay(7000)
  }
  assert(url,'Pages has not updated')
@@ -43,8 +43,24 @@ const report=(name,buf)=>{for(const c of buf.toString('base64').match(/.{1,4150}
    const screen=await p.evaluate(()=>({window:innerWidth,scroll:document.documentElement.scrollWidth}))
    console.log('width',screen)
    assert(screen.scroll<=screen.window+1,'horizontal overflow')
-   assert.equal(await p.locator('a[href="#tutorial"]').count(),4)
+   assert.equal(await p.locator('a[href="#tutorial"]').count(),5)
    report('player'+width,await p.screenshot({type:'jpeg',quality:68}))
+   await p.locator('#hiPlay').click()
+   await p.waitForFunction(()=>!hindiFilm.paused&&hindiFilm.currentTime>.15&&hiPlay.hidden)
+   await p.locator('#hindiFilm').evaluate(v=>v.pause())
+   await p.waitForSelector('#hiPlay')
+   await p.locator('#hiPlay').press('Enter')
+   await p.waitForFunction(()=>!hindiFilm.paused&&hiPlay.hidden)
+   await p.locator('#hindiFilm').evaluate(v=>v.currentTime=59.8)
+   await p.waitForFunction(()=>hindiFilm.ended&&!hiPlay.hidden)
+   await p.locator('#hiPlay').click()
+   await p.waitForFunction(()=>!hindiFilm.paused&&hindiFilm.currentTime<2&&hindiFilm.currentTime>0)
+   await p.locator('nav a[href="#scan"]').click()
+   await p.waitForSelector('#scan')
+   await p.locator('nav .tutorialLink').click()
+   await p.waitForSelector('#tutorial')
+   assert(await p.locator('#hiPlay').isVisible())
+   console.log('PASS play, keyboard resume, replay and nav',width)
    let id=0
    for(const sec of [0,10,21,35,50]){
     await p.locator('#hiChapters button').nth(id).click()
@@ -79,6 +95,15 @@ const report=(name,buf)=>{for(const c of buf.toString('base64').match(/.{1,4150}
     await p.locator('#generator .hiGuide').click()
     await p.waitForSelector('#tutorial')
     assert.deepEqual(errors,[])
+   }
+   for (const w of (width>600?[1280,1080,850,730]:[390,320])){
+    await p.setViewportSize({width:w,height})
+    for(const h of ['home','scan','review','generator','tutorial']){
+     await p.evaluate(tab=>{location.hash=tab},h)
+     await p.waitForFunction(tab=>document.body.dataset.view===tab,h)
+     const b=await p.locator('nav .tutorialLink').boundingBox()
+     assert(b&&b.x>=0&&b.x+b.width<=w+1,'bad nav '+w+' '+h+' '+JSON.stringify(b))
+    }
    }
    console.log('PASS tutorial',width)
    await p.close()
