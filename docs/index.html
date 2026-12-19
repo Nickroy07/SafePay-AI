@@ -894,9 +894,9 @@ function pathStory(item){
  const main=getAISignals(item,22).filter(s=>Math.abs(s.v)>.0001);
  if(!main.length)return 'No single input moved the score appreciably.';
  const top=main[0],other=main.find(s=>s.v*top.v<0);
- const label=s=>s.name.replace(' (₹)','').toLowerCase();
+ const label=s=>!item.row?s.name.replace(' (₹)',''):(['The payment amount','Payment frequency','The payee category','The blacklist field','The device flag','The VPN setting','The location category'][s.i]||s.name);
  const dir=top.v>0?'up':'down';
- return 'The strongest push '+dir+' came from '+label(top)+'.'+(other?' '+other.name.replace(' (₹)','')+' pulled in the opposite direction.':'');
+ return label(top)+' had the largest effect, pushing the score '+dir+'.'+(other?' '+label(other)+' pulled it '+(dir==='up'?'down':'up')+'.':'');
 }
 function drivers(item){
  const top=getAISignals(item).filter(s=>Math.abs(s.v)>1e-9);

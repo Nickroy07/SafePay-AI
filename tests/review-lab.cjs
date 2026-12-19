@@ -1,3 +1,10 @@
+async function capture(page,width,name){
+ if(![1440,390].includes(width))return;
+ const shot=await page.screenshot({type:'jpeg',quality:68,fullPage:true,animations:"disabled"});
+ // These pages only contain our fictional sample. Use chunks for portable CI snapshots.
+ const data=shot.toString('base64');
+ for(let i=0;i<data.length;i+=5000) console.log('UI_IMAGE '+name+width+' '+data.slice(i,i+5000));
+}
 // Usage: node tests/review-lab.cjs [optional SafePay URL]
 // Requires Playwright with Chromium. No restricted API or bank details are used.
 const assert = require('node:assert/strict');
@@ -36,9 +43,11 @@ async function check(browser, base, width) {
   assert.match(await text('#output'), /Insufficient information/);
   await page.locator('#samples button').nth(1).click();
   await page.click('#run');
+  await capture(page,width,'review');
   const savedReview = await text('#output');
   await page.click('nav a[href="#generator"]');
   await page.locator('#labEditor').waitFor();
+  await capture(page,width,'inputs');
   const original = await page.inputValue('#features');
   const originalRow = JSON.parse(original);
   assert.equal(originalRow.length, 22);
@@ -52,6 +61,7 @@ async function check(browser, base, width) {
   assert.deepEqual(JSON.parse(await page.inputValue('#features')), Array(22).fill(.25));
   await page.click('#scoreGen');
   assert.match(await text('#genResult'), /22 of 22 inputs changed/);
+  await capture(page,width,'lab');
   assert.match(await text('#genResult'), /How is this different/);
   await fit();
   await page.click('#labTabs button:first-child');
@@ -69,6 +79,7 @@ async function check(browser, base, width) {
   await page.click('#draw');
   await page.waitForFunction(old => JSON.parse(document.querySelector('#features').value).some(v=>v!==0) && document.querySelector('#features').value!==old, original);
   await page.click('nav a[href="#review"]');
+  await page.locator('#review').waitFor();
   assert.equal(await text('#output'),savedReview);
   await page.click('nav a[href="#history"]');
   await page.click('[data-filter="gan"]');
@@ -76,9 +87,11 @@ async function check(browser, base, width) {
   await page.locator('#genResult').waitFor();
   assert.deepEqual(JSON.parse(await page.inputValue('#features')),Array(22).fill(0));
   await page.click('nav a[href="#review"]');
+  await page.locator('#review').waitFor();
   await page.click('#tour');
   await page.locator('#guide').waitFor();
   await page.click('#exit');
+  await page.locator('#review').waitFor();
   assert.equal(await text('#output'), savedReview);
   await page.click('#form .toolbox summary');
   await page.click('#simFail');
