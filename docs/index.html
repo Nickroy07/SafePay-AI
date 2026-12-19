@@ -303,14 +303,14 @@ body[data-view="home"] header{position:fixed;left:0;right:0;top:0;z-index:40;wid
 <h1>Check before<br>you <em>pay.</em></h1>
 <p>Read the UPI ID and amount inside a QR code. Compare them with your bill before opening a payment app.</p>
 <div class="buttons"><button class="primary" id="camera"><svg viewBox="0 0 24 24"><path d="M8 4H5Q3 4 3 6V9M16 4H19Q21 4 21 6V9M21 15V18Q21 20 19 20H16M8 20H5Q3 20 3 18V15M2 12H22"/></svg>Scan QR</button><button id="upload"><svg viewBox="0 0 24 24"><path d="M3 15V19Q3 21 5 21H19Q21 21 21 19V15M12 3V16M6 9L12 3L18 9"/></svg>Upload image</button></div>
-<input hidden id="picture" type="file" accept="image/png,image/jpeg,image/webp">
+<input hidden id="picture" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif">
 <div class="entry"><button id="pasteBtn" type="button" aria-expanded="false" aria-controls="pasteForm">Paste a UPI link</button><span>or</span><button type="button" id="example">Try an example ↗</button></div>
 <form id="pasteForm" hidden><label for="linkInput">UPI payment link</label><div class="flex"><input type="text" id="linkInput" required maxlength="2048" placeholder="upi://pay?pa=…" autocomplete="off" spellcheck="false"><button class="primary">Read link</button></div></form>
 <p id="scanMessage" role="status"></p>
 </div>
 <div id="reader" class="reader">
 <div class="spaced readTop"><small id="readerTitle">QR reader</small><span id="readerState">On device</span></div>
-<div id="standby"><div class="waves"><svg viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#6fddb0" opacity="0.08" d="M-20 75 Q100 65 300 220 T620 290"/><path fill="none" stroke="#6fddb0" opacity="0.084" d="M-20 81 Q100 79 300 218 T620 281"/><path fill="none" stroke="#6fddb0" opacity="0.088" d="M-20 87 Q100 93 300 216 T620 272"/><path fill="none" stroke="#6fddb0" opacity="0.092" d="M-20 93 Q100 107 300 214 T620 263"/><path fill="none" stroke="#6fddb0" opacity="0.096" d="M-20 99 Q100 121 300 212 T620 254"/><path fill="none" stroke="#6fddb0" opacity="0.1" d="M-20 105 Q100 135 300 210 T620 245"/><path fill="none" stroke="#6fddb0" opacity="0.10400000000000001" d="M-20 111 Q100 149 300 208 T620 236"/><path fill="none" stroke="#6fddb0" opacity="0.108" d="M-20 117 Q100 163 300 206 T620 227"/><path fill="none" stroke="#6fddb0" opacity="0.112" d="M-20 123 Q100 177 300 204 T620 218"/><path fill="none" stroke="#6fddb0" opacity="0.116" d="M-20 129 Q100 191 300 202 T620 209"/><path fill="none" stroke="#6fddb0" opacity="0.12" d="M-20 135 Q100 205 300 200 T620 200"/><path fill="none" stroke="#6fddb0" opacity="0.124" d="M-20 141 Q100 219 300 198 T620 191"/><path fill="none" stroke="#6fddb0" opacity="0.128" d="M-20 147 Q100 233 300 196 T620 182"/><path fill="none" stroke="#6fddb0" opacity="0.132" d="M-20 153 Q100 247 300 194 T620 173"/><path fill="none" stroke="#6fddb0" opacity="0.136" d="M-20 159 Q100 261 300 192 T620 164"/><path fill="none" stroke="#6fddb0" opacity="0.14" d="M-20 165 Q100 275 300 190 T620 155"/><path fill="none" stroke="#6fddb0" opacity="0.14400000000000002" d="M-20 171 Q100 289 300 188 T620 146"/><path fill="none" stroke="#6fddb0" opacity="0.14800000000000002" d="M-20 177 Q100 303 300 186 T620 137"/><path fill="none" stroke="#6fddb0" opacity="0.15200000000000002" d="M-20 183 Q100 317 300 184 T620 128"/><path fill="none" stroke="#6fddb0" opacity="0.156" d="M-20 189 Q100 331 300 182 T620 119"/><path fill="none" stroke="#6fddb0" opacity="0.16" d="M-20 195 Q100 345 300 180 T620 110"/><path fill="none" stroke="#6fddb0" opacity="0.164" d="M-20 201 Q100 359 300 178 T620 101"/><path fill="none" stroke="#6fddb0" opacity="0.16799999999999998" d="M-20 207 Q100 373 300 176 T620 92"/><path fill="none" stroke="#6fddb0" opacity="0.172" d="M-20 213 Q100 387 300 174 T620 83"/><path fill="none" stroke="#6fddb0" opacity="0.176" d="M-20 219 Q100 401 300 172 T620 74"/><path fill="none" stroke="#6fddb0" opacity="0.18" d="M-20 225 Q100 415 300 170 T620 65"/><path fill="none" stroke="#6fddb0" opacity="0.184" d="M-20 231 Q100 429 300 168 T620 56"/></svg></div><svg viewBox="0 0 280 280" aria-hidden="true" fill="none" class="scanGraphic"><defs><pattern id="grain" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.3" fill="#99eecf" opacity=".28"/></pattern><linearGradient id="laser"><stop stop-color="#79ffce" stop-opacity="0"/><stop offset=".5" stop-color="#bdffe7"/><stop offset="1" stop-color="#79ffce" stop-opacity="0"/></linearGradient></defs><rect fill="url(#grain)" width="280" height="280" rx="100"/><g stroke="#7de3bb" stroke-linecap="round" stroke-width="4"><path d="M36 72V50Q36 36 50 36H72M208 36H230Q244 36 244 50V72M244 208V230Q244 244 230 244H208M72 244H50Q36 244 36 230V208"/></g><g fill="#d4fce3"><rect x="64" y="64" width="8" height="8" rx="1.7"/><rect x="73" y="64" width="8" height="8" rx="1.7"/><rect x="82" y="64" width="8" height="8" rx="1.7"/><rect x="91" y="64" width="8" height="8" rx="1.7"/><rect x="100" y="64" width="8" height="8" rx="1.7"/><rect x="127" y="64" width="8" height="8" rx="1.7"/><rect x="145" y="64" width="8" height="8" rx="1.7"/><rect x="154" y="64" width="8" height="8" rx="1.7"/><rect x="172" y="64" width="8" height="8" rx="1.7"/><rect x="181" y="64" width="8" height="8" rx="1.7"/><rect x="190" y="64" width="8" height="8" rx="1.7"/><rect x="199" y="64" width="8" height="8" rx="1.7"/><rect x="208" y="64" width="8" height="8" rx="1.7"/><rect x="64" y="73" width="8" height="8" rx="1.7"/><rect x="100" y="73" width="8" height="8" rx="1.7"/><rect x="118" y="73" width="8" height="8" rx="1.7"/><rect x="172" y="73" width="8" height="8" rx="1.7"/><rect x="208" y="73" width="8" height="8" rx="1.7"/><rect x="64" y="82" width="8" height="8" rx="1.7"/><rect x="82" y="82" width="8" height="8" rx="1.7"/><rect x="100" y="82" width="8" height="8" rx="1.7"/><rect x="118" y="82" width="8" height="8" rx="1.7"/><rect x="127" y="82" width="8" height="8" rx="1.7"/><rect x="136" y="82" width="8" height="8" rx="1.7"/><rect x="154" y="82" width="8" height="8" rx="1.7"/><rect x="172" y="82" width="8" height="8" rx="1.7"/><rect x="190" y="82" width="8" height="8" rx="1.7"/><rect x="208" y="82" width="8" height="8" rx="1.7"/><rect x="64" y="91" width="8" height="8" rx="1.7"/><rect x="100" y="91" width="8" height="8" rx="1.7"/><rect x="136" y="91" width="8" height="8" rx="1.7"/><rect x="145" y="91" width="8" height="8" rx="1.7"/><rect x="172" y="91" width="8" height="8" rx="1.7"/><rect x="208" y="91" width="8" height="8" rx="1.7"/><rect x="64" y="100" width="8" height="8" rx="1.7"/><rect x="73" y="100" width="8" height="8" rx="1.7"/><rect x="82" y="100" width="8" height="8" rx="1.7"/><rect x="91" y="100" width="8" height="8" rx="1.7"/><rect x="100" y="100" width="8" height="8" rx="1.7"/><rect x="118" y="100" width="8" height="8" rx="1.7"/><rect x="136" y="100" width="8" height="8" rx="1.7"/><rect x="154" y="100" width="8" height="8" rx="1.7"/><rect x="172" y="100" width="8" height="8" rx="1.7"/><rect x="181" y="100" width="8" height="8" rx="1.7"/><rect x="190" y="100" width="8" height="8" rx="1.7"/><rect x="199" y="100" width="8" height="8" rx="1.7"/><rect x="208" y="100" width="8" height="8" rx="1.7"/><rect x="118" y="109" width="8" height="8" rx="1.7"/><rect x="127" y="109" width="8" height="8" rx="1.7"/><rect x="136" y="109" width="8" height="8" rx="1.7"/><rect x="154" y="109" width="8" height="8" rx="1.7"/><rect x="73" y="118" width="8" height="8" rx="1.7"/><rect x="82" y="118" width="8" height="8" rx="1.7"/><rect x="91" y="118" width="8" height="8" rx="1.7"/><rect x="109" y="118" width="8" height="8" rx="1.7"/><rect x="127" y="118" width="8" height="8" rx="1.7"/><rect x="136" y="118" width="8" height="8" rx="1.7"/><rect x="145" y="118" width="8" height="8" rx="1.7"/><rect x="154" y="118" width="8" height="8" rx="1.7"/><rect x="172" y="118" width="8" height="8" rx="1.7"/><rect x="181" y="118" width="8" height="8" rx="1.7"/><rect x="208" y="118" width="8" height="8" rx="1.7"/><rect x="64" y="127" width="8" height="8" rx="1.7"/><rect x="73" y="127" width="8" height="8" rx="1.7"/><rect x="100" y="127" width="8" height="8" rx="1.7"/><rect x="109" y="127" width="8" height="8" rx="1.7"/><rect x="127" y="127" width="8" height="8" rx="1.7"/><rect x="145" y="127" width="8" height="8" rx="1.7"/><rect x="163" y="127" width="8" height="8" rx="1.7"/><rect x="190" y="127" width="8" height="8" rx="1.7"/><rect x="199" y="127" width="8" height="8" rx="1.7"/><rect x="208" y="127" width="8" height="8" rx="1.7"/><rect x="82" y="136" width="8" height="8" rx="1.7"/><rect x="100" y="136" width="8" height="8" rx="1.7"/><rect x="118" y="136" width="8" height="8" rx="1.7"/><rect x="145" y="136" width="8" height="8" rx="1.7"/><rect x="154" y="136" width="8" height="8" rx="1.7"/><rect x="172" y="136" width="8" height="8" rx="1.7"/><rect x="190" y="136" width="8" height="8" rx="1.7"/><rect x="73" y="145" width="8" height="8" rx="1.7"/><rect x="91" y="145" width="8" height="8" rx="1.7"/><rect x="100" y="145" width="8" height="8" rx="1.7"/><rect x="109" y="145" width="8" height="8" rx="1.7"/><rect x="118" y="145" width="8" height="8" rx="1.7"/><rect x="154" y="145" width="8" height="8" rx="1.7"/><rect x="181" y="145" width="8" height="8" rx="1.7"/><rect x="199" y="145" width="8" height="8" rx="1.7"/><rect x="208" y="145" width="8" height="8" rx="1.7"/><rect x="64" y="154" width="8" height="8" rx="1.7"/><rect x="73" y="154" width="8" height="8" rx="1.7"/><rect x="82" y="154" width="8" height="8" rx="1.7"/><rect x="109" y="154" width="8" height="8" rx="1.7"/><rect x="127" y="154" width="8" height="8" rx="1.7"/><rect x="136" y="154" width="8" height="8" rx="1.7"/><rect x="145" y="154" width="8" height="8" rx="1.7"/><rect x="163" y="154" width="8" height="8" rx="1.7"/><rect x="172" y="154" width="8" height="8" rx="1.7"/><rect x="181" y="154" width="8" height="8" rx="1.7"/><rect x="118" y="163" width="8" height="8" rx="1.7"/><rect x="136" y="163" width="8" height="8" rx="1.7"/><rect x="163" y="163" width="8" height="8" rx="1.7"/><rect x="181" y="163" width="8" height="8" rx="1.7"/><rect x="199" y="163" width="8" height="8" rx="1.7"/><rect x="64" y="172" width="8" height="8" rx="1.7"/><rect x="73" y="172" width="8" height="8" rx="1.7"/><rect x="82" y="172" width="8" height="8" rx="1.7"/><rect x="91" y="172" width="8" height="8" rx="1.7"/><rect x="100" y="172" width="8" height="8" rx="1.7"/><rect x="127" y="172" width="8" height="8" rx="1.7"/><rect x="145" y="172" width="8" height="8" rx="1.7"/><rect x="154" y="172" width="8" height="8" rx="1.7"/><rect x="181" y="172" width="8" height="8" rx="1.7"/><rect x="190" y="172" width="8" height="8" rx="1.7"/><rect x="199" y="172" width="8" height="8" rx="1.7"/><rect x="208" y="172" width="8" height="8" rx="1.7"/><rect x="64" y="181" width="8" height="8" rx="1.7"/><rect x="100" y="181" width="8" height="8" rx="1.7"/><rect x="118" y="181" width="8" height="8" rx="1.7"/><rect x="136" y="181" width="8" height="8" rx="1.7"/><rect x="145" y="181" width="8" height="8" rx="1.7"/><rect x="172" y="181" width="8" height="8" rx="1.7"/><rect x="190" y="181" width="8" height="8" rx="1.7"/><rect x="208" y="181" width="8" height="8" rx="1.7"/><rect x="64" y="190" width="8" height="8" rx="1.7"/><rect x="82" y="190" width="8" height="8" rx="1.7"/><rect x="100" y="190" width="8" height="8" rx="1.7"/><rect x="118" y="190" width="8" height="8" rx="1.7"/><rect x="154" y="190" width="8" height="8" rx="1.7"/><rect x="163" y="190" width="8" height="8" rx="1.7"/><rect x="172" y="190" width="8" height="8" rx="1.7"/><rect x="64" y="199" width="8" height="8" rx="1.7"/><rect x="100" y="199" width="8" height="8" rx="1.7"/><rect x="127" y="199" width="8" height="8" rx="1.7"/><rect x="136" y="199" width="8" height="8" rx="1.7"/><rect x="154" y="199" width="8" height="8" rx="1.7"/><rect x="172" y="199" width="8" height="8" rx="1.7"/><rect x="190" y="199" width="8" height="8" rx="1.7"/><rect x="199" y="199" width="8" height="8" rx="1.7"/><rect x="208" y="199" width="8" height="8" rx="1.7"/><rect x="64" y="208" width="8" height="8" rx="1.7"/><rect x="73" y="208" width="8" height="8" rx="1.7"/><rect x="82" y="208" width="8" height="8" rx="1.7"/><rect x="91" y="208" width="8" height="8" rx="1.7"/><rect x="100" y="208" width="8" height="8" rx="1.7"/><rect x="118" y="208" width="8" height="8" rx="1.7"/><rect x="136" y="208" width="8" height="8" rx="1.7"/><rect x="163" y="208" width="8" height="8" rx="1.7"/><rect x="190" y="208" width="8" height="8" rx="1.7"/><rect x="208" y="208" width="8" height="8" rx="1.7"/></g><rect class="laser" x="16" y="138" width="248" height="3.5" rx="2" fill="url(#laser)"/></svg><div class="readFoot">Camera off <span>·</span> PNG, JPG or WebP up to 8 MB</div></div>
+<div id="standby"><div class="waves"><svg viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#6fddb0" opacity="0.08" d="M-20 75 Q100 65 300 220 T620 290"/><path fill="none" stroke="#6fddb0" opacity="0.084" d="M-20 81 Q100 79 300 218 T620 281"/><path fill="none" stroke="#6fddb0" opacity="0.088" d="M-20 87 Q100 93 300 216 T620 272"/><path fill="none" stroke="#6fddb0" opacity="0.092" d="M-20 93 Q100 107 300 214 T620 263"/><path fill="none" stroke="#6fddb0" opacity="0.096" d="M-20 99 Q100 121 300 212 T620 254"/><path fill="none" stroke="#6fddb0" opacity="0.1" d="M-20 105 Q100 135 300 210 T620 245"/><path fill="none" stroke="#6fddb0" opacity="0.10400000000000001" d="M-20 111 Q100 149 300 208 T620 236"/><path fill="none" stroke="#6fddb0" opacity="0.108" d="M-20 117 Q100 163 300 206 T620 227"/><path fill="none" stroke="#6fddb0" opacity="0.112" d="M-20 123 Q100 177 300 204 T620 218"/><path fill="none" stroke="#6fddb0" opacity="0.116" d="M-20 129 Q100 191 300 202 T620 209"/><path fill="none" stroke="#6fddb0" opacity="0.12" d="M-20 135 Q100 205 300 200 T620 200"/><path fill="none" stroke="#6fddb0" opacity="0.124" d="M-20 141 Q100 219 300 198 T620 191"/><path fill="none" stroke="#6fddb0" opacity="0.128" d="M-20 147 Q100 233 300 196 T620 182"/><path fill="none" stroke="#6fddb0" opacity="0.132" d="M-20 153 Q100 247 300 194 T620 173"/><path fill="none" stroke="#6fddb0" opacity="0.136" d="M-20 159 Q100 261 300 192 T620 164"/><path fill="none" stroke="#6fddb0" opacity="0.14" d="M-20 165 Q100 275 300 190 T620 155"/><path fill="none" stroke="#6fddb0" opacity="0.14400000000000002" d="M-20 171 Q100 289 300 188 T620 146"/><path fill="none" stroke="#6fddb0" opacity="0.14800000000000002" d="M-20 177 Q100 303 300 186 T620 137"/><path fill="none" stroke="#6fddb0" opacity="0.15200000000000002" d="M-20 183 Q100 317 300 184 T620 128"/><path fill="none" stroke="#6fddb0" opacity="0.156" d="M-20 189 Q100 331 300 182 T620 119"/><path fill="none" stroke="#6fddb0" opacity="0.16" d="M-20 195 Q100 345 300 180 T620 110"/><path fill="none" stroke="#6fddb0" opacity="0.164" d="M-20 201 Q100 359 300 178 T620 101"/><path fill="none" stroke="#6fddb0" opacity="0.16799999999999998" d="M-20 207 Q100 373 300 176 T620 92"/><path fill="none" stroke="#6fddb0" opacity="0.172" d="M-20 213 Q100 387 300 174 T620 83"/><path fill="none" stroke="#6fddb0" opacity="0.176" d="M-20 219 Q100 401 300 172 T620 74"/><path fill="none" stroke="#6fddb0" opacity="0.18" d="M-20 225 Q100 415 300 170 T620 65"/><path fill="none" stroke="#6fddb0" opacity="0.184" d="M-20 231 Q100 429 300 168 T620 56"/></svg></div><svg viewBox="0 0 280 280" aria-hidden="true" fill="none" class="scanGraphic"><defs><pattern id="grain" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.3" fill="#99eecf" opacity=".28"/></pattern><linearGradient id="laser"><stop stop-color="#79ffce" stop-opacity="0"/><stop offset=".5" stop-color="#bdffe7"/><stop offset="1" stop-color="#79ffce" stop-opacity="0"/></linearGradient></defs><rect fill="url(#grain)" width="280" height="280" rx="100"/><g stroke="#7de3bb" stroke-linecap="round" stroke-width="4"><path d="M36 72V50Q36 36 50 36H72M208 36H230Q244 36 244 50V72M244 208V230Q244 244 230 244H208M72 244H50Q36 244 36 230V208"/></g><g fill="#d4fce3"><rect x="64" y="64" width="8" height="8" rx="1.7"/><rect x="73" y="64" width="8" height="8" rx="1.7"/><rect x="82" y="64" width="8" height="8" rx="1.7"/><rect x="91" y="64" width="8" height="8" rx="1.7"/><rect x="100" y="64" width="8" height="8" rx="1.7"/><rect x="127" y="64" width="8" height="8" rx="1.7"/><rect x="145" y="64" width="8" height="8" rx="1.7"/><rect x="154" y="64" width="8" height="8" rx="1.7"/><rect x="172" y="64" width="8" height="8" rx="1.7"/><rect x="181" y="64" width="8" height="8" rx="1.7"/><rect x="190" y="64" width="8" height="8" rx="1.7"/><rect x="199" y="64" width="8" height="8" rx="1.7"/><rect x="208" y="64" width="8" height="8" rx="1.7"/><rect x="64" y="73" width="8" height="8" rx="1.7"/><rect x="100" y="73" width="8" height="8" rx="1.7"/><rect x="118" y="73" width="8" height="8" rx="1.7"/><rect x="172" y="73" width="8" height="8" rx="1.7"/><rect x="208" y="73" width="8" height="8" rx="1.7"/><rect x="64" y="82" width="8" height="8" rx="1.7"/><rect x="82" y="82" width="8" height="8" rx="1.7"/><rect x="100" y="82" width="8" height="8" rx="1.7"/><rect x="118" y="82" width="8" height="8" rx="1.7"/><rect x="127" y="82" width="8" height="8" rx="1.7"/><rect x="136" y="82" width="8" height="8" rx="1.7"/><rect x="154" y="82" width="8" height="8" rx="1.7"/><rect x="172" y="82" width="8" height="8" rx="1.7"/><rect x="190" y="82" width="8" height="8" rx="1.7"/><rect x="208" y="82" width="8" height="8" rx="1.7"/><rect x="64" y="91" width="8" height="8" rx="1.7"/><rect x="100" y="91" width="8" height="8" rx="1.7"/><rect x="136" y="91" width="8" height="8" rx="1.7"/><rect x="145" y="91" width="8" height="8" rx="1.7"/><rect x="172" y="91" width="8" height="8" rx="1.7"/><rect x="208" y="91" width="8" height="8" rx="1.7"/><rect x="64" y="100" width="8" height="8" rx="1.7"/><rect x="73" y="100" width="8" height="8" rx="1.7"/><rect x="82" y="100" width="8" height="8" rx="1.7"/><rect x="91" y="100" width="8" height="8" rx="1.7"/><rect x="100" y="100" width="8" height="8" rx="1.7"/><rect x="118" y="100" width="8" height="8" rx="1.7"/><rect x="136" y="100" width="8" height="8" rx="1.7"/><rect x="154" y="100" width="8" height="8" rx="1.7"/><rect x="172" y="100" width="8" height="8" rx="1.7"/><rect x="181" y="100" width="8" height="8" rx="1.7"/><rect x="190" y="100" width="8" height="8" rx="1.7"/><rect x="199" y="100" width="8" height="8" rx="1.7"/><rect x="208" y="100" width="8" height="8" rx="1.7"/><rect x="118" y="109" width="8" height="8" rx="1.7"/><rect x="127" y="109" width="8" height="8" rx="1.7"/><rect x="136" y="109" width="8" height="8" rx="1.7"/><rect x="154" y="109" width="8" height="8" rx="1.7"/><rect x="73" y="118" width="8" height="8" rx="1.7"/><rect x="82" y="118" width="8" height="8" rx="1.7"/><rect x="91" y="118" width="8" height="8" rx="1.7"/><rect x="109" y="118" width="8" height="8" rx="1.7"/><rect x="127" y="118" width="8" height="8" rx="1.7"/><rect x="136" y="118" width="8" height="8" rx="1.7"/><rect x="145" y="118" width="8" height="8" rx="1.7"/><rect x="154" y="118" width="8" height="8" rx="1.7"/><rect x="172" y="118" width="8" height="8" rx="1.7"/><rect x="181" y="118" width="8" height="8" rx="1.7"/><rect x="208" y="118" width="8" height="8" rx="1.7"/><rect x="64" y="127" width="8" height="8" rx="1.7"/><rect x="73" y="127" width="8" height="8" rx="1.7"/><rect x="100" y="127" width="8" height="8" rx="1.7"/><rect x="109" y="127" width="8" height="8" rx="1.7"/><rect x="127" y="127" width="8" height="8" rx="1.7"/><rect x="145" y="127" width="8" height="8" rx="1.7"/><rect x="163" y="127" width="8" height="8" rx="1.7"/><rect x="190" y="127" width="8" height="8" rx="1.7"/><rect x="199" y="127" width="8" height="8" rx="1.7"/><rect x="208" y="127" width="8" height="8" rx="1.7"/><rect x="82" y="136" width="8" height="8" rx="1.7"/><rect x="100" y="136" width="8" height="8" rx="1.7"/><rect x="118" y="136" width="8" height="8" rx="1.7"/><rect x="145" y="136" width="8" height="8" rx="1.7"/><rect x="154" y="136" width="8" height="8" rx="1.7"/><rect x="172" y="136" width="8" height="8" rx="1.7"/><rect x="190" y="136" width="8" height="8" rx="1.7"/><rect x="73" y="145" width="8" height="8" rx="1.7"/><rect x="91" y="145" width="8" height="8" rx="1.7"/><rect x="100" y="145" width="8" height="8" rx="1.7"/><rect x="109" y="145" width="8" height="8" rx="1.7"/><rect x="118" y="145" width="8" height="8" rx="1.7"/><rect x="154" y="145" width="8" height="8" rx="1.7"/><rect x="181" y="145" width="8" height="8" rx="1.7"/><rect x="199" y="145" width="8" height="8" rx="1.7"/><rect x="208" y="145" width="8" height="8" rx="1.7"/><rect x="64" y="154" width="8" height="8" rx="1.7"/><rect x="73" y="154" width="8" height="8" rx="1.7"/><rect x="82" y="154" width="8" height="8" rx="1.7"/><rect x="109" y="154" width="8" height="8" rx="1.7"/><rect x="127" y="154" width="8" height="8" rx="1.7"/><rect x="136" y="154" width="8" height="8" rx="1.7"/><rect x="145" y="154" width="8" height="8" rx="1.7"/><rect x="163" y="154" width="8" height="8" rx="1.7"/><rect x="172" y="154" width="8" height="8" rx="1.7"/><rect x="181" y="154" width="8" height="8" rx="1.7"/><rect x="118" y="163" width="8" height="8" rx="1.7"/><rect x="136" y="163" width="8" height="8" rx="1.7"/><rect x="163" y="163" width="8" height="8" rx="1.7"/><rect x="181" y="163" width="8" height="8" rx="1.7"/><rect x="199" y="163" width="8" height="8" rx="1.7"/><rect x="64" y="172" width="8" height="8" rx="1.7"/><rect x="73" y="172" width="8" height="8" rx="1.7"/><rect x="82" y="172" width="8" height="8" rx="1.7"/><rect x="91" y="172" width="8" height="8" rx="1.7"/><rect x="100" y="172" width="8" height="8" rx="1.7"/><rect x="127" y="172" width="8" height="8" rx="1.7"/><rect x="145" y="172" width="8" height="8" rx="1.7"/><rect x="154" y="172" width="8" height="8" rx="1.7"/><rect x="181" y="172" width="8" height="8" rx="1.7"/><rect x="190" y="172" width="8" height="8" rx="1.7"/><rect x="199" y="172" width="8" height="8" rx="1.7"/><rect x="208" y="172" width="8" height="8" rx="1.7"/><rect x="64" y="181" width="8" height="8" rx="1.7"/><rect x="100" y="181" width="8" height="8" rx="1.7"/><rect x="118" y="181" width="8" height="8" rx="1.7"/><rect x="136" y="181" width="8" height="8" rx="1.7"/><rect x="145" y="181" width="8" height="8" rx="1.7"/><rect x="172" y="181" width="8" height="8" rx="1.7"/><rect x="190" y="181" width="8" height="8" rx="1.7"/><rect x="208" y="181" width="8" height="8" rx="1.7"/><rect x="64" y="190" width="8" height="8" rx="1.7"/><rect x="82" y="190" width="8" height="8" rx="1.7"/><rect x="100" y="190" width="8" height="8" rx="1.7"/><rect x="118" y="190" width="8" height="8" rx="1.7"/><rect x="154" y="190" width="8" height="8" rx="1.7"/><rect x="163" y="190" width="8" height="8" rx="1.7"/><rect x="172" y="190" width="8" height="8" rx="1.7"/><rect x="64" y="199" width="8" height="8" rx="1.7"/><rect x="100" y="199" width="8" height="8" rx="1.7"/><rect x="127" y="199" width="8" height="8" rx="1.7"/><rect x="136" y="199" width="8" height="8" rx="1.7"/><rect x="154" y="199" width="8" height="8" rx="1.7"/><rect x="172" y="199" width="8" height="8" rx="1.7"/><rect x="190" y="199" width="8" height="8" rx="1.7"/><rect x="199" y="199" width="8" height="8" rx="1.7"/><rect x="208" y="199" width="8" height="8" rx="1.7"/><rect x="64" y="208" width="8" height="8" rx="1.7"/><rect x="73" y="208" width="8" height="8" rx="1.7"/><rect x="82" y="208" width="8" height="8" rx="1.7"/><rect x="91" y="208" width="8" height="8" rx="1.7"/><rect x="100" y="208" width="8" height="8" rx="1.7"/><rect x="118" y="208" width="8" height="8" rx="1.7"/><rect x="136" y="208" width="8" height="8" rx="1.7"/><rect x="163" y="208" width="8" height="8" rx="1.7"/><rect x="190" y="208" width="8" height="8" rx="1.7"/><rect x="208" y="208" width="8" height="8" rx="1.7"/></g><rect class="laser" x="16" y="138" width="248" height="3.5" rx="2" fill="url(#laser)"/></svg><div class="readFoot">Camera off <span>·</span> PNG, JPG, WebP, BMP or GIF up to 12 MB</div></div>
 <div id="live" hidden><video muted playsinline autoplay id="stream" aria-label="Live QR scanner"></video><div id="frame"></div><button id="stopCam">Stop camera</button></div>
 <div id="receipt" hidden><div class="ticket">
 <small id="qrKind">Payment request</small><h2 id="qrName"></h2>
@@ -687,7 +687,7 @@ $('draw').onclick=async()=>{
 };
 
 // Payment QR parsing is intentionally isolated from scoring and network requests.
-const VPA=/^[a-zA-Z0-9._-]{1,100}@[a-zA-Z0-9.-]{1,48}$/;
+const VPA=/^[a-zA-Z0-9._+-]{1,100}@[a-zA-Z0-9.-]{1,48}$/;
 function paise(s){
  if(!/^\d{1,10}(?:\.\d{1,2})?$/.test(s))return null;
  const [whole,frac='']=s.split('.');
@@ -696,6 +696,7 @@ function paise(s){
 }
 function parseRequest(value){
  const invalid=reason=>{throw new Error(reason)};
+ if(typeof value==='string')value=value.trim();
  if(typeof value!=='string'||value.length>2048||!/^upi:\/\/pay\?/i.test(value)||/[#\u0000-\u001f\u007f]/.test(value))invalid('This is not a supported UPI payment link. No link was opened.');
  const fields=new Map();
  for(const item of value.slice(10).split('&')){
@@ -705,21 +706,23 @@ function parseRequest(value){
   const key=item.slice(0,idx).toLowerCase();
   if(!/^[a-z0-9._-]+$/.test(key)||fields.has(key))invalid('Duplicate or invalid fields. Ask for a fresh QR code.');
   let val;
-  try{val=decodeURIComponent(item.slice(idx+1).replace(/\+/g,' '))}
+  try{val=decodeURIComponent(key==='pa'?item.slice(idx+1):item.slice(idx+1).replace(/\+/g,' '))}
   catch{invalid('Invalid encoding in the payment request.')}
   if(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(val))invalid('Hidden characters detected. Ask for a fresh QR code.');
   fields.set(key,val);
  }
- const addr=fields.get('pa')||'',hasName=fields.has('pn')&&fields.get('pn').trim().length>0,name=hasName?fields.get('pn').trim():'Name not provided';
+ const addr=(fields.get('pa')||'').trim(),hasName=fields.has('pn')&&fields.get('pn').trim().length>0,name=hasName?fields.get('pn').trim():'Name not provided';
  const note=(fields.get('tn')||'').trim();
- if(!VPA.test(addr)||name.length>100||note.length>200)invalid('Missing or unsupported UPI ID, name or note. Check the original request.');
- if(fields.has('cu')&&fields.get('cu')!=='INR')invalid('Only INR payment requests are supported.');
- const amount=fields.has('am')?paise(fields.get('am')):null;
- if(fields.has('am')&&amount===null)invalid('The amount is invalid. Ask the recipient for a corrected request.');
+ if(!VPA.test(addr)||name.length>140||note.length>250)invalid('Missing or unsupported UPI ID, name or note. Check the original request.');
+ if(fields.has('cu')&&fields.get('cu').trim()&&fields.get('cu').trim().toUpperCase()!=='INR')invalid('Only INR payment requests are supported.');
+ const rawAmt=fields.has('am')?fields.get('am').trim():'';
+ const zeroAmt=rawAmt===''||/^0+(?:\.0{1,2})?$/.test(rawAmt);
+ const amount=zeroAmt?null:paise(rawAmt);
+ if(fields.has('am')&&!zeroAmt&&amount===null)invalid('The amount is invalid. Ask the recipient for a corrected request.');
  const combined=(name+' '+note).toLowerCase();
  const refundCue=/\b(refund|cashback|reward|prize|lottery|kyc|claim|collect|receive money|won)\b/.test(combined);
  const pinCue=/\b(enter pin|upi pin|m-?pin|otp|secret pin)\b/.test(combined);
- return {addr,name,hasName,note,amount,refundCue,pinCue,other:[...fields.keys()].some(k=>!['pa','pn','am','cu','tn','tr','mc','mode'].includes(k))};
+ return {addr,name,hasName,note,amount,refundCue,pinCue,other:[...fields.keys()].some(k=>!['pa','pn','am','cu','tn','tr','mc','mode','orgid','sign','purpose','url','mam','tid','ver'].includes(k))};
 }
 let requestData=null,stream=null,scanToken=0,frameHandle,starting=false;
 function evaluateSafetyRules({qr,intent,expected,bill,parseError}){
@@ -873,33 +876,163 @@ function paste(open){
  $('pasteForm').hidden=!open;$('pasteBtn').setAttribute('aria-expanded',String(open));
  if(open){clearRequest();$('linkInput').focus()}
 }
-function decodeFrame(img,w,h){
+// Fast hardware BarcodeDetector (Chrome/Edge/Android) + smart multi-pass jsQR fallback.
+let qrDetector=null,qrDetectorInit=false,scanCanvas=null,scanCtx=null;
+function getCanvas(w,h){
+ if(!scanCanvas){scanCanvas=document.createElement('canvas');scanCtx=scanCanvas.getContext('2d',{willReadFrequently:true})}
+ if(scanCanvas.width!==w)scanCanvas.width=w;
+ if(scanCanvas.height!==h)scanCanvas.height=h;
+ return scanCtx;
+}
+function getDetector(){
+ if(qrDetectorInit)return qrDetector;
+ qrDetectorInit=true;
+ try{if('BarcodeDetector' in window)qrDetector=new window.BarcodeDetector({formats:['qr_code']})}catch{qrDetector=null}
+ return qrDetector;
+}
+function jsQrRegion(img,sx,sy,sw,sh,maxDim,mode='dontInvert',enhance=false,rotateDeg=0){
+ if(sw<16||sh<16)return null;
+ const factor=Math.min(1,maxDim/Math.max(sw,sh));
+ let cw=Math.max(1,Math.round(sw*factor)),ch=Math.max(1,Math.round(sh*factor));
+ const swap=rotateDeg===90||rotateDeg===270;
+ const ctx=getCanvas(swap?ch:cw,swap?cw:ch);
+ ctx.save();
+ // Paint white first so transparent PNG QRs never render black-on-black.
+ ctx.fillStyle='#ffffff';
+ ctx.fillRect(0,0,scanCanvas.width,scanCanvas.height);
+ if(rotateDeg){
+  ctx.translate(scanCanvas.width/2,scanCanvas.height/2);
+  ctx.rotate(rotateDeg*Math.PI/180);
+  ctx.drawImage(img,sx,sy,sw,sh,-cw/2,-ch/2,cw,ch);
+ }else{
+  ctx.drawImage(img,sx,sy,sw,sh,0,0,cw,ch);
+ }
+ ctx.restore();
+ const pixels=ctx.getImageData(0,0,scanCanvas.width,scanCanvas.height);
+ if(enhance){
+  const d=pixels.data;let mn=255,mx=0;
+  for(let i=0;i<d.length;i+=16){
+   const g=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+   if(g<mn)mn=g;if(g>mx)mx=g;
+  }
+  const span=Math.max(1,mx-mn),mid=(mn+mx)*0.48;
+  for(let i=0;i<d.length;i+=4){
+   const g=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+   const v=enhance===2?(g<mid?0:255):Math.max(0,Math.min(255,Math.round((g-mn)*255/span)));
+   d[i]=d[i+1]=d[i+2]=v;
+  }
+ }
+ if(typeof window.jsQR!=='function')return null;
+ return window.jsQR(pixels.data,pixels.width,pixels.height,{inversionAttempts:mode})?.data||null;
+}
+function decodeFrame(img,w,h,fast=false,tick=0){
  if(!w||!h)return null;
- const factor=Math.min(1,1440/Math.max(w,h)),canvas=document.createElement('canvas');
- canvas.width=Math.max(1,Math.round(w*factor));canvas.height=Math.max(1,Math.round(h*factor));
- const ctx=canvas.getContext('2d',{willReadFrequently:true});
- ctx.drawImage(img,0,0,canvas.width,canvas.height);
- const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
- return window.jsQR(pixels.data,pixels.width,pixels.height,{inversionAttempts:'attemptBoth'})?.data;
+ if(fast){
+  // Live camera fallback: keep frames light & alternate center crop for quick lock-on.
+  if(tick%3===1){
+   const side=Math.round(Math.min(w,h)*0.78);
+   const r=jsQrRegion(img,Math.round((w-side)/2),Math.round((h-side)/2),side,side,640,'dontInvert',false);
+   if(r)return r;
+  }
+  return jsQrRegion(img,0,0,w,h,760,tick%4===3?'attemptBoth':'dontInvert',false);
+ }
+ return jsQrRegion(img,0,0,w,h,1600,'attemptBoth',false);
+}
+async function detectNative(source){
+ const det=getDetector();if(!det)return null;
+ try{
+  const found=await det.detect(source);
+  if(found&&found.length){
+   const upi=found.find(x=>/^upi:\/\//i.test((x.rawValue||'').trim()));
+   return (upi||found[0]).rawValue||null;
+  }
+ }catch{}
+ return null;
+}
+async function decodeImageSmart(img,w,h,onStep){
+ // Pass 1: native hardware BarcodeDetector (fastest & handles screenshots/tilted QRs best)
+ const native=await detectNative(img);
+ if(native)return native;
+ if(typeof window.jsQR!=='function')return null;
+ // Pass 2: white-backed jsQR full image (fast normal size)
+ let hit=jsQrRegion(img,0,0,w,h,1600,'attemptBoth',false);
+ if(hit)return hit;
+ // Pass 3: high-res full pass for tall screenshots (PhonePe/Paytm/GPay) & camera photos
+ if(Math.max(w,h)>1600){
+  onStep?.('Scanning full resolution…');
+  await new Promise(r=>setTimeout(r,0));
+  hit=jsQrRegion(img,0,0,w,h,2400,'dontInvert',false);
+  if(hit)return hit;
+ }
+ // Pass 4: automatic regions (no manual cropping required!)
+ onStep?.('Checking center & regions…');
+ await new Promise(r=>setTimeout(r,0));
+ const m=Math.min(w,h);
+ const regions=[
+  [Math.round((w-m*0.85)/2),Math.round((h-m*0.85)/2),Math.round(m*0.85),Math.round(m*0.85)], // center square
+  [Math.round((w-m*0.65)/2),Math.round((h-m*0.65)/2),Math.round(m*0.65),Math.round(m*0.65)], // tight center
+  [0,0,w,Math.round(h*0.65)],                                                               // top 65%
+  [0,Math.round(h*0.25),w,Math.round(h*0.58)],                                              // middle band (Paytm/PhonePe cards)
+  [0,Math.round(h*0.35),w,Math.round(h*0.65)]                                               // bottom 65%
+ ];
+ for(const [sx,sy,sw,sh] of regions){
+  const cx=Math.max(0,sx),cy=Math.max(0,sy),cw=Math.min(w-cx,sw),ch=Math.min(h-cy,sh);
+  hit=jsQrRegion(img,cx,cy,cw,ch,1400,'attemptBoth',false);
+  if(hit)return hit;
+ }
+ // Pass 5: contrast stretch & binary threshold (glare, dim lighting, tinted cards)
+ onStep?.('Enhancing contrast…');
+ await new Promise(r=>setTimeout(r,0));
+ for(const enh of [1,2]){
+  hit=jsQrRegion(img,0,0,w,h,1600,'attemptBoth',enh);
+  if(hit)return hit;
+  // Also try center card with threshold
+  hit=jsQrRegion(img,Math.max(0,Math.round((w-m*0.9)/2)),Math.max(0,Math.round((h-m*0.9)/2)),Math.min(w,Math.round(m*0.9)),Math.min(h,Math.round(m*0.9)),1400,'attemptBoth',enh);
+  if(hit)return hit;
+ }
+ // Pass 6: 90° rotation fallback (unflagged rotated camera images)
+ for(const deg of [90,270]){
+  hit=jsQrRegion(img,0,0,w,h,1400,'dontInvert',false,deg);
+  if(hit)return hit;
+ }
+ return null;
+}
+function loadImageFallback(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);resolve({img,w:img.naturalWidth,h:img.naturalHeight,close(){}})};
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Image decode failed'))};
+  img.src=url;
+ });
 }
 function decoderReady(){
- if(typeof window.jsQR==='function')return true;
+ if(getDetector()||typeof window.jsQR==='function')return true;
  msg('QR reader could not load. Paste a UPI link or reload the page.');return false;
 }
 $('picture').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  clearRequest();paste(false);const token=scanToken;
  if(!decoderReady())return;
- if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8388608){msg('Choose a PNG, JPG or WebP image up to 8 MB.');return}
- msg('Reading the image locally…');let bitmap;
+ const isImg=(file.type&&file.type.startsWith('image/'))||/\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name||'');
+ if(!isImg||file.size>12582912){msg('Choose a PNG, JPG, WebP, BMP or GIF image up to 12 MB.');return}
+ msg('Scanning QR locally…');let source=null;
  try{
-  bitmap=await createImageBitmap(file);
+  if(typeof createImageBitmap==='function'){
+   try{
+    const bm=await createImageBitmap(file,{imageOrientation:'from-image'});
+    source={img:bm,w:bm.width,h:bm.height,close:()=>bm.close()};
+   }catch{
+    const bm=await createImageBitmap(file);
+    source={img:bm,w:bm.width,h:bm.height,close:()=>bm.close()};
+   }
+  }else source=await loadImageFallback(file);
   if(token!==scanToken)return;
-  if(bitmap.width*bitmap.height>36000000){msg('Image too large. Crop around a single QR code.');return}
-  const value=decodeFrame(bitmap,bitmap.width,bitmap.height);
-  if(value)inspectQR(value);else msg('No QR code found. Crop the image to one clear, complete code.');
- }catch{if(token===scanToken)msg('Could not read this image. Try a screenshot or paste the UPI link.')}
- finally{bitmap?.close()}
+  if(source.w*source.h>48000000){msg('Image resolution is very large. Try a screenshot of the QR.');return}
+  const value=await decodeImageSmart(source.img,source.w,source.h,s=>{if(token===scanToken)msg(s)});
+  if(token!==scanToken)return;
+  if(value)inspectQR(value);else msg('Could not detect a clear QR code after multi-pass scan. Try a brighter/sharper photo or paste the UPI link.');
+ }catch{if(token===scanToken)msg('Could not read this image. Try a PNG/JPG screenshot or paste the UPI link.')}
+ finally{source?.close()}
 };
 $('camera').onclick=async()=>{
  if(starting||stream)return;
@@ -910,20 +1043,35 @@ $('camera').onclick=async()=>{
  $('standby').hidden=true;$('live').hidden=false;$('readerState').textContent='Starting camera';
  const video=$('stream');
  try{
-  const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+  const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
   if(token!==scanToken){media.getTracks().forEach(t=>t.stop());return}
+  // Gently request continuous autofocus where supported (improves instant lock-on).
+  const track=media.getVideoTracks()[0];
+  if(track?.applyConstraints){try{track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}catch{}}
   stream=media;video.srcObject=media;await video.play();
   if(token!==scanToken)return;
-  $('readerState').textContent='Scanning…';starting=false;
+  const det=getDetector();
+  $('readerState').textContent=det?'Scanning (fast)…':'Scanning…';starting=false;
   $('reader').scrollIntoView({block:'nearest'});
-  const start=Date.now();
-  function poll(){
+  const start=Date.now();let tick=0,busy=false;
+  async function poll(){
    if(token!==scanToken)return;
    if(Date.now()-start>60000||!media.active){stopReader();msg('Camera stopped. Retry with one QR code in view.');return}
-   try{
-    if(video.readyState>=2){const data=decodeFrame(video,video.videoWidth,video.videoHeight);if(data){inspectQR(data);return}}
-   }catch{stopReader();msg('Camera decoding failed. Try an image instead.');return}
-   frameHandle=setTimeout(poll,230);
+   if(!busy&&video.readyState>=2){
+    busy=true;
+    try{
+     let data=null;
+     if(det){
+      data=await detectNative(video);
+      if(!data&&tick%5===0&&typeof window.jsQR==='function')data=decodeFrame(video,video.videoWidth,video.videoHeight,true,tick);
+     }else{
+      data=decodeFrame(video,video.videoWidth,video.videoHeight,true,tick);
+     }
+     if(data&&token===scanToken){inspectQR(data);return}
+    }catch{}
+    busy=false;tick++;
+   }
+   frameHandle=setTimeout(poll,det?85:130);
   }
   poll();
  }catch{if(token===scanToken){stopReader();msg('Camera access unavailable. Upload a screenshot or paste a payment link instead.')}}
