@@ -17,6 +17,7 @@ async function run(){
   const page=await browser.newPage({viewport:{width:1440,height:1300},deviceScaleFactor:2,reducedMotion:'reduce'});
   await page.route('https://**/*',route=>route.abort());
   await page.goto('http://127.0.0.1:'+server.address().port+'/#scan');
+  await page.addStyleTag({content:'.hiGuide{display:none!important}'});
   const meta={};
   async function shot(name,sel,focus=[]){
     const node=page.locator(sel);

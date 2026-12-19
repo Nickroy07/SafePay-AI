@@ -24,11 +24,49 @@ jobs:
           npx remotion browser ensure
       - name: Capture the example and compose music
         run: npm run prepareAssets
-      - name: Check Hindi composition frames
+      - name: Render the Hindi walkthrough
         run: |
           mkdir -p out
-          npx remotion render src/index.tsx SafePayHindi out/frames --frames=178,327,460,548,642,766,898,982,1070,1150,1371 --image-format=jpeg --jpeg-quality=85 --scale=0.5 --concurrency=3 --is-production=false
-          for f in out/frames/*.jpeg out/frames/*.jpg; do
-            [ -f "$f" ] || continue
-            base64 -w 4900 "$f" | sed "s/^/UI_IMAGE $(basename "$f") /"
+          npm run render > ../render.log 2>&1 || { tail -c 3500 ../render.log; exit 1; }
+          tail -c 400 ../render.log
+      - name: Prepare playback and inspect the exported film
+        run: |
+          FF=node_modules/@ffmpeg-installer/linux-x64/ffmpeg
+          FP=node_modules/@ffprobe-installer/linux-x64/ffprobe
+          chmod +x "$FF" "$FP"
+          "$FF" -v error -y -i out/SafePay-Hindi.mp4 -c copy -movflags +faststart out/fast.mp4
+          mv out/fast.mp4 out/SafePay-Hindi.mp4
+          "$FF" -v error -ss 7.5 -i out/SafePay-Hindi.mp4 -frames:v 1 -q:v 2 -vf scale=1280:-2 out/SafePay-Hindi.jpg
+          "$FP" -v error -show_entries stream=codec_name,width,height,sample_rate,duration,nb_frames -of json out/SafePay-Hindi.mp4
+          "$FF" -hide_banner -i out/SafePay-Hindi.mp4 -af volumedetect -f null - 2>&1 | tail -c 1500
+          for sec in 14 19 24 45; do
+            "$FF" -v error -ss "$sec" -i out/SafePay-Hindi.mp4 -frames:v 1 -q:v 4 -vf scale=800:-2 "$sec.jpg"
+            base64 -w 4900 "$sec.jpg" | sed "s/^/UI_IMAGE $sec /"
           done
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hindi-film
+          path: |
+            tutorial/out/SafePay-Hindi.mp4
+            tutorial/out/SafePay-Hindi.jpg
+          if-no-files-found: error
+          retention-days: 2
+  stage:
+    runs-on: ubuntu-latest
+    needs: film
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: hindi-film
+          path: docs/media
+      - name: Stage only the two rendered files on this video branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- docs/media/SafePay-Hindi.mp4 docs/media/SafePay-Hindi.jpg
+          git commit -m "Stage the Hindi tutorial and its poster"
+          git push origin HEAD:refs/heads/video/hindi-tutorial

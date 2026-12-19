@@ -90,46 +90,47 @@ function Scan(){
  const s=useSeconds();
  return <>
   <Copy tag="QR CHECK" first="स्कैन करें या" accent="फोटो डालें" note="खुद आज़माने के लिए नीचे “Try an example” चुनें।"/>
-  <Screen name="scan" width={890} height={392} top={480} mark={0} second={1} point={2.3} switchAt={4.2} y={306} paper="#f7f8f3"/>
+  <Screen name="scan" width={890} height={365} top={504} mark={0} second={1} point={2.3} switchAt={4.2} y={319} paper="#f7f8f3"/>
  </>
 }
 function Mismatch(){
  return <>
   <div style={{...abs(110,199),width:1700,textAlign:'center',fontFamily:deva,fontWeight:700,fontSize:75}}>बिल की रकम <span style={{color:cyan}}>₹245</span> लिखें</div>
-  <div style={{...abs(110,729),width:1700,textAlign:'center',fontFamily:deva,color:gold,fontWeight:700,fontSize:53}}>₹5 ज़्यादा हैं। दुकानदार से पूछें।</div>
-  <Screen name="compare" width={1640} height={347} top={246} y={342} mark={0} second={1} point={.6} switchAt={2.03}/>
+  <div style={{...abs(110,729),width:1700,textAlign:'center',fontFamily:deva,color:gold,fontWeight:700,fontSize:53}}>₹5 का फ़र्क है। दुकानदार से पूछें।</div>
+  <Screen name="compare" width={1640} height={266} top={282} y={376} mark={0} second={1} point={.6} switchAt={2.03}/>
  </>
 }
 function Review(){
+ const s=useSeconds();
  return <>
-   <Copy tag="AI REVIEW" first="नया पेयी" accent="चुनकर देखें" note="यह एक उदाहरण है। कोई बैंक खाता जुड़ा नहीं है।"/>
-   <Screen name="review" width={875} height={630} top={0} mark={0} second={2} switchAt={2.6} point={.72}/>
+   <Copy tag="AI REVIEW" first="नया पेयी" accent="चुनकर देखें" note="“New payee” चुनें, फिर “Run review” दबाएँ।"/>
+   <Screen name="review" width={875} height={636} top={365*tween(s,1.73,2.52)} mark={0} second={1} switchAt={2.85} point={.72}/>
  </>
 }
 function Warning(){
  const s=useSeconds();
  return <>
   {s<5.5?<Copy tag="MODEL SCORE  /  0.2593" first="स्कोर कम है," accent="फिर भी रुकें" note="इस उदाहरण में पेयी पर ब्लैकलिस्ट का फ़्लैग लगा है।" ink={gold}/>:<Copy tag="WHAT TO DO NEXT" first="पहले पहचान" accent="पक्की करें" note="जिसे पैसे भेज रहे हैं, उसके भरोसेमंद नंबर पर बात करें।"/>}
-  <Screen name="decision" width={905} height={636} top={0} mark={0} second={1} point={.6} switchAt={5.36}/>
+  <Screen name="decision" width={905} height={538} y={233} top={0} mark={0} second={1} point={.6} switchAt={5.36}/>
  </>
 }
 function Lab(){
  return <>
   <Copy tag="GAN LAB" first="22 इनपुट," accent="एक प्रयोग" note="गैन केवल टेस्ट के लिए डेटा बनाता है। हर वैल्यू बदली जा सकती है।"/>
-  <Screen name="vector" width={850} height={628} mark={0} second={1} point={.8} switchAt={2.4}/>
+  <Screen name="vector" width={850} height={588} y={210} mark={0} second={1} point={.8} switchAt={2.4}/>
  </>
 }
 function Change(){
  return <>
   <Copy tag="TRY A SINGLE EDIT" first="सिर्फ़ एक" accent="वैल्यू बदलें" note="यहाँ रकम की वैल्यू 0 से 1 के बीच है, रुपयों में नहीं।"/>
-  <Screen name="generate" width={880} height={636} top={0} mark={0} point={1.06}/>
+  <Screen name="generate" width={880} height={562} y={222} top={0} mark={0} point={1.06}/>
  </>
 }
 function Compare(){
  const s=useSeconds();
  return <>
   {s<5?<Copy tag="ORIGINAL  /  EDITED" first="दोनों स्कोर" accent="साथ देखें" note="वही मॉडल पहले और बाद के इनपुट को अलग-अलग जाँचता है।"/>:<Copy tag="GAN LAB  /  TEST ONLY" first="पुराना रिव्यू" accent="वही रहता है" note="यह स्कोर केवल प्रयोग के लिए है। इससे कोई भुगतान नहीं होता।"/>}
-  <Screen name="result" width={895} height={635} mark={0} second={1} point={1.6} switchAt={5}/>
+  <Screen name="result" width={895} height={555} y={230} mark={0} second={1} point={1.6} switchAt={5}/>
  </>
 }
 function Recap(){
