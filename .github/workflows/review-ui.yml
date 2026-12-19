@@ -1,4 +1,4 @@
-name: Review and GAN lab browser checks
+name: SafePay Pages end-to-end verification
 on:
   push:
     branches: [test/review-lab-ui]
@@ -16,6 +16,6 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
-      - run: node tests/review-lab.cjs
+      - run: node tests/verify-pages.cjs
         env:
           CHROME_CHANNEL: chrome
