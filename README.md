@@ -1,45 +1,206 @@
-# SafePay AI
+# SafePay AI — Pre-Payment UPI Safety & Transaction Review
 
-**Does the QR match the bill?** Check a payment request before switching to a UPI app.
+**Does the QR match the bill?** Verify UPI payment requests locally, inspect transparent rule-based warnings, and run a SHA-256 verified 100-tree Random Forest classifier — all in the browser with **zero build step**, **zero backend API**, and **zero UPI PIN collection**.
 
-[Open SafePay AI](https://nickroy07.github.io/SafePay-AI/) · [45-second walkthrough](https://nickroy07.github.io/SafePay-AI/#demo) · [AI review](https://nickroy07.github.io/SafePay-AI/#review) · [GAN lab](https://nickroy07.github.io/SafePay-AI/#generator)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-006654?style=for-the-badge)](https://nickroy07.github.io/SafePay-AI/)
+[![Model Version](https://img.shields.io/badge/Model-rf--100--synth--v1-002970?style=for-the-badge)](#model-integrity--cryptographic-hashes)
+[![No Backend](https://img.shields.io/badge/Architecture-Static%20HTML%20%2F%20Local%20Inference-112e2e?style=for-the-badge)](#architecture)
 
-## Try the QR checker
+> **Independent Hackathon Prototype:** SafePay AI is **not** affiliated with, endorsed by, or live-integrated into Paytm or any bank. It cannot authenticate bank account ownership, initiate transfers, or approve/block payments. The research classifier uses synthetic, rule-labelled data and reports **uncalibrated model scores**, not real-world fraud probabilities.
 
-1. Choose **Try an example**. The request asks for ₹250.
-2. Enter ₹245 as the bill amount to see the mismatch. Enter ₹250 to clear the amount warning.
-3. Switch your intent to receiving money. SafePay explains why the same payment request is a problem if you expect a refund.
+---
 
-You can also upload [the fictional Paper Shop QR](tests/paper-shop.png) and enter ₹250. The request asks for ₹315.75, a difference of ₹65.75. Use one code per image. Never use real banking credentials for a demo.
+## Quick Links
 
-## What each check tells you
+- **Live App (Merged Motion + All 5 Tools):** [https://nickroy07.github.io/SafePay-AI/](https://nickroy07.github.io/SafePay-AI/)
+- **Direct Tool Shortcuts:** [QR Check](https://nickroy07.github.io/SafePay-AI/#scan) · [AI Review](https://nickroy07.github.io/SafePay-AI/#review) · [GAN Lab](https://nickroy07.github.io/SafePay-AI/#generator) · [History](https://nickroy07.github.io/SafePay-AI/#history) · [Model Notes](https://nickroy07.github.io/SafePay-AI/#model)
+- **Scenario 3 (Unavailable Model Safe Failure):** [Test `?model=unavailable`](https://nickroy07.github.io/SafePay-AI/?model=unavailable#review)
+- **Standalone Scroll-Scrubbed Showcase:** [showcase.html](https://nickroy07.github.io/SafePay-AI/showcase.html)
 
-| Feature | Input | Result |
+---
+
+## What SafePay AI Solves
+
+Users routinely scan unfamiliar UPI QR codes or encounter suspicious refund/reward/KYC requests where:
+- The QR embeds a **different recipient UPI ID** or **inflated bill amount**.
+- A payment QR is disguised as a **refund, cashback, prize, or KYC request** (remember: UPI payment QRs *send* money — never enter a UPI PIN to receive money).
+- An opaque risk warning gives **no explanation**, or silently falls back to "safe" when a model fails to load.
+
+SafePay AI keeps **four separate checks independently understandable** instead of hiding behind an invented combined fraud probability:
+
+1. **QR Validation (Local)** — Extracts self-reported UPI fields and compares them against your expected UPI ID and bill amount in integer paise.
+2. **Rule-Engine Findings (Transparent, Non-AI)** — Deterministic checks for mismatches, missing fields, refund/reward/collect cues, UPI PIN/OTP requests, urgency/impersonation wording, and high-value amounts above the synthetic model ceiling.
+3. **AI Assessment (100-Tree Random Forest)** — Runs pure-numeric, SHA-256 verified inference in the browser with path-based signal contributions.
+4. **Recipient Verification (Explicit Partner Dependency)** — Clearly marked *unavailable in standalone prototype*; matching text does **not** prove bank account ownership.
+
+---
+
+## Features & Sections
+
+| Section | Hash | What It Does |
 | --- | --- | --- |
-| QR checker | Camera, image or pasted UPI request, plus the amount and UPI ID you expect | Compares amounts in paise and checks the ID as text. The shop name is self-reported. |
-| AI review | An example record or 22 scaled features | Shows the mean class-1 score across 100 trees, the individual votes and feature contributions. |
-| GAN lab | Random input to a retrained generator | Produces a synthetic test vector. It does not train or update the classifier. |
+| **Motion Landing + Paytm Pilot** | `#home` | Scroll-scrubbed all-intra editorial video (1920×1080, 241 frames, 0.115 eased rAF scrub, SVG grain, chapter rail `01–04`, iOS unlock), plus a slide-over **Paytm 45-Day Pilot** drawer & copyable brief generator. |
+| **QR Check** | `#scan` | Camera scan, image upload (up to 12 MB: PNG/JPG/WebP/BMP/GIF), or pasted UPI link. Uses native hardware **`BarcodeDetector`** where supported with a fast, white-backed multi-pass **`jsQR`** fallback (1.8s budget). Handles real Paytm/PhonePe/GPay UPI parameters (`cu=inr`, `am=` / `am=0.00`, `+` in VPA, `mc`, `mode`, `orgid`, `sign`, `tr`). |
+| **AI Review** | `#review` | 100-tree Random Forest (`rf-100-synth-v1`) on 20 raw → 22 scaled features with plain-English signal explanations, field-level validation, definitions & time-window notes, `Reset form`, loading state (`Analysing…`), demo scenarios, and a **Test unavailable model** control. |
+| **GAN Lab** | `#generator` | Research-only embedded generator (`100 → 128 → 22`) producing fresh synthetic feature vectors locally and scoring them independently without modifying the live classifier. |
+| **Session History** | `#history` | In-memory history (up to 50 items, cleared on reload) with separate filter tabs (**All**, **QR checks**, **AI reviews**, **GAN lab**), timestamps, model version, masked UPI IDs (e.g., `pa***@demo`), single-row deletion (`×`), clear-all, and a **privacy notice before CSV export**. |
+| **Model Notes** | `#model` | Exact 22-feature order, preprocessing notes, SHA-256 verification hashes, GAN training provenance, privacy guarantees, and explicit limitations. |
 
-The browser reads the QR locally. The AI model downloads separately and never receives scanned QR fields. No prediction API, account login or UPI PIN is needed. A match cannot verify bank account ownership. The project cannot initiate, approve or block payments.
+---
 
-## Run locally
+## Explicit Advisory States
 
-Serve the static files from the project root with `python -m http.server 8000 --bind 127.0.0.1 --directory docs`. Open [localhost](http://127.0.0.1:8000/). Camera access needs localhost or HTTPS. The QR checker works without the model download.
+SafePay AI **never** emits a low-risk verdict when inputs are invalid or model verification fails:
 
-For the browser tests, use Node.js 22 or later. In a clean checkout run
+| State | Meaning |
+| --- | --- |
+| **Low observed risk** | Valid model inference returned mean class-1 leaf score ≤ 0.50 and no high-value rule escalation triggered. *Still requires independent app verification.* |
+| **Elevated risk signals** | Model score > 0.50 **or** explicit high-value amount escalation (> ~₹4,747 synthetic training ceiling). |
+| **Insufficient information** | Missing, invalid, zero/negative, non-integer (where required), out-of-range, or > ₹10,00,000 inputs. No prediction issued. |
+| **AI unavailable** | Classifier failed to load, timed out, or failed SHA-256 integrity verification. Never treated as safe. |
 
-```sh
+### Realistic High-Value Amount Handling (`₹0.01` to `₹10,00,000`)
+
+The upstream synthetic dataset's amount column spans approximately `₹0.01` to `₹4,747.86`. Rather than clamping silently or dead-ending realistic Indian UPI amounts (like `₹10,000` or `₹50,000`):
+
+- SafePay **preserves the exact INR amount** entered by the user (and never clamps values copied from QR Check).
+- For `₹0.01` to `~₹4,747.86`: exact min–max scaling runs unchanged.
+- For `> ~₹4,747.86` up to `₹10,00,000`: the model evaluates its amount feature at the upper training boundary (`1.0`), **and** a transparent rule-based warning explicitly flags the high-value amount above the synthetic ceiling and escalates the state to **`Elevated risk signals`**.
+- Truly invalid amounts (`0`, negative, `< ₹0.01`, `> ₹10,00,000`, `NaN`, empty) are strictly rejected with clean human-readable messages (**no raw 16-decimal dataset floats exposed**).
+
+---
+
+## Transparent Rule-Based Safety Layer
+
+Evaluated separately from the Random Forest model:
+
+- **Recipient mismatch** — QR UPI ID differs from expected UPI ID.
+- **Amount mismatch** — QR amount differs from expected bill amount (integer paise comparison).
+- **Invalid or unsupported UPI link** — Non-`upi://pay?`, `#` fragments, duplicate/malformed fields, hidden/bidi override characters (`U+202E`, etc.), non-INR currency, negative/malformed amounts.
+- **Missing payment details** — Missing intent, payee name, expected UPI ID, or preset amount.
+- **Refund, reward or collect cue** — User selects *Receive money or a refund*, or QR name/note mentions `refund`, `cashback`, `reward`, `prize`, `lottery`, `kyc`, `claim`, `collect`, etc.
+- **UPI PIN / OTP request cue** — QR name/note mentions entering a PIN/MPIN/OTP.
+- **Urgency or impersonation cue** — QR name/note mentions `urgent`, `immediately`, `police`, `cbi`, `customs`, `blocked`, `suspended`, `verify account`, `penalty`, `fine`, `last warning`, `customer care`, `helpdesk`, `digital arrest`.
+- **High-value amount above synthetic domain** — Amount exceeds the model's synthetic training ceiling (~₹4,747).
+
+Clear QR/rule warnings **always remain visible** in the Consolidated Safety Summary even if the AI model reports `Low observed risk`.
+
+---
+
+## Architecture
+
+```text
+docs/
+├── index.html                  # Merged motion landing + full 5-section SafePay AI app (zero build step)
+├── showcase.html               # Standalone scroll-scrubbed Paytm Pilot showcase
+├── model/
+│   └── safepay-rf-100.bin      # Self-hosted pure-numeric Random Forest (zero pickle opcodes, 1.15 MB raw / ~345 KB gzipped)
+└── vendor/
+    └── jsqr-1.4.0.js           # Vendored jsQR fallback decoder (Apache 2.0)
+
+model/
+├── export_numeric.mjs          # Reproducible extractor: verified .pkl → pure-numeric SPRF0001 binary
+├── check.mjs                   # Integrity, parity, tamper-rejection & validation checker
+├── train.cjs                   # Reproducible GAN generator trainer (100 → 128 → 22)
+└── README.md                   # Detailed inference & retraining notes
+
+tests/
+├── regression.mjs              # Full automated regression suite (amounts, 22 features, RF, rules, GAN)
+├── qr.cjs                      # Playwright offline QR test suite (12 checks, HTTP aborted)
+└── paper-shop.png              # Fictional QR fixture (₹315.75)
+```
+
+### Model Loading Priority (Never Silent on Error)
+1. **Self-hosted pure-numeric binary** (`./model/safepay-rf-100.bin`) — SHA-256 verified via Web Crypto, zero Python pickle bytes.
+2. **Pinned jsDelivr fallback** (brotli-compressed original artifact) — SHA-256 verified, numeric arrays only.
+3. **Pinned GitHub Raw fallback** — SHA-256 verified, numeric arrays only.
+4. **Manual local file upload** (`.bin` / `.pkl`) — strict byte-length + SHA-256 check, never unpickled.
+
+On load, SafePay runs an automatic self-test verifying `100` trees, `41,362` nodes, and all 3 reference sample scores within `1e-6`. If any step fails, exact diagnostics are displayed and scoring stops cleanly.
+
+---
+
+## Model Integrity & Cryptographic Hashes
+
+| Artifact | Size | SHA-256 |
+| --- | --- | --- |
+| `docs/model/safepay-rf-100.bin` (pure numeric, `SPRF0001`) | `1,158,552` bytes | `291e4284c56255ac65086efdcd481774ee5690b6fd8d29cc722d690aa872a499` |
+| Upstream `best_rf_model (1).pkl` (scikit-learn 1.5.2) | `3,341,520` bytes | `5f19c2d2c38c12fd079f5276e945b3b9e966a69992438040e8ce8996f716e996` |
+| Embedded GAN generator (`100 → 128 → 22`) | float32 weights | `787d64961fa6f54c42ed9a6f7662e1befb9903969995bc3915148b1671a421f7` |
+
+- **Zero pickle deserialization:** Neither the browser nor Node scripts ever execute Python pickle instructions.
+- **Content Security Policy (CSP):** Restricts script, style, font, media, and network origins strictly to required hosts.
+- **Privacy by design:** No UPI PINs, OTPs, passwords, or bank account numbers are requested. Scanned QR images stay on-device. Session history masks VPAs and clears on reload. Exported CSVs trigger a privacy notice prior to download.
+
+---
+
+## Run Locally & Test
+
+Requires **Node.js 22+** (and Python 3 for the local static server).
+
+```bash
+# 1. Serve the app locally (required for Web Crypto & camera access)
+python -m http.server 8000 --bind 127.0.0.1 --directory docs
+# Open http://127.0.0.1:8000/
+
+# 2. Run model integrity, parity, tamper-rejection & validation checks
+node model/check.mjs
+# Offline check with a local copy of the pinned upstream artifact:
+node model/check.mjs /path/to/best_rf_model.pkl
+
+# 3. Run the full automated regression suite
+node tests/regression.mjs
+# Optional upstream parity check:
+node tests/regression.mjs /path/to/best_rf_model.pkl
+
+# 4. Run offline Playwright QR tests (12 checks, HTTP blocked)
 npm install --no-save --no-package-lock playwright
 npx playwright install chromium
 node tests/qr.cjs
+
+# 5. Reproduce pure-numeric binary from the verified upstream .pkl
+node model/export_numeric.mjs /path/to/best_rf_model.pkl
 ```
 
-The 12 checks run with HTTP requests blocked. For the model checks run `node model/check.mjs`. To use a local copy instead, pass its path as the next argument. See [model notes](model/) for the digest, preprocessing and retraining instructions.
+---
 
-## Deployment and attribution
+## Judge Demo Walkthrough (8 Scenarios)
 
-GitHub Pages serves [docs/](docs/) from the main branch. The site has no build step. The [jsQR decoder](https://github.com/cozmo/jsQR/tree/8e6a036beafa7053dd44b1b76ac578d22b1b3311) includes its Apache 2.0 license in the [vendored file](docs/vendor/jsqr-1.4.0.js).
+1. **Normal QR payment** — Click *Try an example* (`₹250.00`), enter `sample.shop@demo` + `250.00` + *Pay someone* → all checks clear with independent verification reminder.
+2. **QR mismatch** — Upload `tests/paper-shop.png` (`₹315.75`), enter `other@demo` + `250.00` → Recipient & Amount mismatch triggered clearly.
+3. **Refund / PIN / Urgency scam** — Paste `upi://pay?pa=fake.kyc@demo&pn=Urgent%20KYC%20Refund&tn=Enter%20UPI%20PIN%20immediately&am=10000.00&cu=INR` and select *Receive money or a refund* → all 5 scam/mismatch rules trigger simultaneously.
+4. **Genuine Random Forest prediction** — In **AI Review**, test *Verified payee* (`0.0000`, `Low observed risk`), *New payee* (`0.2593`), and *Flagged payee* (`1.0000`, `Elevated risk signals`) with real tree votes and plain-English path contributions.
+5. **High-value amount handling (`₹50,000`)** — Enter `50000` in Amount → genuine model runs at boundary `1.0` while the separate high-value rule escalates the state to `Elevated risk signals` (never silently clamped or hidden).
+6. **Unavailable model safe failure** — Click **Test unavailable model** (or open `?model=unavailable#review`) → `AI unavailable` across status, panel, and summary (never low risk); click **Retry verification** to restore.
+7. **GAN Lab** — Generate a fresh 22-feature synthetic vector locally and score it independently through the verified 100-tree forest.
+8. **History & Privacy** — Filter **QR checks** / **AI reviews** / **GAN lab**, confirm masked VPAs (`fa***@demo`), delete a single row (`×`), inspect the **CSV privacy notice**, and clear history.
 
-The classifier and reference notebooks come from [Shabopp/FraudDetectionUsingGAN](https://github.com/Shabopp/FraudDetectionUsingGAN/tree/5e910a8cb8f3d52a01fcba08b5c4e4e4bbe8f66a). The model uses synthetic training data. Its score has no demonstrated accuracy on real payments.
+---
 
-SafePay AI is an independent hackathon prototype.
+## Proposed Paytm 45-Day Pilot *(Conceptual)*
+
+Presented strictly as an **independent integration concept** — subject to Paytm approval, security review, and validation on real-world transaction data:
+
+| Phase | Timeline | Scope |
+| --- | --- | --- |
+| **Shadow Evaluation** | Days 1–15 | Run URI parsing, rule checks, and validated scoring on approved test data with **zero user intervention** and zero payment blocking. |
+| **Controlled Warning Experiment** | Days 16–35 | A/B test clear, non-accusatory warning copy on selected unfamiliar-payee and refund-cue flows with strict privacy guardrails. |
+| **Evaluation & Readout** | Days 36–45 | Measure incremental risky-case detection vs. agreed baseline, false-positive rate, latency, availability, warning volume, and zero privacy/security incidents. |
+
+---
+
+## Known Limitations
+
+- **Synthetic training data:** The upstream classifier is trained on rule-labelled, resampled synthetic records with position-assigned GAN labels and **no independent bank validation**.
+- **Undocumented feature windows:** Exact units and time windows for several upstream synthetic features are not documented in the source notebooks.
+- **No account-ownership verification:** Local QR decoding extracts self-reported strings; partner-side bank/UPI verification is required in production.
+- **Session-only storage:** History lives in browser memory and clears on page reload or close.
+
+---
+
+## Attribution & Deployment
+
+- **Deployment:** GitHub Pages serves `docs/` directly from `main` (no bundler or CI build step).
+- **QR Decoder:** [jsQR 1.4.0](https://github.com/cozmo/jsQR/tree/8e6a036beafa7053dd44b1b76ac578d22b1b3311) (Apache 2.0 license inside `docs/vendor/jsqr-1.4.0.js`).
+- **Upstream Classifier & Reference Notebooks:** [Shabopp/FraudDetectionUsingGAN](https://github.com/Shabopp/FraudDetectionUsingGAN/tree/5e910a8cb8f3d52a01fcba08b5c4e4e4bbe8f66a) (reused strictly as numeric weights after SHA-256 verification).
+- **Author:** [Nickroy07](https://github.com/Nickroy07) — Independent hackathon prototype.
