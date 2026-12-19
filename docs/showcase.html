@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>SafePay AI &times; Paytm Pilot &mdash; Scroll-Scrubbed Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fg:#0d0c0b;
+  --fg-soft:rgba(13,12,11,.64);
+  --fg-faint:rgba(13,12,11,.42);
+  --shade:#f2f0ec;
+  --rule:rgba(13,12,11,.16);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --pill-bg:#0a0908;
+  --pill-fg:#ffffff;
+  --paytm-navy:#002970;
+  --paytm-cyan:#00baf2;
+  --leaf:#006654;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  background:var(--shade);
+  color:var(--fg);
+  font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;
+  font-weight:400;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+
+/* Preloader */
+.boot{
+  position:fixed;inset:0;z-index:90;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:var(--shade);
+  transition:opacity .7s var(--ease),visibility .7s;
+}
+.boot.done{opacity:0;visibility:hidden;pointer-events:none;}
+.boot p{font-size:12.5px;letter-spacing:.05em;color:var(--fg-faint);text-transform:uppercase;}
+.bar{width:150px;height:1px;background:var(--rule);overflow:hidden;}
+.bar i{display:block;height:100%;width:100%;background:var(--fg);transform:scaleX(0);transform-origin:0 50%;}
+
+/* Fixed background video layer */
+.stage{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--shade);}
+.stage video{
+  position:absolute;top:50%;left:50%;width:100%;height:100%;
+  transform:translate(-50%,-50%) scale(1.02);
+  object-fit:cover;filter:contrast(1.02);will-change:transform;
+}
+.veil{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(to bottom,rgba(242,240,236,.62) 0%,rgba(242,240,236,.12) 22%,rgba(242,240,236,.12) 78%,rgba(242,240,236,.66) 100%),
+    radial-gradient(100% 80% at 50% 48%,rgba(242,240,236,0) 0%,rgba(242,240,236,.34) 100%),
+    rgba(242,240,236,.20);
+}
+.grain{
+  position:absolute;inset:-50%;opacity:.13;mix-blend-mode:multiply;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>");
+}
+
+/* Scroll progress hairline */
+.meter{
+  position:fixed;top:0;left:0;z-index:50;height:2px;width:100%;
+  transform:scaleX(0);transform-origin:0 50%;
+  background:linear-gradient(90deg,var(--paytm-navy) 0%,var(--paytm-cyan) 50%,var(--leaf) 100%);
+  opacity:.82;pointer-events:none;
+}
+
+/* Fixed header */
+.chrome{
+  position:fixed;left:0;right:0;top:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:max(14px,calc(env(safe-area-inset-top,0px) + 12px)) clamp(16px,3.4vw,44px) 14px;
+  background:linear-gradient(to bottom,rgba(242,240,236,.94) 0%,rgba(242,240,236,.78) 72%,rgba(242,240,236,0) 100%);
+}
+.mark{
+  display:flex;align-items:center;gap:9px;font-size:15px;font-weight:500;
+  letter-spacing:-.012em;color:var(--fg);min-width:0;flex-shrink:1;
+  text-decoration:none;white-space:nowrap;
+}
+.mark-star{opacity:.85;color:var(--paytm-navy);}
+.paytm-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 9px;border-radius:999px;
+  border:1px solid rgba(0,41,112,.18);background:rgba(255,255,255,.72);
+  font-size:11px;font-weight:500;letter-spacing:.03em;color:var(--paytm-navy);
+  white-space:nowrap;
+}
+.paytm-chip i{width:6px;height:6px;border-radius:50%;background:var(--paytm-cyan);display:inline-block;}
+.nav{display:flex;align-items:center;gap:clamp(12px,2.2vw,28px);flex-shrink:0;}
+.nav a:not(.pill){
+  color:var(--fg);text-decoration:none;font-size:14.5px;
+  letter-spacing:-.008em;opacity:.88;transition:opacity .3s var(--ease);
+  white-space:nowrap;
+}
+.nav a:not(.pill):hover,.nav a:not(.pill):focus-visible{opacity:1;}
+.pill{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:40px;padding:0 21px;border-radius:999px;
+  background:var(--pill-bg);color:var(--pill-fg);
+  font-size:14.5px;font-weight:500;letter-spacing:-.008em;
+  text-decoration:none;white-space:nowrap;opacity:1;
+  border:1px solid rgba(10,9,8,.12);
+  box-shadow:0 1px 0 rgba(255,255,255,.10) inset;
+  -webkit-text-fill-color:var(--pill-fg);
+  cursor:pointer;font-family:inherit;
+  transition:transform .4s var(--ease),background .3s var(--ease),color .3s var(--ease);
+}
+.nav .pill{color:#fff;-webkit-text-fill-color:#fff;}
+.pill:hover,.pill:focus-visible{transform:translateY(-2px);background:#000;color:#fff;-webkit-text-fill-color:#fff;}
+.pill:focus-visible{outline:2px solid var(--fg);outline-offset:2px;}
+.pill.ghost{
+  background:rgba(255,255,255,.78);color:var(--fg);-webkit-text-fill-color:var(--fg);
+  border:1px solid rgba(13,12,11,.2);box-shadow:none;backdrop-filter:blur(8px);
+}
+.pill.ghost:hover,.pill.ghost:focus-visible{
+  background:#fff;color:var(--fg);-webkit-text-fill-color:var(--fg);
+}
+.pill.paytm{
+  background:var(--paytm-navy);border-color:rgba(0,41,112,.3);
+}
+.pill.paytm:hover,.pill.paytm:focus-visible{background:#001d52;}
+
+/* Chapter rail */
+.chapters{
+  position:fixed;right:clamp(12px,2vw,28px);top:50%;transform:translateY(-50%);
+  z-index:35;display:flex;flex-direction:column;gap:12px;
+}
+.chapters button{
+  appearance:none;border:0;background:transparent;cursor:pointer;
+  display:flex;align-items:center;gap:8px;justify-content:flex-end;
+  color:var(--fg-faint);font:500 11px/1 'Inter Tight',sans-serif;letter-spacing:.06em;
+  padding:4px 0;transition:color .3s var(--ease);
+}
+.chapters button .dot{
+  width:18px;height:1.5px;background:rgba(13,12,11,.26);
+  transition:width .35s var(--ease),background .35s var(--ease);
+}
+.chapters button.active{color:var(--fg);}
+.chapters button.active .dot{width:30px;background:var(--paytm-navy);}
+
+/* Panel layer — driven imperatively via rAF (no CSS transitions on opacity/transform) */
+.panels{position:fixed;inset:0;z-index:20;pointer-events:none;}
+.panel{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:max(104px,calc(env(safe-area-inset-top,0px) + 88px)) clamp(20px,5vw,60px) max(96px,calc(env(safe-area-inset-bottom,0px) + 80px));
+  opacity:0;will-change:opacity,transform;
+}
+.eyebrow{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:6px 12px;font-size:12.5px;letter-spacing:.045em;color:var(--fg-soft);
+  margin-bottom:clamp(16px,2vw,22px);max-width:min(52ch,100%);text-align:center;
+}
+.eyebrow .accent{color:var(--paytm-navy);font-weight:500;}
+h1{
+  font-weight:400;font-size:clamp(34px,7vw,100px);line-height:.98;
+  letter-spacing:-.036em;max-width:15ch;text-wrap:balance;
+}
+.sub{
+  margin-top:clamp(18px,2.2vw,26px);font-size:clamp(15px,1.28vw,19px);
+  line-height:1.5;letter-spacing:-.008em;color:var(--fg-soft);
+  max-width:min(50ch,100%);text-wrap:pretty;
+}
+.metrics-row{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+  margin-top:clamp(18px,2.2vw,24px);max-width:680px;
+}
+.metric-pill{
+  padding:7px 14px;border-radius:999px;
+  background:rgba(255,255,255,.72);border:1px solid var(--rule);
+  backdrop-filter:blur(6px);font-size:12.5px;color:var(--fg);letter-spacing:-.005em;
+}
+.metric-pill strong{font-weight:500;color:var(--paytm-navy);}
+.cta{
+  margin-top:clamp(24px,3vw,38px);pointer-events:auto;width:100%;
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;
+}
+.cta .pill{height:48px;padding:0 26px;font-size:15px;max-width:min(100%,320px);}
+
+/* Footer + frame HUD */
+.foot{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px clamp(16px,3.4vw,44px) max(16px,calc(env(safe-area-inset-bottom,0px) + 12px));
+  font-size:12px;line-height:1.45;letter-spacing:.02em;color:var(--fg-faint);
+  pointer-events:none;
+  background:linear-gradient(to top,rgba(242,240,236,.92) 0%,rgba(242,240,236,.72) 72%,rgba(242,240,236,0) 100%);
+}
+.foot-hud{font-variant-numeric:tabular-nums;white-space:nowrap;}
+.foot-center{text-align:center;flex:1;}
+.hint-keys{white-space:nowrap;}
+
+/* Slide-over drawer sheets (Architecture / Paytm Pilot / Brief) */
+.sheet-backdrop{
+  position:fixed;inset:0;z-index:70;background:rgba(13,12,11,.34);
+  backdrop-filter:blur(4px);opacity:0;visibility:hidden;
+  transition:opacity .35s var(--ease),visibility .35s;
+}
+.sheet-backdrop.open{opacity:1;visibility:visible;}
+.sheet{
+  position:fixed;top:0;right:0;bottom:0;z-index:80;
+  width:min(560px,100vw);background:#faf9f6;color:var(--fg);
+  border-left:1px solid var(--rule);
+  transform:translateX(102%);transition:transform .45s var(--ease);
+  overflow-y:auto;padding:max(24px,env(safe-area-inset-top,0px)) clamp(20px,4vw,36px) max(32px,env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:20px;
+}
+.sheet.open{transform:translateX(0);}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--rule);}
+.sheet-head h2{font-weight:500;font-size:22px;letter-spacing:-.025em;}
+.sheet-close{
+  appearance:none;border:1px solid var(--rule);background:#fff;color:var(--fg);
+  border-radius:999px;width:36px;height:36px;font-size:18px;cursor:pointer;line-height:1;
+}
+.sheet-close:hover{background:var(--fg);color:#fff;}
+.sheet p{font-size:14.5px;line-height:1.58;color:var(--fg-soft);}
+.sheet-grid{display:grid;gap:12px;}
+.card{
+  padding:15px 16px;border-radius:12px;background:#fff;border:1px solid var(--rule);
+}
+.card .tag{font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--paytm-navy);margin-bottom:4px;display:block;}
+.card h3{font-size:15.5px;font-weight:500;letter-spacing:-.01em;margin-bottom:4px;}
+.card p{font-size:13.5px;line-height:1.5;color:var(--fg-soft);}
+.card code{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--fg);overflow-wrap:anywhere;}
+.paytm-band{
+  padding:16px;border-radius:12px;
+  background:linear-gradient(135deg,#002970 0%,#003e9c 100%);color:#fff;
+}
+.paytm-band small{color:var(--paytm-cyan);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;}
+.paytm-band h3{font-size:18px;font-weight:500;margin:4px 0 6px;letter-spacing:-.015em;}
+.paytm-band p{color:rgba(255,255,255,.84);font-size:13.5px;}
+.timeline-item{
+  padding:13px 15px;border-left:3px solid var(--paytm-cyan);
+  background:#fff;border-radius:0 10px 10px 0;border-top:1px solid var(--rule);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);
+}
+.timeline-item.phase2{border-left-color:var(--paytm-navy);}
+.timeline-item.phase3{border-left-color:var(--leaf);}
+.timeline-item strong{display:block;font-size:14px;font-weight:500;margin-bottom:3px;}
+.brief-form{display:grid;gap:12px;}
+.brief-form label{font-size:12.5px;font-weight:500;color:var(--fg);display:grid;gap:5px;}
+.brief-form select,.brief-form input{
+  font:inherit;font-size:14.5px;padding:10px 12px;border-radius:8px;
+  border:1px solid rgba(13,12,11,.22);background:#fff;color:var(--fg);
+}
+.brief-out{
+  padding:14px;border-radius:10px;background:#fff;border:1px dashed rgba(0,41,112,.3);
+  font:12.5px/1.5 ui-monospace,Consolas,monospace;color:var(--fg);white-space:pre-wrap;
+}
+.disclaimer{
+  font-size:12px!important;line-height:1.48!important;color:var(--fg-faint)!important;
+  padding-top:8px;border-top:1px solid var(--rule);
+}
+
+/* Scroll track — the only thing that gives the page height */
+.track{position:relative;z-index:1;height:560vh;min-height:3200px;}
+
+@media (max-width:900px){
+  .veil{
+    background:
+      linear-gradient(to bottom,rgba(242,240,236,.72) 0%,rgba(242,240,236,.18) 24%,rgba(242,240,236,.18) 76%,rgba(242,240,236,.74) 100%),
+      radial-gradient(100% 80% at 50% 48%,rgba(242,240,236,0) 0%,rgba(242,240,236,.40) 100%),
+      rgba(242,240,236,.24);
+  }
+  .chapters,.hint-keys,.paytm-chip{display:none;}
+  .foot{justify-content:center;}
+  .foot-hud{display:none;}
+}
+@media (max-width:720px){
+  .nav a:not(.pill){display:none;}
+  .mark{font-size:14px;}
+  .nav .pill{height:38px;padding:0 16px;font-size:13.5px;}
+  h1{max-width:12ch;font-size:clamp(30px,9.8vw,52px);}
+  .sub{font-size:15px;max-width:34ch;}
+  .panel{padding:max(92px,calc(env(safe-area-inset-top,0px) + 76px)) 18px max(88px,calc(env(safe-area-inset-bottom,0px) + 72px));}
+  .foot{font-size:11px;}
+  .foot-center{max-width:36ch;}
+  .metric-pill{font-size:11.5px;padding:6px 11px;}
+}
+@media (max-width:420px){
+  .mark-star{display:none;}
+  .nav .pill{height:36px;padding:0 14px;font-size:13px;}
+  h1{max-width:11ch;font-size:clamp(28px,10.5vw,40px);}
+  .eyebrow{font-size:11px;letter-spacing:.04em;max-width:28ch;}
+  .cta .pill{width:100%;max-width:280px;height:44px;padding:0 20px;font-size:14px;}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .panel{padding:max(72px,calc(env(safe-area-inset-top,0px) + 56px)) 24px max(64px,calc(env(safe-area-inset-bottom,0px) + 48px));}
+  h1{font-size:clamp(28px,8vh,44px);}
+  .sub{margin-top:12px;font-size:14px;}
+  .cta{margin-top:16px;}
+  .metrics-row{display:none;}
+}
+@media (prefers-reduced-motion:reduce){
+  .boot,.sheet,.sheet-backdrop,.pill,.chapters button .dot{transition:none!important;}
+}
+</style>
+</head>
+<body>
+<div class="boot" id="boot">
+  <div class="bar"><i id="bootBar"></i></div>
+  <p id="bootPct">LOADING 0%</p>
+</div>
+
+<div class="stage">
+  <video id="clip" muted playsinline preload="auto" disablepictureinpicture></video>
+  <div class="veil"></div>
+  <div class="grain"></div>
+</div>
+
+<i class="meter" id="meter"></i>
+
+<header class="chrome">
+  <a href="index.html#scan" class="mark"><span class="mark-star" aria-hidden="true">&#10037;</span>&nbsp;SafePay AI <span class="paytm-chip"><i></i>Paytm Pilot Concept</span></a>
+  <nav class="nav" aria-label="Primary">
+    <a href="#architecture" data-sheet="architecture">Architecture</a>
+    <a href="#pilot" data-sheet="pilot">Paytm pilot</a>
+    <a href="index.html#scan">Live app</a>
+    <a class="pill paytm" href="#brief" data-sheet="brief">Start a brief</a>
+  </nav>
+</header>
+
+<aside class="chapters" id="chapters" aria-label="Scroll chapters">
+  <button type="button" data-jump="0" class="active"><span>01</span><i class="dot"></i></button>
+  <button type="button" data-jump="0.39"><span>02</span><i class="dot"></i></button>
+  <button type="button" data-jump="0.72"><span>03</span><i class="dot"></i></button>
+  <button type="button" data-jump="0.96"><span>04</span><i class="dot"></i></button>
+</aside>
+
+<main class="panels">
+  <section class="panel" data-panel>
+    <p class="eyebrow">UPI payment safety <span>&middot;</span> <span class="accent">Independent prototype for the Paytm ecosystem</span></p>
+    <h1>Check before<br />you pay.</h1>
+    <p class="sub">Decode the UPI ID and amount locally inside any QR code, compare them with your bill, and flag mismatches before opening a payment app.</p>
+    <div class="metrics-row">
+      <span class="metric-pill"><strong>On-device</strong> QR decoding</span>
+      <span class="metric-pill"><strong>SHA-256</strong> verified model</span>
+      <span class="metric-pill"><strong>Zero</strong> UPI PIN collection</span>
+    </div>
+    <div class="cta">
+      <a class="pill" href="index.html#scan">Open QR checker</a>
+      <button type="button" class="pill ghost" data-sheet="architecture">View architecture</button>
+    </div>
+  </section>
+
+  <section class="panel" data-panel>
+    <p class="eyebrow">Transparent verification <span>&middot;</span> Zero blind risk scores</p>
+    <h1>Separate checks,<br />never guessed.</h1>
+    <p class="sub">QR mismatch rules and our 100-tree Random Forest stay independently understandable. If the model cannot verify, SafePay never shows low risk.</p>
+    <div class="metrics-row">
+      <span class="metric-pill"><strong>100</strong> trees &middot; 41,362 nodes</span>
+      <span class="metric-pill"><strong>22</strong> validated features</span>
+      <span class="metric-pill"><strong>Explicit</strong> unavailable state</span>
+    </div>
+    <div class="cta">
+      <a class="pill" href="index.html#review">Run AI review</a>
+      <a class="pill ghost" href="index.html?model=unavailable#review">Test safe failure</a>
+    </div>
+  </section>
+
+  <section class="panel" data-panel>
+    <p class="eyebrow"><span class="accent">Paytm Ecosystem Proposal</span> <span>&middot;</span> 45-Day Controlled Pilot</p>
+    <h1>Built to earn<br />merchant trust.</h1>
+    <p class="sub">SafePay proposes a privacy-first pre-payment safety layer — evaluated first in shadow mode with zero payment blocking or live API assumptions.</p>
+    <div class="metrics-row">
+      <span class="metric-pill"><strong>Days 1&ndash;15</strong> Shadow evaluation</span>
+      <span class="metric-pill"><strong>Days 16&ndash;35</strong> Warning pilot</span>
+      <span class="metric-pill"><strong>Days 36&ndash;45</strong> Readout &amp; decision</span>
+    </div>
+    <div class="cta">
+      <button type="button" class="pill paytm" data-sheet="pilot">Explore 45-day pilot</button>
+      <button type="button" class="pill ghost" data-sheet="brief">Generate pilot brief</button>
+    </div>
+  </section>
+
+  <section class="panel" data-panel>
+    <p class="eyebrow">Ready to test <span>&middot;</span> Pure HTML &middot; Zero build step</p>
+    <h1>Inspect every<br />signal live.</h1>
+    <p class="sub">Try the QR mismatch scenario, run real 100-tree inference on synthetic profiles, explore the GAN lab, or review every audit hash and limitation.</p>
+    <div class="cta">
+      <a class="pill" href="index.html#scan">Launch SafePay AI</a>
+      <a class="pill ghost" href="index.html#generator">Open GAN lab</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span class="foot-hud" id="hudFrame">FRAME 001 / 241 &middot; 0.00s</span>
+  <span class="foot-center">Independent prototype &nbsp;&middot;&nbsp; Not affiliated with or live-integrated into Paytm</span>
+  <span class="hint-keys" id="hudPct">SCROLL 0% &middot; &uarr;&darr;</span>
+</footer>
+
+<div class="sheet-backdrop" id="backdrop"></div>
+
+<aside class="sheet" id="sheet-architecture" aria-label="SafePay AI architecture">
+  <div class="sheet-head"><h2>System Architecture</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
+  <p>SafePay AI preserves five focused modules without a heavy backend or unsafe deserialization. Every check runs locally in the browser.</p>
+  <div class="sheet-grid">
+    <div class="card"><span class="tag">01 / Local QR Engine</span><h3>UPI URI &amp; Mismatch Checker</h3><p>Decodes camera/image QR codes locally via jsQR. Validates scheme, VPA, INR currency, paise-exact amount, duplicate keys, bidi overrides, and refund/PIN cues.</p></div>
+    <div class="card"><span class="tag">02 / Pure-Numeric Classifier</span><h3>100-Tree Random Forest (rf-100-synth-v1)</h3><p>Self-hosted pure-numeric extraction (1,158,552 bytes, zero pickle opcodes) with SHA-256 verification before inference and fallback to pinned jsDelivr / GitHub raw artifacts.</p><code>SHA-256: 291e4284c56255ac65086efdcd481774ee5690b6fd8d29cc722d690aa872a499</code></div>
+    <div class="card"><span class="tag">03 / Transparent Rules</span><h3>Rule-Based Safety Layer</h3><p>Explicitly separates rule triggers (recipient mismatch, amount mismatch, missing details, refund/reward/PIN cues) from ML path contributions.</p></div>
+    <div class="card"><span class="tag">04 / Research &amp; Audit</span><h3>GAN Lab, History &amp; Privacy</h3><p>Synthetic test vectors stay isolated from runtime scoring. Session history masks UPI IDs (e.g. <code>pa***@demo</code>) and displays a privacy warning prior to CSV export.</p></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a class="pill" href="index.html#model">Read full model notes</a>
+    <a class="pill ghost" href="index.html#scan">Try live checker</a>
+  </div>
+</aside>
+
+<aside class="sheet" id="sheet-pilot" aria-label="Proposed Paytm 45-day pilot">
+  <div class="sheet-head"><h2>Proposed Paytm 45-Day Pilot</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
+  <div class="paytm-band">
+    <small>Independent Integration Proposal</small>
+    <h3>Zero-Intervention Pre-Payment Safety Layer</h3>
+    <p>Designed to complement existing payment interfaces with understandable mismatch alerts and explicit uncertainty &mdash; subject to Paytm approval, security review and real-data validation.</p>
+  </div>
+  <div class="sheet-grid">
+    <div class="timeline-item"><strong>Days 1&ndash;15 &middot; Shadow Evaluation</strong><p>Evaluate URI parsing, mismatch checks and retrained scoring strictly in shadow mode on approved test data. Zero user intervention and zero payment blocking.</p></div>
+    <div class="timeline-item phase2"><strong>Days 16&ndash;35 &middot; Controlled Warning Experiment</strong><p>A/B test clear, non-accusatory warning copy and recommended actions for selected unfamiliar-payee or refund-cue flows, with strict privacy guardrails.</p></div>
+    <div class="timeline-item phase3"><strong>Days 36&ndash;45 &middot; Readout &amp; Go / No-Go</strong><p>Compare incremental risky-case detection vs. agreed baseline while keeping false-positive rate, latency, availability, warning volume and privacy incidents within thresholds.</p></div>
+  </div>
+  <div class="card">
+    <span class="tag">Primary Pilot Metrics</span>
+    <h3>What determines success?</h3>
+    <p>Incremental risky-case recall &bull; False-positive rate &bull; Client-side decode latency &bull; Verification availability &bull; User-reported comprehension &bull; Zero privacy/security incidents.</p>
+  </div>
+  <p class="disclaimer">Disclaimer: SafePay AI is an independent hackathon prototype. We do not have access to Paytm APIs, customer data, or payment infrastructure, and this site is not officially endorsed by Paytm. Current classifier weights are trained on synthetic rule-labelled data without independent bank validation.</p>
+</aside>
+
+<aside class="sheet" id="sheet-brief" aria-label="Generate Paytm pilot brief">
+  <div class="sheet-head"><h2>Start a Pilot Brief</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
+  <p>Configure a quick readiness brief for judges, reviewers or a pilot team. Runs locally in your browser &mdash; nothing is sent to a server.</p>
+  <form class="brief-form" id="briefForm">
+    <label>Target user segment
+      <select id="bSeg">
+        <option value="New & unfamiliar merchant QR payments">New &amp; unfamiliar merchant QR payments</option>
+        <option value="First-time peer-to-peer UPI transfers">First-time peer-to-peer UPI transfers</option>
+        <option value="Refund / reward / collect scam awareness">Refund / reward / collect scam awareness</option>
+      </select>
+    </label>
+    <label>Pilot mode
+      <select id="bMode">
+        <option value="Shadow evaluation only (Days 1-15)">Shadow evaluation only (Days 1&ndash;15)</option>
+        <option value="Full 45-day phased pilot (Shadow + Controlled A/B)">Full 45-day phased pilot (Shadow + Controlled A/B)</option>
+      </select>
+    </label>
+    <label>False-positive ceiling
+      <select id="bFpr">
+        <option value="<= 0.5% (strict low-friction)">&le; 0.5% (strict low-friction)</option>
+        <option value="<= 1.0% (balanced)">&le; 1.0% (balanced)</option>
+      </select>
+    </label>
+    <label>Reviewer / Team name (optional)
+      <input type="text" id="bOrg" maxlength="60" placeholder="e.g. Paytm Safety Lab">
+    </label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="pill paytm" id="copyBrief">Copy brief</button>
+      <a class="pill ghost" href="index.html#scan">Open live SafePay app</a>
+    </div>
+  </form>
+  <pre class="brief-out" id="briefOut"></pre>
+  <p class="disclaimer">No backend submission, no tracking, no real banking credentials required.</p>
+</aside>
+
+<div class="track"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // 1920x1080, 10.04s, 241 frames, all-intra — every frame is a keyframe so a
+  // scroll scrub can land on an exact frame instantly without decoding a GOP.
+  var VIDEO_URL = "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/45567745-d826-44a2-a5ce-7ef670944e60.mp4";
+  var TOTAL_FRAMES = 241;
+
+  var clip = document.getElementById("clip");
+  var boot = document.getElementById("boot");
+  var bootBar = document.getElementById("bootBar");
+  var bootPct = document.getElementById("bootPct");
+  var meter = document.getElementById("meter");
+  var hudFrame = document.getElementById("hudFrame");
+  var hudPct = document.getElementById("hudPct");
+  var panels = [].slice.call(document.querySelectorAll("[data-panel]"));
+  var chapterBtns = [].slice.call(document.querySelectorAll("#chapters button"));
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Each panel owns [fadeInStart, fadeInEnd, fadeOutStart, fadeOutEnd] in 0..1 progress.
+  // Gaps between fadeOutEnd and the next fadeInStart are deliberate dead zones
+  // (video only) so two panels are never readable at the same time.
+  var CUES = [
+    [0.00, 0.00, 0.14, 0.21],
+    [0.30, 0.36, 0.46, 0.53],
+    [0.62, 0.68, 0.77, 0.83],
+    [0.90, 0.94, 1.10, 1.20]
+  ];
+  var DRIFT = reduced ? 0 : 22;
+
+  function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+  function smooth(t){ return t * t * (3 - 2 * t); }
+  function ramp(p, a, b){
+    if (b <= a) return p >= b ? 1 : 0;
+    return smooth(clamp((p - a) / (b - a), 0, 1));
+  }
+
+  var progress = 0, seekTo = 0, seekAt = 0, duration = 0, ready = false;
+  var started = false, attached = false, sheetOpen = false;
+
+  function readScroll(){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    progress = max > 0 ? clamp(window.pageYOffset / max, 0, 1) : 0;
+    if (duration) seekTo = progress * duration;
+  }
+
+  function paint(){
+    meter.style.transform = "scaleX(" + progress + ")";
+    var activeIdx = 0, bestO = -1;
+    for (var i = 0; i < panels.length; i++){
+      var c = CUES[i], el = panels[i];
+      var enter = ramp(progress, c[0], c[1]);
+      var leave = ramp(progress, c[2], c[3]);
+      var o = enter * (1 - leave);
+      var y = (1 - enter) * DRIFT - leave * DRIFT;
+      el.style.opacity = o;
+      el.style.transform = "translate3d(0," + y + "px,0)";
+      el.style.pointerEvents = (!sheetOpen && o > 0.6) ? "auto" : "none";
+      if (o > bestO){ bestO = o; activeIdx = i; }
+    }
+    for (var j = 0; j < chapterBtns.length; j++){
+      chapterBtns[j].classList.toggle("active", j === activeIdx);
+    }
+    var curTime = duration ? seekAt : progress * 10.04;
+    var frm = Math.min(TOTAL_FRAMES, Math.max(1, Math.round(progress * (TOTAL_FRAMES - 1)) + 1));
+    if (hudFrame) hudFrame.textContent = "FRAME " + String(frm).padStart(3, "0") + " / " + TOTAL_FRAMES + " \u00b7 " + curTime.toFixed(2) + "s";
+    if (hudPct) hudPct.textContent = "SCROLL " + Math.round(progress * 100) + "% \u00b7 \u2191\u2193";
+  }
+
+  function frame(){
+    if (ready && duration){
+      var gap = seekTo - seekAt;
+      if (Math.abs(gap) > 0.0008){
+        seekAt += gap * 0.115; // easing factor — turns jumpy scroll snaps into silky scrub
+        if (clip.readyState >= 2 && !clip.seeking){
+          try { clip.currentTime = seekAt; } catch (e) {}
+        }
+      }
+    }
+    paint();
+    requestAnimationFrame(frame);
+  }
+
+  function setProgress(f){
+    f = clamp(f, 0, 1);
+    bootBar.style.transform = "scaleX(" + f + ")";
+    bootPct.textContent = "LOADING " + Math.round(f * 100) + "%";
+  }
+
+  function start(){
+    if (started) return;
+    started = true;
+    ready = true;
+    boot.classList.add("done");
+    readScroll();
+    seekAt = seekTo;
+  }
+
+  function attach(src){
+    if (attached) return;
+    attached = true;
+    clip.addEventListener("loadedmetadata", function(){
+      duration = clip.duration || 0;
+      clip.pause();
+      readScroll();
+      seekAt = seekTo;
+      try { clip.currentTime = seekAt; } catch (e) {}
+    });
+    clip.addEventListener("loadeddata", start);
+    clip.addEventListener("canplaythrough", start);
+    clip.addEventListener("error", start);
+    clip.src = src;
+    clip.load();
+    setTimeout(start, 12000); // never strand the user behind the preloader
+  }
+
+  // Fetch the mp4 as a fully buffered blob first: seeking inside a blob is near
+  // instant, whereas network byte-range requests scrub like a slideshow.
+  function preload(){
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var bail = setTimeout(function(){
+      if (!attached){
+        if (ctrl) ctrl.abort();
+        setProgress(1);
+        attach(VIDEO_URL);
+      }
+    }, 15000);
+
+    fetch(VIDEO_URL, ctrl ? { signal: ctrl.signal } : {})
+      .then(function(res){
+        if (!res.ok || !res.body) throw new Error("stream fallback");
+        var total = parseInt(res.headers.get("content-length") || "0", 10);
+        var reader = res.body.getReader(), chunks = [], got = 0;
+        function pump(){
+          return reader.read().then(function(r){
+            if (r.done) return new Blob(chunks, { type: "video/mp4" });
+            chunks.push(r.value);
+            got += r.value.byteLength;
+            setProgress(total ? got / total : Math.min(got / 11e6, 0.95));
+            return pump();
+          });
+        }
+        return pump();
+      })
+      .then(function(blob){
+        clearTimeout(bail);
+        setProgress(1);
+        attach(URL.createObjectURL(blob));
+      })
+      .catch(function(){
+        clearTimeout(bail);
+        setProgress(1);
+        attach(VIDEO_URL); // covers CORS refusal, abort and offline fallback
+      });
+  }
+
+  // iOS will not paint a frame from a video that has never been played, so
+  // nudge it once on the first user interaction and pause immediately.
+  function unlock(){
+    var p = clip.play();
+    if (p && p.then) p.then(function(){ clip.pause(); }).catch(function(){});
+    else clip.pause();
+  }
+  ["touchstart","pointerdown","wheel","keydown"].forEach(function(ev){
+    window.addEventListener(ev, unlock, { once: true, passive: true });
+  });
+
+  // Chapter navigation + keyboard scrub
+  function jumpTo(frac){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo({ top: Math.round(max * clamp(frac, 0, 1)), behavior: reduced ? "auto" : "smooth" });
+  }
+  chapterBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){ jumpTo(parseFloat(btn.dataset.jump)); });
+  });
+
+  // Interactive slide-over sheets
+  var backdrop = document.getElementById("backdrop");
+  var sheets = [].slice.call(document.querySelectorAll(".sheet"));
+  function openSheet(name){
+    closeSheets();
+    var target = document.getElementById("sheet-" + name);
+    if (!target) return;
+    sheetOpen = true;
+    backdrop.classList.add("open");
+    target.classList.add("open");
+    document.body.style.overflow = "hidden";
+    paint();
+  }
+  function closeSheets(){
+    sheetOpen = false;
+    backdrop.classList.remove("open");
+    sheets.forEach(function(s){ s.classList.remove("open"); });
+    document.body.style.overflow = "";
+    paint();
+  }
+  [].slice.call(document.querySelectorAll("[data-sheet]")).forEach(function(el){
+    el.addEventListener("click", function(e){ e.preventDefault(); openSheet(el.dataset.sheet); });
+  });
+  [].slice.call(document.querySelectorAll("[data-close]")).forEach(function(el){
+    el.addEventListener("click", closeSheets);
+  });
+  backdrop.addEventListener("click", closeSheets);
+
+  // Brief generator
+  var bSeg = document.getElementById("bSeg"), bMode = document.getElementById("bMode"),
+      bFpr = document.getElementById("bFpr"), bOrg = document.getElementById("bOrg"),
+      briefOut = document.getElementById("briefOut"), copyBtn = document.getElementById("copyBrief");
+  function updateBrief(){
+    var org = (bOrg.value || "Review Team").trim();
+    briefOut.textContent = [
+      "SAFEPAY AI x PAYTM ECOSYSTEM — PILOT BRIEF",
+      "------------------------------------------",
+      "Status:       Independent prototype (no live Paytm API access)",
+      "Prepared for: " + org,
+      "Segment:      " + bSeg.value,
+      "Pilot scope:  " + bMode.value,
+      "FPR ceiling:  " + bFpr.value,
+      "Core checks:  Local QR URI/mismatch + transparent rules + RF (rf-100-synth-v1)",
+      "Integrity:    SHA-256 verified pure-numeric forest (zero pickle execution)",
+      "Guardrails:   Zero UPI PIN/OTP collection · explicit unavailable fallback",
+      "Next step:    Validate on approved real-world data before user-facing rollout."
+    ].join("\n");
+  }
+  [bSeg, bMode, bFpr, bOrg].forEach(function(el){ el.addEventListener("input", updateBrief); });
+  copyBtn.addEventListener("click", function(){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(briefOut.textContent).then(function(){
+        copyBtn.textContent = "Copied!";
+        setTimeout(function(){ copyBtn.textContent = "Copy brief"; }, 1600);
+      }).catch(function(){});
+    }
+  });
+  updateBrief();
+
+  window.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ closeSheets(); return; }
+    if (sheetOpen || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === "1") jumpTo(0);
+    else if (e.key === "2") jumpTo(0.39);
+    else if (e.key === "3") jumpTo(0.72);
+    else if (e.key === "4") jumpTo(0.96);
+  });
+
+  window.addEventListener("scroll", readScroll, { passive: true });
+  window.addEventListener("resize", readScroll);
+
+  readScroll();
+  paint();
+  preload();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

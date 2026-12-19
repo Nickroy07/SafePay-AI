@@ -3,6 +3,7 @@ node_modules/
 .env.*
 *.pkl
 *.bin
+!docs/model/safepay-rf-100.bin
 *.b64
 *.csv
 playwright-report/
