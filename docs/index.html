@@ -261,7 +261,196 @@ body[data-view="home"] header{position:fixed;left:0;right:0;top:0;z-index:40;wid
 @media(max-width:720px){body[data-view="home"] nav a:not(.nav-pill){display:none}.m-panel h1{max-width:12ch;font-size:clamp(30px,9.8vw,52px)}.m-sub{font-size:15px;max-width:34ch}.m-panel{padding:max(92px,calc(env(safe-area-inset-top,0px) + 76px)) 18px max(88px,calc(env(safe-area-inset-bottom,0px) + 72px))}.m-metric{font-size:11.5px;padding:6px 11px}.m-foot{font-size:11px}}
 @media(max-width:420px){.m-panel h1{max-width:11ch;font-size:clamp(28px,10.5vw,40px)}.m-eyebrow{font-size:11px;max-width:28ch}.m-pill{width:100%;max-width:280px;height:44px;padding:0 20px;font-size:14px}}
 @media(max-height:520px) and (orientation:landscape){.m-panel{padding:max(72px,calc(env(safe-area-inset-top,0px) + 56px)) 24px max(64px,calc(env(safe-area-inset-bottom,0px) + 48px))}.m-panel h1{font-size:clamp(28px,8vh,44px)}.m-sub{margin-top:12px;font-size:14px}.m-cta{margin-top:16px}.m-metrics{display:none}}
-@media(prefers-reduced-motion:reduce){.m-boot,.sp-sheet,.sp-backdrop,.m-pill,.m-chapters button .dot{transition:none!important}}</style></head>
+@media(prefers-reduced-motion:reduce){.m-boot,.sp-sheet,.sp-backdrop,.m-pill,.m-chapters button .dot{transition:none!important}}
+/* Review and lab share the same workspace. Keep the motion landing page independent. */
+body:is([data-view=review],[data-view=generator]){
+ --ink:#122442;--dim:#50627d;--leaf:#174fc7;--edge:#dbe3ef;
+ background:linear-gradient(155deg,#eaf2ff 0,transparent 43%) no-repeat,#f6f8fc;
+ color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;min-height:100vh
+}
+body:is([data-view=review],[data-view=generator]) header{width:100%;padding:16px max(3%,(100% - 1190px)/2);background:#fff;gap:14px}
+body:is([data-view=review],[data-view=generator]) .logo{white-space:nowrap}
+body:is([data-view=review],[data-view=generator]) nav{gap:clamp(11px,1.5vw,22px);font-size:14px}
+body:is([data-view=review],[data-view=generator]) nav a[aria-current]{color:var(--leaf)}
+body:is([data-view=review],[data-view=generator]) .nav-pill{color:var(--leaf)!important;-webkit-text-fill-color:currentColor;background:#edf3ff;border:0;border-radius:7px;font-weight:650}
+body:is([data-view=review],[data-view=generator]) #status[data-state=ready]{color:#016654;background:#e5f7f1;border-radius:28px;padding:6px 12px;white-space:nowrap}
+.studio{--blue:#205ce5;--navy:#0e2349;--green:#02725c;--amber:#a34313;--pad:clamp(18px,2.1vw,29px)}
+.studio .intro{padding:30px 0 22px;gap:16px}
+.studio .intro h1{font-size:clamp(33px,3.5vw,45px);font-weight:730;letter-spacing:-.05em}
+.studio .intro h1 span{color:var(--blue)}
+.studio .intro p{font-size:16px;margin-top:6px}
+.studio .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:24px}
+.studio .panel,.studio .report{border:1px solid var(--edge);border-radius:18px;background:#fff;box-shadow:0 5px 16px #23426b07,0 1px 2px #23426b06;min-width:0}
+.studio .panel{padding:var(--pad)}
+.studio h2{letter-spacing:-.035em;font-size:22px;font-weight:700;line-height:1.23}
+.studio h3{font-weight:680;font-size:17px;letter-spacing:-.02em}
+.studio .explain,.studio .labHelp,.studio .footnote,.studio .bodyText{font-size:14px;line-height:1.55;color:var(--dim)}
+.studio .footnote,.studio .labHelp{font-size:13px;margin:13px 0 0}
+.studio .mode-pill,.studio .tag{line-height:1.4;font-family:inherit;font-size:12px;font-weight:650;text-transform:none;letter-spacing:0;padding:5px 10px;border-radius:7px}
+.studio button,.studio input,.studio select,.studio textarea{border-color:#cbd7e7;border-radius:9px}
+.studio button{font-size:14px;min-height:42px;font-weight:650;line-height:1.35}
+.studio button:hover:enabled{border-color:#88a8ed;background:#f2f6ff;color:var(--leaf)}
+.studio button:disabled{cursor:not-allowed}
+.studio button.primary{font-size:16px;padding:13px 10px;min-height:48px;background:var(--blue);color:white;border:0;box-shadow:0 3px 6px #244db71f}
+.studio button.primary:hover:enabled{background:#1148c8;color:white}
+.studio .buttons{gap:10px}
+.studio .buttons>button{min-height:48px}
+#tour,.studio .backlink{display:inline-flex;align-items:center;gap:8px;font-weight:650;color:var(--leaf);white-space:nowrap}
+#tour{border-color:#c3d4f5;padding:10px 15px}
+.studio .spaced{gap:10px;flex-wrap:wrap}
+.studio #samples,#labTabs{display:flex;gap:4px;margin:18px 0 12px;background:#eef2f9;border-radius:10px;padding:4px}
+.studio #samples button,#labTabs button{min-width:0;flex:1;padding:8px 3px;border:1px solid transparent;color:#465a74;background:transparent;font-size:14px;min-height:38px}
+.studio #samples button.chosen,#labTabs button[aria-pressed=true]{background:#fff;color:#154cc5;border-color:#d6dfef;box-shadow:0 2px 4px #1023530b}
+.studio .fields{gap:15px 16px;margin:19px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio label{font-size:14px;color:#293e5e;line-height:1.45}
+.studio input,.studio select{font-size:16px;margin-top:6px;min-height:43px;padding:9px 11px;line-height:1.4;color:var(--ink);font-weight:500;background:#fcfdff;font-variant-numeric:tabular-nums}
+.studio input:focus,.studio select:focus,.studio textarea:focus{outline:3px solid #d9e6ff;border-color:#4d7ae7}
+.studio .field-hint{font-size:12.5px;line-height:1.4}
+#basic .field-hint{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.studio details{margin:16px 0;border-block:1px solid var(--edge);font-size:14px}
+.studio details:last-child{border-bottom:0;margin-bottom:0}
+.studio details:last-child:not([open]) summary{padding-bottom:0}
+.studio summary{font-size:14px;color:var(--leaf);padding:13px 0}
+.studio .toolbox summary{color:var(--dim);font-size:13px}
+.studio .err:not(:empty){margin:12px 0;font-size:14px}
+.studio .report{overflow:hidden;scroll-margin-top:14px}
+.studio .report:focus{outline:none}
+.studio .heroBox{position:relative;isolation:isolate;padding:23px var(--pad);color:#fff;background:radial-gradient(ellipse at 98% 0%,#1b51a2 0,transparent 60%),linear-gradient(120deg,#0b1e40,#102f63)}
+.studio .heroBox:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.19;background:repeating-linear-gradient(120deg,transparent 0 17px,#92cbff 18px,transparent 19px 34px);mask-image:linear-gradient(260deg,#000,transparent 48%)}
+.studio .heroBox p{font-size:15px;line-height:1.52;color:#e3edff;margin-top:8px;max-width:56ch}
+.studio .kicker{display:flex;align-items:center;gap:7px;color:#a3e8d4;font-size:12px;font-weight:700;letter-spacing:.095em;text-transform:uppercase}
+.studio .kicker:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #ffffff12;margin:0 4px}
+.studio .warnText{color:#ffd196}
+.studio .heroBox h2{font-size:clamp(24px,2.1vw,30px);line-height:1.2;margin-top:12px;letter-spacing:-.038em;color:#fff}
+.studio .meter{height:7px;border-radius:4px;background:#ffffff40;position:relative;margin:18px 3px 7px}
+.studio .meter:before{content:"";position:absolute;background:#fff;left:50%;width:2px;top:-4px;bottom:-4px;z-index:1}
+.studio .meter i{display:block;border-radius:5px;height:100%;transform-origin:left;background:var(--tint);animation:spGrow .48s ease-out}
+.studio .meter:after{content:"";display:block;position:absolute;top:-3px;left:var(--end);transform:translateX(-50%);background:var(--tint);width:13px;height:13px;border-radius:50%}
+.studio .scale{display:flex;flex-wrap:wrap;gap:4px 15px;align-items:center;justify-content:space-between;color:#cedefa;font-size:13px;font-variant-numeric:tabular-nums}
+.studio .scale b{color:#fff;font-size:15px}
+.studio .contentBox{padding:21px var(--pad) var(--pad)}
+.studio .advice{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;background:#edf8f5;color:#065746;border-radius:12px;margin:0 0 19px}
+.studio .advice.amber{background:#fff3e5;color:#84380e}
+.studio .advice.blue{background:#edf4ff;color:#21488a}
+.studio .advice p{font-size:14px;line-height:1.5;color:inherit;margin-top:3px}
+.studio .advice svg{flex:none;width:21px;height:21px;margin-top:1px}
+.studio .driver{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #e6ebf3;padding:11px 0;font-size:14px}
+.studio .drivers{margin-top:10px}
+.studio .driver strong{font-size:14px;color:var(--ink);font-weight:650}
+.studio .driver .value{display:block;font-size:13px;color:var(--dim);margin-top:1px;overflow-wrap:anywhere}
+.studio .direction{font-weight:650;font-size:13px;white-space:nowrap;text-align:right;color:var(--green)}
+.studio .direction.up{color:var(--amber)}
+.studio .detailText{font-size:13px;color:var(--dim);line-height:1.55;margin:8px 0}
+.studio .report details{margin:15px 0 0}
+.studio .report summary{font-size:14px}
+.studio .report details+details{margin-top:0;border-top:0}
+.studio .tiles{padding:12px;background:#162d52;border-radius:10px;gap:3px}
+.studio .json{color:var(--leaf);font-size:13px;margin:9px 0 3px}
+#genInfo{margin-top:10px}
+#draw{color:var(--leaf);font-size:14px}
+#labTabs{margin-top:15px}
+#labInputs .fields{margin:12px 0 0;gap:11px 15px}
+#labInputs label{font-size:13px}
+#labInputs label.edited{color:#154aba}
+#labInputs .edited input{border-color:#5281ed;background:#f0f6ff}
+#labInputs input{margin-top:4px;font-weight:550;padding-block:8px;min-height:40px}
+#labInputs .inputWrap{position:relative;display:block}
+#labInputs .inputWrap i{position:absolute;left:5px;bottom:1px;height:3px;max-width:calc(100% - 10px);border-radius:8px;background:#5b86ed;pointer-events:none}
+#labInputs .changeLabel{font-size:12px;color:var(--leaf);font-weight:500;display:block;margin-top:3px}
+#scoreGen{flex:1}
+#labForm .buttons{margin-top:16px}
+#features{height:138px;resize:vertical;padding:12px;margin:10px 0 0}
+.studio .profile{display:flex;align-items:end;gap:5px;height:84px;margin:21px 0 9px;border-bottom:1px solid #afc3fc60}
+.studio .profile i{background:linear-gradient(#88e4cf,#4086e8);width:100%;height:var(--h);min-height:2px;border-radius:3px 3px 0 0;transform-origin:bottom;animation:spBar .38s ease-out}
+.studio .profile i.edit{background:#ffcc8a}
+.studio .compare{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:16px}
+.studio .compare div{border-left:2px solid #90baff;padding-left:12px;color:#d4e4ff;font-size:13px}
+.studio .compare div+div{border-color:#8ce9ca}
+.studio .compare b{display:block;color:white;font-size:25px;font-variant-numeric:tabular-nums}
+.studio .compareNote{padding-top:15px;margin-top:14px;border-top:1px solid var(--edge)}
+.studio .compareNote p{margin-top:6px;font-size:14px}
+.studio .instructions{list-style:none;counter-reset:steps;padding:0;margin:18px 0 0}
+.studio .instructions li{display:grid;grid-template-columns:30px 1fr;gap:10px;margin:16px 0;color:var(--dim);font-size:15px}
+.studio .instructions li:before{counter-increment:steps;content:counter(steps);display:grid;place-items:center;border-radius:10px;color:var(--leaf);background:#edf3ff;height:30px;font-weight:700}
+.studio .instructions b{display:block;color:var(--ink)}
+.studio .enter{animation:spEnter .3s ease-out}
+@keyframes spBar{from{transform:scaleY(.04)}}
+@keyframes spGrow{from{transform:scaleX(.02)}}
+@keyframes spEnter{from{opacity:.35;transform:translateY(5px)}}
+@media(max-width:1070px){
+ body:is([data-view=review],[data-view=generator]) header{flex-wrap:wrap;gap:10px}
+ body:is([data-view=review],[data-view=generator]) nav{order:3;flex-basis:100%;justify-content:space-between}
+ .studio .layout{gap:16px}
+}
+@media(max-width:880px){
+ .studio .layout{grid-template-columns:minmax(0,1fr)}
+ .studio{max-width:670px;margin:auto}
+ .studio .intro{gap:12px;align-items:start}
+ .studio .intro p{font-size:15px}
+ .studio .report{scroll-margin-top:10px}
+ #guide:not([hidden])~main .report{scroll-margin-top:146px}
+}
+@media(max-width:680px){
+ body:is([data-view=review],[data-view=generator]) nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;font-size:13px;text-align:center}
+ body:is([data-view=review],[data-view=generator]) .nav-pill{display:none}
+ body:is([data-view=review],[data-view=generator]) header{padding-block:11px 5px}
+ .studio .intro{padding:18px 0 14px}
+ .studio .panel,.studio .report{border-radius:14px}
+ .studio .fields{gap:12px 10px}
+ .studio label{font-size:13px}
+ .studio .fields select,.studio input{padding-inline:7px}
+ .studio #samples button,#labTabs button{font-size:12.5px}
+ .studio .driver{align-items:flex-start}
+ .studio .direction{font-size:12px}
+ .studio .scale,.studio .scale b{font-size:12px}
+ .studio .advice{padding:13px;gap:9px}
+ .studio .heroBox{padding-block:20px}
+ .studio .heroBox p{font-size:14px}
+ #draw{font-size:13px}
+ .studio .profile{gap:3px}
+}
+@media(max-width:425px){
+ .studio #basic,.studio #extra{grid-template-columns:minmax(0,1fr)}
+ .studio .buttons button{font-size:13px;padding:10px}
+ .studio .buttons .primary{font-size:14px}
+ .studio .panel{padding:15px}
+ .studio #labInputs .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .studio #labInputs label{display:flex;flex-direction:column;justify-content:flex-end}
+ .studio .heroBox h2{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){.studio *{animation:none!important;transition:none!important}}
+
+.studio .heroBox h2,.studio .report p,.studio .driver,.studio .explain{overflow-wrap:anywhere}
+.studio .panel,.studio .report{width:100%}
+.studio .report .driver strong{font-weight:650}
+.studio .tiles{grid-template-columns:repeat(20,minmax(0,1fr))}
+body:is([data-view=review],[data-view=generator]) .nav-pill:hover{color:#fff!important}
+@media(max-width:520px){.studio .compare{gap:8px}.studio .spaced h2{font-size:19px}.studio #draw{padding:7px 9px}.studio .tag{font-size:11px}}
+
+.studio .quickChange{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#154dc1;background:#edf4ff;border:1px solid #cadcfb;min-height:40px;margin-top:10px;padding:8px 12px}
+.studio .labHelp+.err:empty{display:none}
+.studio .report .quickChange{width:100%}
+.studio .footnote{line-height:1.45}
+.studio .buttons .primary{font-weight:650}
+@media(min-width:350px) and (max-width:520px){
+ .studio #basic{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 11px;margin-block:14px}
+ .studio #basic label{font-size:12.5px;display:flex;flex-direction:column;justify-content:flex-end}
+ .studio #basic select,.studio #basic input{min-height:42px;padding:8px 6px;margin-top:4px}
+ .studio .intro{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+ .studio .intro>div{display:contents}
+ .studio .intro p{grid-column:1/-1;grid-row:2;margin:0;font-size:14px}
+ .studio .intro h1{font-size:29px}
+ #tour,.studio .backlink{font-size:12px;padding:6px 8px;gap:5px;min-height:38px}
+ .studio .explain{font-size:13px}
+ .studio #samples{margin:13px 0 9px}
+ .studio #more{margin:14px 0}
+ .studio #more summary{padding-block:10px}
+ .studio #labInputs label{font-size:12.5px}
+ .studio #labInputs input{font-size:16px}
+}
+@media(max-width:369px){.studio #basic label{font-size:12px}.studio #basic select{font-size:15px}.studio .intro h1{font-size:26px}}
+@media(max-width:880px){.studio .report .quickChange{margin-bottom:5px}}
+</style></head>
 <body>
 <div class="m-boot" id="mBoot" hidden><div class="m-bar"><i id="mBootBar"></i></div><p id="mBootPct">LOADING 0%</p></div>
 <div class="m-stage" aria-hidden="true"><video id="mClip" muted playsinline preload="auto" disablepictureinpicture></video><div class="m-veil"></div><div class="m-grain"></div></div>
@@ -360,22 +549,54 @@ body[data-view="home"] header{position:fixed;left:0;right:0;top:0;z-index:40;wid
 <div><small>02 / Payment safety</small><h3>Expecting a refund?</h3><p>A UPI payment QR is for sending money. Never enter a PIN to receive a refund. <a href="https://www.npci.org.in/fraud-awareness" rel="noopener" target="_blank">NPCI guidance ↗</a></p></div>
 <div><small>03 / Research</small><h3>How does the AI work?</h3><p>Explore a separate 100-tree classifier with example payment data.</p><a href="#demo">Watch the 45s tour →</a></div>
 </div>
-</section><section id="review" hidden><div class="intro"><div><h1>Transaction review</h1><p>Explore the 100-tree Random Forest classifier separately from QR parsing. Model scores are synthetic and uncalibrated.</p></div><div class="buttons"><button id="tour" type="button">▷ &nbsp; 45s walkthrough</button><button id="simFail" type="button" title="Demo test for Scenario 3: test safe handling when the AI model is unavailable">Test unavailable model</button></div></div>
-<div id="qrContext" class="qr-banner" hidden></div>
-<div class="layout"><form class="panel" id="form" novalidate>
-<div class="spaced"><h2>Payment details</h2><span id="mode" class="mode-pill">Demo / synthetic</span></div>
-<div id="samples"><button type="button">Verified payee</button><button type="button">New payee</button><button type="button">Flagged payee</button></div>
-<p class="note" style="margin:0 0 8px">Demo scenarios load synthetic rows from the upstream research dataset — never real bank records. Amounts from <strong>₹0.01 to ₹10,00,000</strong> are accepted; amounts above ~₹4,747 trigger an explicit high-value warning.</p>
-<div id="basic" class="fields"></div>
-<details id="more"><summary>14 additional signals · review defaults &amp; definitions</summary><p class="note">The model needs all 22 scaled features. These defaults come from the selected demo scenario unless edited. Exact time windows are undocumented by the upstream dataset. Device, account and location data are never collected automatically.</p><div class="fields" id="extra"></div></details>
-<p class="note" style="margin-bottom:14px">Use feature values only. Never enter UPI PINs, OTPs, passwords, account numbers or raw UPI IDs.</p>
-<div class="buttons"><button id="run" class="primary" style="flex:1" disabled>Analyse transaction →</button><button id="resetForm" type="button">Reset form</button></div>
-<div id="problem" class="err" role="alert" style="margin-top:8px"></div>
-</form><div id="output" class="analysis" aria-live="polite"></div></div>
-<div id="summaryReview"></div></section>
-<section hidden id="generator"><div class="intro"><div><h1>GAN lab</h1><p>Generate test inputs with a retrained neural network, then score them independently.</p></div></div>
-<div class="layout"><div class="panel"><small>Research only · synthetic</small><h2>Generate a feature vector</h2><p class="note">100 noise values → 128 hidden units → 22 model features. Each run draws fresh noise. Outputs are continuous and can include fractional flags that would not occur in a payment.</p><textarea id="features" aria-label="Generated model inputs" readonly placeholder="Generate a vector to inspect the 22 values."></textarea>
-<div class="buttons"><button id="draw" class="primary">Generate vector</button><button id="scoreGen" disabled>Analyse vector →</button></div><p class="note" id="genInfo" role="status">The upstream notebook publishes the architecture. This generator was trained afresh on synthetic data.</p></div><div class="analysis" id="genResult" aria-live="polite"></div></div></section>
+</section>
+<section id="review" class="studio" hidden>
+  <div class="intro">
+    <div><h1>AI review<span>.</span></h1><p>Explore a sample payment. See what influenced the model and what to check next.</p></div>
+    <button id="tour" type="button" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>45s walkthrough</button>
+  </div>
+  <div id="qrContext" class="qr-banner" hidden></div>
+  <div class="layout">
+    <form class="panel" id="form" novalidate>
+      <div class="spaced"><h2>Payment details</h2><span id="mode" class="mode-pill">Example</span></div>
+      <div id="samples" role="group" aria-label="Example payments"><button type="button">Verified payee</button><button type="button">New payee</button><button type="button">Flagged payee</button></div>
+      <p class="explain" id="scenario"></p>
+      <div id="basic" class="fields"></div>
+      <details id="more"><summary>14 more inputs and definitions</summary>
+      <p class="explain">These values come from the example. SafePay cannot read your device, location or banking history. Time units and some formulas are unspecified in the dataset.</p>
+      <div class="fields" id="extra"></div></details>
+      <div id="problem" class="err" role="alert"></div>
+      <div class="buttons"><button id="run" class="primary" style="flex:1" disabled>Run review →</button><button id="resetForm" type="button">Reset form</button></div>
+      <p class="footnote">Synthetic examples only. No account lookup or payment takes place.</p>
+      <details class="toolbox"><summary>Demo controls</summary><button id="simFail" type="button">Test unavailable model</button></details>
+    </form>
+    <div class="report" id="output" aria-label="AI review result" role="region" aria-live="polite" tabindex="-1"></div>
+  </div>
+  <details id="allChecks" hidden><summary>View the QR check separately</summary><div id="summaryReview"></div></details>
+</section>
+<section hidden id="generator" class="studio">
+  <div class="intro"><div><h1>GAN lab<span>.</span></h1><p>Create synthetic inputs, change a value and compare how the same model responds.</p></div>
+  <a href="#review" class="backlink">Back to AI review →</a></div>
+  <div class="layout">
+    <form id="labForm" class="panel" novalidate>
+      <div class="spaced"><h2>Test sample</h2><button type="button" id="draw">↻ Generate new sample</button></div>
+      <p id="genInfo" class="explain" role="status">Preparing 22 editable inputs on this device…</p>
+      <div id="labEditor" hidden>
+        <div id="labTabs" role="group" aria-label="Feature groups"></div>
+        <div id="labInputs"></div>
+        <p class="labHelp">Use values from 0 to 1. A flag of 1 means yes and 0 means no. Values in between are allowed for experiments.</p>
+        <p class="err" id="labError" role="alert"></p>
+        <div class="buttons"><button id="scoreGen" type="submit" class="primary" disabled>Run experiment →</button><button type="button" id="restoreGen">Reset edits</button></div>
+        <details id="rawLab"><summary>Edit all 22 values at once</summary>
+          <p class="explain">Paste a JSON array in <a href="#model">model order</a>. Changes apply as soon as all 22 numbers are valid.</p>
+          <textarea id="features" aria-label="Generated model inputs" spellcheck="false"></textarea>
+        </details>
+      </div>
+    </form>
+    <div id="genResult" class="report" role="region" aria-label="Experiment result" aria-live="polite" tabindex="-1"></div>
+  </div>
+</section>
+
 <section hidden id="history"><div class="intro"><div><h1>Session history</h1><p>Up to 50 recent records stored in memory only (local prototype data). Cleared on reload or close.</p></div><div class="buttons"><button id="export">Export CSV ↓</button><button id="clear">Clear history</button></div></div><div id="exportWarn" class="export-warn" hidden role="alert"><strong>Privacy notice before export:</strong> Exported CSV files stay on your device and may still contain transaction amounts, timestamps and feature vectors. No PINs, OTPs, passwords or raw UPI IDs are recorded. Keep exported files private. <div class="buttons" style="margin-top:8px"><button type="button" class="primary" id="confirmExport">Download CSV</button><button type="button" id="cancelExport">Cancel</button></div></div><div class="panel"><div class="proto-note"><strong>Local prototype storage:</strong> QR checks and AI reviews are kept separately below. Nothing is transmitted to any backend or partner system.</div><div class="hist-tabs" id="histTabs" role="tablist" aria-label="Filter history"><button type="button" data-filter="all" class="active" role="tab" aria-selected="true">All</button><button type="button" data-filter="qr" role="tab" aria-selected="false">QR checks</button><button type="button" data-filter="review" role="tab" aria-selected="false">AI reviews</button><button type="button" data-filter="gan" role="tab" aria-selected="false">GAN lab</button></div><div id="log"></div></div></section>
 <section hidden id="model"><div class="intro"><div><h1>Model notes</h1><p>What runs, where the data comes from and where this model falls short.</p></div></div>
 <div id="doc" class="panel">
@@ -384,7 +605,7 @@ body[data-view="home"] header{position:fixed;left:0;right:0;top:0;z-index:40;wid
 <p>SafePay verifies the model SHA-256 digest before any inference and reads <strong>only numeric decision-tree arrays</strong> — zero Python objects are executed. The primary artifact is a self-hosted pure-numeric extraction (<code>docs/model/safepay-rf-100.bin</code>) with pinned jsDelivr and raw GitHub fallbacks to the original scikit-learn 1.5.2 artifact. If verification fails, scoring stops and SafePay reports <strong>AI assessment unavailable</strong> (never low risk). Each of 100 trees contributes its class-1 leaf weight. The score is an <strong>uncalibrated synthetic score</strong>, not a real-world probability of losing money.</p>
 <details><summary>Feature order, version and verification hashes</summary><p>Model version: <code>rf-100-synth-v1</code>. The original synthetic CSV supplies minima and maxima. Two categorical fields become four binary indicators. The other 18 values use min–max scaling. Numeric fields use the dataset units. The source does not document every time window or unit.</p><ol id="schema"></ol><p>Self-hosted pure-numeric forest SHA-256 (1,158,552 bytes, zero pickle opcodes)</p><code>291e4284c56255ac65086efdcd481774ee5690b6fd8d29cc722d690aa872a499</code><p style="margin-top:8px">Original upstream classifier SHA-256 (3,341,520 bytes)</p><code>5f19c2d2c38c12fd079f5276e945b3b9e966a69992438040e8ce8996f716e996</code></details>
 <small>02 / Training</small><h2>What the GAN does</h2>
-<p>The upstream notebook generates extra examples during training. Its saved prediction model is a Random Forest. Our GAN lab separately retrains the generator architecture for 1,000 steps using a seeded shuffle and 16,000 of the published synthetic rows. It never changes the classifier.</p>
+<p>The upstream notebook uses a generative adversarial network (GAN) to create extra examples during training. Its saved prediction model is a Random Forest. Our GAN lab separately retrains the generator architecture for 1,000 steps using a seeded shuffle and 16,000 of the published synthetic rows. It never changes the classifier.</p>
 <h2>Why the verdict is limited</h2>
 <p>The training data is rule-labelled and resampled. The notebook assigns generated labels by position. We have no independent bank validation. Path contributions describe the model's splits, not the cause of a transaction or evidence of wrongdoing. Never authorise or block a payment based on this tool.</p>
 <h2>Privacy</h2><p>Inference is local. The browser requests model files without sending form fields. A JSON export contains the scaled inputs. Keep exported records private. SafePay does not access a bank, verify an identity or move funds.</p>
@@ -595,10 +816,10 @@ function markFieldError(idx,msg){
 function startFields(){
  for(const i of [0,2,3,6,5,12,1,4,7,8,9,10,11,13,14,15,16,17,18,19]){
   const [lo,hi]=LIMITS[i],cat=i===2||i===6,flag=hi===1,opts=cat?LIMITS[i]:['No','Yes'],meta=FIELD_META[i]||{};
-  const control=cat||flag?'<select id="f'+i+'" aria-describedby="fh'+i+' fe'+i+'">'+opts.map((v,j)=>'<option value="'+(cat?v:j)+'">'+v.replaceAll('_',' ')+'</option>').join('')+'</select>':
+  const control=cat||flag?'<select id="f'+i+'" aria-describedby="fh'+i+' fe'+i+'">'+opts.map((v,j)=>'<option value="'+(cat?v:j)+'">'+({verified:'Verified',recently_registered:'New payee',suspicious:'Suspicious',normal:'Normal',unusual:'Unusual','high-risk':'High risk'}[v]||v)+'</option>').join('')+'</select>':
     '<input required type="number" id="f'+i+'" inputmode="'+(i===1||i===16?'numeric':'decimal')+'" step="'+([1,16].includes(i)?'1':'any')+'" placeholder="'+(i===0?'e.g. 250.00':'')+'" aria-describedby="fh'+i+' fe'+i+'">';
   const hint='<span class="field-hint" id="fh'+i+'">'+esc(meta.hint||'')+'</span><span class="field-err" id="fe'+i+'" hidden></span>';
-  $([0,2,3,6,5,12].includes(i)?'basic':'extra').insertAdjacentHTML('beforeend','<label for="f'+i+'">'+esc(names[i])+control+hint+'</label>');
+  $([0,2,3,6,5,12].includes(i)?'basic':'extra').insertAdjacentHTML('beforeend','<label for="f'+i+'">'+esc(({3:'Blacklisted payee',5:'VPN or proxy',6:'Location',12:'Prior fraud flag'})[i]||names[i])+control+hint+'</label>');
  }
 }
 function grid(scores){
@@ -607,66 +828,160 @@ function grid(scores){
  return '<span style="background:'+color+';--lag:'+i*2+'ms" title="Tree '+(i+1)+(val==null?'':': '+val.toFixed(3))+'"></span>';
  }).join('')+'</div>';
 }
+const scenarioNotes=[
+ 'Try a familiar payee, then change one detail and rerun.',
+ 'A new payee has a blacklist warning. Does the score agree?',
+ 'The example marks the recipient as suspicious and the location as high risk.'
+];
+const scenarioName=['Verified payee','New payee','Flagged payee'];
+const amountText=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fieldText=(row,i)=>{
+ if(i===0)return amountText(row[0]);
+ if(i===2)return {verified:'Verified',suspicious:'Suspicious',recently_registered:'New payee'}[row[i]];
+ if(i===6)return {'high-risk':'High risk',normal:'Normal',unusual:'Unusual'}[row[i]];
+ if(LIMITS[i][1]===1)return row[i]?'Yes':'No';
+ return String(Number(row[i].toFixed(5)));
+};
+function inputWarnings(row){
+ const flags=[];
+ if(row[3]===1)flags.push('The entered details mark this payee as blacklisted.');
+ if(row[2]==='suspicious')flags.push('The recipient is marked suspicious.');
+ if(row[12]===1)flags.push('The prior fraud flag is on.');
+ if(row[16]>0)flags.push('The record includes '+row[16]+' prior complaint'+(row[16]===1?'':'s')+'.');
+ if(row[17]===1)flags.push('The merchant category does not match.');
+ if(row[18]===1)flags.push('The daily limit flag is on.');
+ if(row[0]>LIMITS[0][1])flags.push('The amount exceeds the training range. The model sees only its maximum of about ₹4,748.');
+ return flags;
+}
+function nextStep(row,high){
+ if(row[3]===1||row[2]==='suspicious'||row[12]||row[16]>0)
+   return 'Pause the payment. Contact the intended recipient using a number you already trust. If you cannot confirm the details, stop.';
+ if(row[0]>LIMITS[0][1]||row[18])
+   return 'Pause and check the invoice, the recipient and the applicable limit with your bank. This score cannot validate the amount.';
+ if(row[17])return 'Ask the merchant to explain the mismatch. Confirm the registered name and invoice independently before proceeding.';
+ if(high)return 'Pause. Verify the payee and bill through a trusted channel before taking any action.';
+ if(row[2]==='recently_registered')return 'Confirm the new payee’s registered name through a trusted channel and compare the amount with the bill.';
+ return 'Check the registered name in your UPI app and compare '+amountText(row[0])+' with the bill. A low score cannot confirm the payee’s identity.';
+}
+function advice(heading,body,tone=''){
+ const path=tone==='amber'?'<path d="M12 3 2 21h20L12 3Zm0 6v5m0 3v1"/>':'<circle cx="12" cy="12" r="9"/><path d="M8 12h8m-3-3 3 3-3 3"/>';
+ return '<div class="advice '+tone+'"><svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg><div><strong>'+esc(heading)+'</strong><p>'+esc(body)+'</p></div></div>';
+}
+function reportHTML(id,tag,title,lead,visual,content,warn=false){
+ $(id).innerHTML='<div id="readout'+id+'" class="enter"><div class="heroBox"><div class="kicker '+(warn?'warnText':'')+'">'+esc(tag)+'</div><h2>'+esc(title)+'</h2><p>'+esc(lead)+'</p>'+visual+'</div><div class="contentBox">'+content+'</div></div>';
+}
 function empty(id){
- if(!ready&&id==='output'){
-  unavailablePanel(id,lastModelErr||'Classifier has not been verified yet.');
-  return;
+ if(id==='genResult'){labIntro();return}
+ if(!ready){
+   if(lastModelErr)unavailablePanel(id,lastModelErr);
+   else reportHTML(id,'On this device','Checking the model','We verify the model file before making any prediction.','','<p>Keep editing while the model loads.</p>');
+   return;
  }
- $(id).innerHTML='<small>Random Forest &nbsp; / &nbsp; 100 trees &nbsp; / &nbsp; '+MODEL_VERSION+'</small><h2>Awaiting analysis</h2><p>Each square shows the output of one decision tree.</p>'+grid()+'<p class="line">How to read the result</p><p class="note">The classifier averages 100 tree outputs. Scores &gt; 0.50 report <strong>Elevated model risk</strong>; scores ≤ 0.50 report <strong>Low model risk</strong>. This experimental model uses synthetic records.</p><p class="note">A low model score is NOT a fraud probability and cannot prove a payment is safe.</p><a style="color:var(--aqua)" href="#model">Read the model notes →</a>';
+ if(activeSample>=0){
+   const row=samples[activeSample].slice();row[0]=Number(row[0].toFixed(2));const features=transform(row);
+   render({kind:'review',row,features,index:activeSample,res:predict(features),preview:true},id);
+ }else reportHTML(id,'Inputs changed','Ready for a fresh review','Run the review to see how your edits affect the result.','',advice('Your previous result is out of date','Your changes will be scored together with the remaining example values.','blue'));
 }
 function unavailablePanel(id,reason){
- $(id).innerHTML='<small>AI Review &nbsp; / &nbsp; Safe Failure State</small><h2 style="color:#f7dca8">'+RESULT_STATES.unavailable+'</h2><p style="margin-top:8px">No AI prediction was generated because the classifier could not be verified. <strong>Do not interpret this as a safe result.</strong></p>'+grid()+'<p class="line">Reason</p><p class="note">'+esc(reason||'Model file unavailable or failed SHA-256 verification.')+'</p><p class="line">Recommended next action</p><p class="note">Complete the QR comparison and independently verify the recipient name and bill amount inside your UPI app.</p>';
+ reportHTML(id,id==='output'?'AI review':'Lab experiment','AI unavailable','The model could not be verified. No score was produced.','',
+ advice('Retry model verification','Use Retry verification above. If you are checking a payment, confirm the payee and bill independently.','amber')+
+ '<details><summary>Technical details</summary><p class="detailText">'+esc(reason)+'</p></details>',true);
 }
 function insufficientPanel(id,reason){
- $(id).innerHTML='<small>AI Review &nbsp; / &nbsp; Input Validation</small><h2 style="color:#f7dca8">'+RESULT_STATES.insufficient+'</h2><p style="margin-top:8px">SafePay did not run the classifier because required inputs are missing or outside valid bounds. <strong>No low-risk verdict was issued.</strong></p>'+grid()+'<p class="line">What to fix</p><p class="note">'+esc(reason)+'</p><p class="line">Recommended next action</p><p class="note">Correct the highlighted value(s) using finite numbers in the allowed training range, or verify details independently.</p>';
+ reportHTML(id,'Input check','Insufficient information','No prediction was made.','',advice('Check the highlighted input',reason,'amber'),true);
 }
 function selectRow(row,index=-1){
- row.forEach((v,i)=>$('f'+i).value=v);activeSample=index;
+ row.forEach((v,i)=>$('f'+i).value=(i===0&&index>=0)?Number(v).toFixed(2):v);activeSample=index;
  clearFieldErrors();
- $('mode').textContent=index===-1?'User-edited values':'Demo / synthetic';
+ $('mode').textContent=index===-1?'Edited sample':'Example';
  $('mode').classList.toggle('edited',index===-1);
+ $('scenario').textContent=scenarioNotes[index]||'Your changes apply only to this example. Run the review again to update the result.';
  Array.from($('samples').children).forEach((el,i)=>{el.classList.toggle('chosen',i===index);el.setAttribute('aria-pressed',String(i===index))});
- $('problem').textContent='';empty('output');
+ lastAI=null;$('problem').textContent='';empty('output');renderConsolidated();
 }
-function getAISignals(item){
- const grouped=new Array(20).fill(0);
- item.res.paths.forEach((v,i)=>grouped[order[i]]+=v);
- return grouped.map((v,i)=>({i,v,name:names[i],desc:plainDesc[i]})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,3);
+function getAISignals(item,limit=3){
+ const values=item.row?new Array(20).fill(0):item.res.paths.slice();
+ if(item.row)item.res.paths.forEach((v,i)=>values[order[i]]+=v);
+ return values.map((v,i)=>({i,v,name:item.row?names[i]:labLabels[i],
+   value:item.row?fieldText(item.row,i):'Scaled input '+precise(item.features[i])}))
+   .sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,limit);
+}
+function precise(n){
+ if(n>0&&n<.0001)return '<0.0001';
+ if(n<1&&n>.9999)return '>0.9999';
+ return n.toFixed(4);
+}
+function shiftLabel(v){
+ return (v>0?'+':v<0?'−':'')+(Math.abs(v)>0&&Math.abs(v)<.00005?Math.abs(v).toExponential(1):Math.abs(v).toFixed(4));
+}
+function pathStory(item){
+ const main=getAISignals(item,22).filter(s=>Math.abs(s.v)>.0001);
+ if(!main.length)return 'No single input moved the score appreciably.';
+ const top=main[0],other=main.find(s=>s.v*top.v<0);
+ const label=s=>!item.row?s.name.replace(' (₹)',''):(['The payment amount','Payment frequency','The payee category','The blacklist field','The device flag','The VPN setting','The location category'][s.i]||s.name);
+ const dir=top.v>0?'up':'down';
+ return label(top)+' had the largest effect, pushing the score '+dir+'.'+(other?' '+label(other)+' pulled it '+(dir==='up'?'down':'up')+'.':'');
+}
+function drivers(item){
+ const top=getAISignals(item).filter(s=>Math.abs(s.v)>1e-9);
+ return '<h3>What influenced the score?</h3><p class="detailText">'+esc(pathStory(item))+'</p><div class="drivers">'+top.map(s=>
+   '<div class="driver"><div><strong>'+esc(s.name)+'</strong><span class="value">'+esc(s.value)+'</span></div><span class="direction '+(s.v>0?'up':'')+'">'+(s.v>0?'↗ Raised':'↘ Lowered')+' the score</span></div>'
+ ).join('')+'</div><p class="detailText">These are the strongest patterns in the model’s decision paths. They cannot prove fraud.</p>';
+}
+function detailsFor(item){
+ const r=item.res;
+ const base=r.score-r.paths.reduce((s,v)=>s+v,0);
+ const splits=getAISignals(item,22).filter(s=>Math.abs(s.v)>1e-9);
+ const counts=[r.scores.filter(v=>v===0).length,r.scores.filter(v=>v===1).length];
+ return '<details><summary>How the 100 trees scored this</summary><p class="bodyText">Each tree returns a value between 0 and 1. Their average is '+r.score.toFixed(4)+'. Only scores above 0.50 cross the model threshold. This score is not a fraud probability.</p>'+
+ grid(r.scores)+'<p class="detailText">Mint · '+counts[0]+' at zero &nbsp; / &nbsp; Gold · '+(100-counts[0]-counts[1])+' mixed &nbsp; / &nbsp; Coral · '+counts[1]+' at one</p>'+
+ '<p class="bodyText">The trees start at '+base.toFixed(4)+' on average. Each split changes the score. We group those changes by input and average across all trees. Rounding may affect the sum.</p>'+
+ splits.map(s=>'<div class="driver"><span>'+esc(s.name)+'</span><b>'+shiftLabel(s.v)+'</b></div>').join('')+
+ '<p class="detailText">'+esc(MODEL_VERSION)+' · Synthetic training data · <a href="#model">Model notes</a></p><button type="button" class="json">Download input JSON ↓</button></details>';
+}
+function attachDownload(item,id){
+ $(id).querySelector('.json').onclick=()=>download(item.row?'safepay-review.json':'safepay-experiment.json',JSON.stringify({
+   kind:item.kind,modelVersion:MODEL_VERSION,timestamp:item.timestamp||new Date().toISOString(),state:item.state||'Example preview',
+   score:item.res.score,amountOOD:!!item.amountOOD,features:item.features,originalFeatures:item.original,
+   originalScore:item.originalScore,featureNames
+ },null,2),'application/json');
 }
 function render(item,id){
- const {res,features,row,amountOOD}=item;
- const elevated=res.prediction[0]===1||!!amountOOD,tone=elevated?'#ffab89':'#8ce9ca';
- const stateLabel=elevated?RESULT_STATES.elevated:RESULT_STATES.low;
- const top=getAISignals(item);
- const signal=top.map(({name,desc,v})=>'<div class="signal"><span>'+esc(name)+'<span class="signal-desc">'+esc(desc)+'</span></span><b style="color:'+(v>0?'#ffab89':'#8ce9ca')+'">'+(v>=0?'+':'')+v.toFixed(3)+'</b></div>').join('');
- const ruleFlags=[];
- if(row){
-  if(amountOOD)ruleFlags.push('High-value payment (₹'+Number(row[0]).toLocaleString('en-IN',{maximumFractionDigits:2})+') exceeds synthetic training ceiling (~₹4,747). Model score was evaluated with amount fixed at its upper training boundary (1.0); verify independently.');
-  if(row[3]===1)ruleFlags.push('Recipient blacklisted flag is set to Yes.');
-  if(row[2]==='suspicious')ruleFlags.push('Recipient status is marked suspicious.');
-  if(row[12]===1)ruleFlags.push('Prior fraud flag is set to Yes.');
- }
- const ruleBlock=row?'<div class="line"><h3>Transparent rule-based checks</h3>'+(ruleFlags.length?'<p class="note" style="color:#ffab89">'+esc(ruleFlags.join(' '))+'</p>':'<p class="note">No self-reported payee or high-value warning flags are set.</p>')+'<p class="note">Rule-based checks are separate from the Random Forest model.</p></div>':'';
- $(id).innerHTML='<div id="readout'+id+'"><small>'+(row?'Transaction':'GAN output')+' &nbsp; / &nbsp; 100 trees &nbsp; / &nbsp; '+esc(res.version||MODEL_VERSION)+'</small><div class="spaced"><h2 style="color:'+tone+'">'+stateLabel+'</h2><b id="reading'+id+'" style="font-size:32px;letter-spacing:-1px">'+res.score.toFixed(4)+'</b></div><p class="note">Uncalibrated mean class-1 leaf score (threshold &gt; 0.50) · verified via '+esc(res.source||'SHA-256')+(item.timestamp?' · '+esc(fmtTime(item.timestamp)):'')+(amountOOD?' · <strong>high-value rule escalated</strong>':'')+'</p>'+grid(res.scores)+'<div class="spaced legend"><span style="color:#8ce9ca">■ Class 0</span><span style="color:#f7dca8">■ Mixed leaf</span><span style="color:#ffab89">■ Class 1</span></div><div class="line"><h3>Model-based contributing signals</h3>'+signal+'<p class="note">These describe how the 100 trees split the provided inputs — <strong>not</strong> the actual cause of a transaction or proof of wrongdoing.</p></div>'+ruleBlock+'<p class="line">'+(!row?'Generated features are synthetic research vectors only.':ruleFlags.length?'Warning flags are present even if the raw model score is low. Verify the recipient and exact amount independently.':elevated?'Review the payment details and verify the recipient independently before taking action.':'A low observed score does not verify the recipient. Independently confirm recipient name and amount in your UPI app.')+'</p><p class="note">Synthetic, rule-labelled training data · not a calibrated fraud probability · never approves or blocks payments</p><button class="json">Download features JSON ↓</button></div>';
- $(id).querySelector('.json').onclick=()=>download('safepay-input.json',JSON.stringify({modelVersion:res.version||MODEL_VERSION,timestamp:item.timestamp||new Date().toISOString(),state:stateLabel,amountOOD:!!amountOOD,features}),'application/json');
+ if(!item.row){renderLab(item);return}
+ const {row,res}=item,high=res.score>.5,flags=inputWarnings(row),caution=high||flags.length>0;
+ const title=flags.length?'Pause and check the details':high?'Elevated risk signals':'Low observed risk';
+ const relation=high?'above':res.score===.5?'at':'below';
+ const reason=flags.length?flags.join(' ')+(high?' The model score is also above its threshold.':' This warning still applies even with a low score.'):
+  high?'The example resembles patterns the model flagged in its synthetic training data.':'The score is '+relation+' its threshold. No separate warning rule was triggered.';
+ const visual='<div class="meter" style="--end:'+(res.score*100)+'%;--tint:'+(high?'#ffc08c':'#80e8ca')+'"><i style="width:var(--end)"></i></div>'+
+ '<div class="scale"><b id="readingoutput">Model score '+res.score.toFixed(4)+'</b><span>'+relation[0].toUpperCase()+relation.slice(1)+' the 0.50 threshold</span></div>';
+ const name=item.index>=0?scenarioName[item.index]:'Edited sample';
+ const tag=(item.preview?'Example preview':playing?'Walkthrough':'Review complete')+' · '+name;
+ const rule=flags.length?'<p class="detailText">The warning comes from entered fields. The score comes from the model.</p>':'';
+ reportHTML(id,tag,title,reason,visual,advice('What to do next',nextStep(row,high),caution?'amber':'')+drivers(item)+rule+detailsFor(item),caution);
+ attachDownload(item,id);
 }
+
 function pushHistory(entry){
  if(playing)return;
  historyRows.unshift({...entry,timestamp:entry.timestamp||new Date().toISOString()});
  historyRows.length=Math.min(50,historyRows.length);
 }
-function analyse(row,x){
- if(!predict){unavailablePanel(row?'output':'genResult',lastModelErr||'Classifier unavailable');return}
- const ts=new Date().toISOString();
- const amountOOD=!!(row&&row[0]>LIMITS[0][1]);
- const res=predict(x),elevated=res.prediction[0]===1||amountOOD;
- const item={kind:row?'review':'gan',features:x,row,res,amountOOD,timestamp:ts,index:row?activeSample:-1,state:elevated?RESULT_STATES.elevated:RESULT_STATES.low,modelVersion:res.version||MODEL_VERSION};
- if(row)lastAI=item;
- pushHistory(item);
- const id=row?'output':'genResult';render(item,id);
- if(row)renderConsolidated();
- if(innerWidth<=880)$(id).scrollIntoView({block:'center'});
+function focusReport(id){
+ if(innerWidth<=880){
+   const output=$(id);
+   if(!playing)output.focus({preventScroll:true});
+   output.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }
 }
+function analyse(row,x){
+ if(!predict||!row)return;
+ const res=predict(x),amountOOD=row[0]>LIMITS[0][1];
+ const state=inputWarnings(row).length?'Warning · verify details':res.prediction[0]?RESULT_STATES.elevated:RESULT_STATES.low;
+ const item={kind:'review',features:x.slice(),row:row.slice(),res,amountOOD,timestamp:new Date().toISOString(),index:activeSample,state,modelVersion:MODEL_VERSION};
+ lastAI=item;pushHistory(item);render(item,'output');renderConsolidated();focusReport('output');
+}
+
 function review(){
  if(isAnalysing)return;
  clearFieldErrors();
@@ -686,7 +1001,7 @@ function review(){
   const v=$('f'+i).value.trim();
   return v===''?NaN:Number(v);
  });
- setTimeout(()=>{
+  {
   try{
    const scaled=transform(rawInputs);
    $('problem').textContent='';
@@ -699,13 +1014,13 @@ function review(){
    lastAI={state:RESULT_STATES.insufficient,reason:msgText,timestamp:new Date().toISOString()};
    renderConsolidated();
   }finally{finish()}
- },16);
+  }
 }
 $('form').onsubmit=e=>{e.preventDefault();review()};
 $('resetForm').onclick=()=>{selectRow(samples[0],0);lastAI=null;renderConsolidated()};
 $('form').addEventListener('invalid',e=>{if($('extra').contains(e.target))$('more').open=true},true);
 $('form').oninput=()=>{
- activeSample=-1;$('mode').textContent='User-edited values';$('mode').classList.add('edited');
+ activeSample=-1;lastAI=null;renderConsolidated();$('mode').textContent='Edited sample';$('mode').classList.add('edited');$('scenario').textContent='Run the review to update your result. The remaining fields keep their example values.';
  for(const b of $('samples').children){b.classList.remove('chosen');b.setAttribute('aria-pressed','false')}
  clearFieldErrors();
  $('problem').textContent='';empty('output');
@@ -737,7 +1052,7 @@ function historyView(){
   const ver=item.modelVersion?' · '+esc(item.modelVersion):'';
   const meta=item.res?'Score '+item.res.score.toFixed(4)+ver:esc(item.detail||'Local check');
   const openBtn=item.kind==='qr'?'<span></span>':('<button type="button" data-open="'+idx+'">Reopen →</button>');
-  const warn=item.state&&(item.state.includes('Elevated')||item.state.includes('mismatch')||item.state.includes('Stop')||item.state.includes('Warning'));
+  const warn=item.state&&(item.state.includes('Elevated')||item.state.includes('Warning')||item.state.includes('mismatch')||item.state.includes('Stop')||item.state.includes('Warning'));
   return '<article><span class="badge '+(warn?'warn':'neutral')+'">'+kindLabel+'</span><div><b>'+main+'</b><div class="note" style="margin:2px 0 0">'+esc(fmtTime(item.timestamp))+'</div></div><span>'+esc(item.state||'Checked')+'</span><span>'+meta+'</span>'+openBtn+'<button type="button" class="hist-del" data-del="'+idx+'" aria-label="Delete entry">×</button></article>';
  }).join('');
 }
@@ -750,8 +1065,8 @@ $('log').onclick=e=>{
  if(d!==undefined){historyRows.splice(Number(d),1);historyView();return}
  const i=e.target.dataset.open;if(i===undefined)return;
  const item=historyRows[i];if(!item||item.kind==='qr')return;
- if(item.row){selectRow(item.row,item.index);render(item,'output');location.hash='review'}
- else{setVector(item.features);render(item,'genResult');location.hash='generator'}
+ if(item.row){selectRow(item.row,item.index);lastAI=item;render(item,'output');location.hash='review'}
+ else{setVector(item.features,item.original);lab.run=item;render(item,'genResult');location.hash='generator'}
 };
 $('clear').onclick=()=>{historyRows=[];$('exportWarn').hidden=true;historyView()};
 $('export').onclick=()=>{if(historyRows.length)$('exportWarn').hidden=!$('exportWarn').hidden};
@@ -765,9 +1080,7 @@ $('confirmExport').onclick=()=>{
  download('safepay-history.csv',[header.join(','),...lines].join('\r\n'),'text/csv');
  $('exportWarn').hidden=true;
 };
-function setVector(x){
- vector=x;$('features').value=x.map((n,i)=>String(i+1).padStart(2,'0')+'   '+n.toFixed(5)+'   '+featureNames[i]).join('\n');$('scoreGen').disabled=!predict;empty('genResult');
-}
+
 function generate(weights){
  const u=crypto.getRandomValues(new Uint32Array(200));
  const x=Array.from({length:100},(_,i)=>Math.sqrt(-2*Math.log((u[i]+.5)/4294967296))*Math.cos(2*Math.PI*(u[100+i]+.5)/4294967296));
@@ -780,15 +1093,161 @@ function generate(weights){
  }
  return layer(layer(x,0,128,false),101*128,22,true);
 }
-$('scoreGen').onclick=()=>{if(vector)analyse(null,vector)};
+// A lab run never sets lastAI, modifies QR data or updates the forest.
+const labGroups=[
+ ['Payment',[0,1,6,9,12,16,17]],
+ ['Payee',[2,7,8,10,14,15,18,19]],
+ ['Context',[3,4,5,11,13,20,21]]
+];
+const labLabels=featureNames.map((text,i)=>({0:'Amount (scaled)',1:'Payment frequency',2:'Blacklist flag',6:'Payment gap',12:'Amount ratio',15:'Merchant mismatch'})[i]||text);
+const lab={original:null,tab:0,run:null,request:0,invalid:false,serial:0};
+const labInputs=()=>Array.from({length:22},(_,i)=>$('v'+i));
+const asInput=n=>String(+n.toFixed(6));
+function buildLab(){
+ $('labTabs').innerHTML=labGroups.map(([name,list],idx)=>'<button type="button" aria-controls="group'+idx+'" data-group="'+idx+'">'+name+' · '+list.length+'</button>').join('');
+ $('labInputs').innerHTML=labGroups.map(([name,indices],j)=>'<div class="fields" id="group'+j+'" role="group" aria-label="'+name+'">'+indices.map(i=>
+  '<label for="v'+i+'">'+esc(labLabels[i])+'<span class="inputWrap"><input id="v'+i+'" type="number" step="any" min="0" max="1" inputmode="decimal" required aria-describedby="labError"><i aria-hidden="true"></i></span><span class="changeLabel" hidden></span></label>'
+ ).join('')+'</div>').join('');
+ Array.from($('labTabs').children).forEach((btn,i)=>btn.onclick=()=>labTab(i));
+ labTab(0);
+}
+function labTab(index){
+ lab.tab=index;
+ Array.from($('labTabs').children).forEach((btn,j)=>{
+   btn.setAttribute('aria-pressed',String(j===index));$('group'+j).hidden=j!==index;
+ });
+}
+function paintLabFields(){
+ labInputs().forEach((el,i)=>{
+   const old=lab.original[i],n=Number(el.value);
+   const invalid=el.value===''||!Number.isFinite(n)||n<0||n>1;
+   const changed=!invalid&&vector[i]!==old;
+   const label=el.closest('label'),note=label.querySelector('.changeLabel');
+   label.classList.toggle('edited',changed);
+   if(invalid)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+   el.nextElementSibling.style.width=(invalid?0:n*98)+'%';
+   note.hidden=!changed;note.textContent=changed?'Was '+asInput(old):'';
+ });
+}
+function setVector(x,original=x){
+ validate(x);validate(original);
+ lab.original=original.slice();vector=x.slice();lab.run=null;lab.invalid=false;
+ labInputs().forEach((el,i)=>el.value=asInput(x[i]));
+ $('features').value=JSON.stringify(x);
+ $('features').removeAttribute('aria-invalid');
+ $('labEditor').hidden=false;$('labError').textContent='';
+ paintLabFields();updateLab();
+}
+function updateLab(error=''){
+ lab.run=null;lab.invalid=!!error;
+ $('scoreGen').disabled=!ready||!!error||!vector;
+ $('scoreGen').textContent='Run experiment →';
+ const count=vector?vector.filter((v,i)=>v!==lab.original[i]).length:0;
+ $('restoreGen').disabled=!count&&!error;
+ $('genInfo').textContent='22 scaled inputs · '+(count?count+' edited':'GAN original')+' · '+(lab.serial?'Sample '+lab.serial:'On device');
+ $('labError').textContent=error;
+ $('features').disabled=labInputs().some(el=>el.getAttribute('aria-invalid')==='true');
+ if(error)reportHTML('genResult','Lab input check','Fix the sample to continue',error,'',advice('No result yet','Fix the highlighted values or reset your edits. Your AI review is unchanged.','amber'),true);
+ else labIntro();
+}
+function quickChange(){
+ if(!lab.original||!ready||lab.invalid)return '';
+ const target=lab.original[0]<0.5 ? 0.9 : 0.1;
+ return '<button type="button" class="quickChange" data-amount="'+target+'">Try a single edit · Set scaled amount to '+target+' →</button>';
+}
+function tryAmount(target){
+ if(!lab.original||!ready||lab.invalid)return;
+ const copy=lab.original.slice();copy[0]=target;
+ labTab(0);setVector(copy,lab.original);runLab();
+}
+$('genResult').addEventListener('click',e=>{
+ const target=e.target.dataset.amount;
+ if(target&&vector&&!lab.invalid&&vector.every((v,i)=>v===lab.original[i]))tryAmount(Number(target));
+});
+function labIntro(){
+ if(!vector){reportHTML('genResult','Research only','A synthetic test, on your device','The generator starts with random numbers and creates 22 scaled inputs.','','<p>Generate a sample to begin.</p>');return}
+ const count=vector.filter((v,i)=>v!==lab.original[i]).length;
+ const chart='<div class="profile" role="img" aria-label="22 scaled features in model order. Edited values are highlighted.">'+vector.map((v,i)=>'<i class="'+(v!==lab.original[i]?'edit':'')+'" title="'+esc(labLabels[i])+' · '+asInput(v)+'" style="--h:'+(v*100)+'%"></i>').join('')+'</div><div class="scale"><span>22 inputs in model order</span><span>'+(count?'Gold bars show edits':'Scale 0 – 1')+'</span></div>';
+ const steps='<h3>How to run the experiment</h3><ol class="instructions"><li><div><b>Start with a sample</b>A generator trained on synthetic data turns random noise into 22 numbers.</div></li><li><div><b>Change one input</b>Try changing payment frequency to '+(vector[1]>.5?'0':'1')+'. It is a scaled value, not a count.</div></li><li><div><b>Compare the scores</b>The same 100 trees score the original and your version. A small change may have no effect.</div></li></ol>';
+ const status=!ready?'<p class="detailText">'+(lastModelErr?'Scoring is unavailable. Retry verification above.':'Scoring will unlock after model verification.')+'</p>':'';
+ reportHTML('genResult','Sandbox · Synthetic data',count?'Ready to compare':'Your sample is ready',count?'Run again to compare your changes with the original sample.':'These bars describe a fictional input. They do not represent the risk of a payment.',chart,(count?'':quickChange())+steps+status+labDifference());
+}
+function labDifference(){
+ return '<div class="compareNote"><h3>How is this different from AI review?</h3><p>AI review checks a payment example and shows separate warnings. The lab tests 22 scaled numbers with the same model, without payment warnings. It never changes a review, scores a QR code or trains the model.</p></div>';
+}
+function renderLab(item){
+ const {res,features,original,originalScore}=item;
+ const change=features.map((x,i)=>i).filter(i=>features[i]!==original[i]);
+ const delta=res.score-originalScore;
+ const direction=!delta?'The score stayed the same':delta>0?'The score rose by '+shiftLabel(delta).slice(1):'The score fell by '+shiftLabel(delta).slice(1);
+ const crossed=(res.score>.5)!==(originalScore>.5);
+ const flags=features.filter((v,i)=>(i>=18||LIMITS[order[i]][1]===1)&&v!==0&&v!==1).length;
+ const changedText=change.length===1?labLabels[change[0]]+' changed from '+asInput(original[change[0]])+' to '+asInput(features[change[0]])+'. ':change.length+' of 22 inputs changed. ';
+ const intro=change.length?changedText+(crossed?'Your edits moved the sample across the model threshold.':'Both runs stayed on the same side of the threshold.'):'The GAN created 22 scaled values from random noise. No values have been edited yet.';
+ const chart='<div class="compare"><div>Original GAN sample<b>'+originalScore.toFixed(4)+'</b></div><div>'+(change.length?'Edited sample':'Current sample')+'<b id="readinggenResult">'+res.score.toFixed(4)+'</b></div></div>';
+ const meaning='A 100-tree classifier scored both versions. The current average is '+(res.score>.5?'above':res.score===.5?'at':'below')+' the 0.50 threshold. This describes a synthetic input only.';
+ const edited=change.length?'<details><summary>See '+change.length+' edited '+(change.length===1?'value':'values')+'</summary>'+change.map(i=>'<div class="driver"><span>'+esc(labLabels[i])+'</span><b>'+asInput(original[i])+' → '+asInput(features[i])+'</b></div>').join('')+'</details>':'';
+ const next=change.length===1?'Only '+labLabels[change[0]].toLowerCase()+' changed. '+(!delta?'The final average did not change. ':'')+'Try a different value and rerun.':change.length?'Several inputs changed. Reset edits and change just one to isolate its effect.':'Change the scaled amount or payee flags, then rerun to compare with this sample.';
+ const caution=flags?' '+flags+' flags fall between 0 and 1. A real yes/no field would use exactly 0 or 1.':'';
+ reportHTML('genResult','Lab result · Research only',change.length?direction:'Baseline recorded',intro,chart,
+  advice('What this means',meaning,'blue')+drivers(item)+'<p class="bodyText">'+esc(next+caution)+'</p>'+edited+(change.length?'':quickChange())+labDifference()+detailsFor(item));
+ attachDownload(item,'genResult');
+ $('scoreGen').textContent='Rerun experiment →';
+}
+function runLab(){
+ if(!vector||lab.invalid||!ready||!predict)return;
+ try{
+   validate(vector);validate(lab.original);
+   const res=predict(vector),originalScore=predict(lab.original).score;
+   const item={kind:'gan',row:null,features:vector.slice(),original:lab.original.slice(),originalScore,res,
+     state:res.score>.5?'Above experiment threshold':'At or below experiment threshold',
+     timestamp:new Date().toISOString(),modelVersion:MODEL_VERSION};
+   lab.run=item;pushHistory(item);renderLab(item);focusReport('genResult');
+ }catch(error){updateLab(error.message)}
+}
+$('labInputs').addEventListener('input',e=>{
+ if(!lab.original)return;
+ const els=labInputs();
+ const x=els.map((el,i)=>{
+   if(el.value.trim()==='')return NaN;
+   const v=Number(el.value);
+   // Keep the exact generated value for unedited, rounded display fields.
+   return el!==e.target&&v===Number(asInput(vector[i]))?vector[i]:v;
+ });
+ const bad=x.findIndex(v=>!Number.isFinite(v)||v<0||v>1);
+ if(bad!==-1){
+   paintLabFields();$('features').value='';
+   updateLab(labLabels[bad]+' needs a number from 0 to 1.');return;
+ }
+ vector=x;$('features').value=JSON.stringify(x);$('features').removeAttribute('aria-invalid');
+ paintLabFields();updateLab();
+});
+$('features').oninput=()=>{
+ try{
+  const values=JSON.parse($('features').value);validate(values);
+  vector=values;labInputs().forEach((el,i)=>el.value=asInput(values[i]));
+  $('features').removeAttribute('aria-invalid');paintLabFields();updateLab();
+ }catch{
+  $('features').setAttribute('aria-invalid','true');
+  updateLab('Enter exactly 22 numbers in a JSON array. Each must be between 0 and 1.');
+ }
+};
+$('restoreGen').onclick=()=>{if(lab.original)setVector(lab.original)};
+$('labForm').onsubmit=e=>{e.preventDefault();runLab()};
 $('draw').onclick=async()=>{
+ const token=++lab.request;
+ $('draw').disabled=true;
  try{
   const bytes=Uint8Array.from(atob(GENERATOR),c=>c.charCodeAt(0));
   await verify(bytes.buffer,'787d64961fa6f54c42ed9a6f7662e1befb9903969995bc3915148b1671a421f7');
-  const x=generate(new Float32Array(bytes.buffer));validate(x);setVector(x);
-  $('genInfo').textContent='22 synthetic features generated locally. No transaction data used.';
- }catch{$('genInfo').textContent='Generator unavailable. Integrity or browser check failed.'}
+  if(token!==lab.request)return;
+  const x=generate(new Float32Array(bytes.buffer));validate(x);
+  lab.serial++;labTab(0);setVector(x);$('rawLab').open=false;
+ }catch{
+   if(token===lab.request)$('genInfo').textContent='Could not generate a sample. Check your secure connection and retry.';
+ }finally{if(token===lab.request)$('draw').disabled=false}
 };
+buildLab();
 
 // Payment QR parsing is intentionally isolated from scoring and network requests.
 const VPA=/^[a-zA-Z0-9._+-]{1,100}@[a-zA-Z0-9.-]{1,48}$/;
@@ -873,15 +1332,15 @@ function renderRuleItems(rules){
 }
 function renderConsolidated(){
  const qr=lastQRSummary,ai=lastAI;
- const banner=$('qrContext');
+ const banner=$('qrContext');$('allChecks').hidden=!qr;
  if(qr){
   banner.hidden=false;
   banner.classList.toggle('warn',qr.hasAlert);
-  banner.innerHTML='<div><strong>QR check carried over:</strong> '+esc(qr.state)+' · '+esc(qr.maskedID)+' · '+esc(qr.amountLabel)+'</div><a href="#scan">View QR check ↗</a>';
+  banner.innerHTML='<div><strong>Separate QR check · separate from this example</strong> '+esc(qr.state)+' · '+esc(qr.maskedID)+' · '+esc(qr.amountLabel)+'</div><a href="#scan">View QR check ↗</a>';
  }else banner.hidden=true;
  if(!qr&&!ai){$('summaryScan').innerHTML=$('summaryReview').innerHTML='';return}
  const qrAlert=!!(qr&&qr.hasAlert);
- const aiElevated=!!(ai&&ai.state===RESULT_STATES.elevated);
+ const aiElevated=!!(ai&&(ai.state===RESULT_STATES.elevated||ai.state.startsWith('Warning')));
  const aiUnavail=!!(ai&&ai.state===RESULT_STATES.unavailable)||(started&&!ready&&!ai);
  const aiInsuff=!!(ai&&ai.state===RESULT_STATES.insufficient);
  let overall='Checks completed — independent verification required',tone='',next='Verify the registered recipient name and exact bill amount inside your UPI app before proceeding.';
@@ -889,7 +1348,7 @@ function renderConsolidated(){
  else if(qr&&qr.idMismatch&&qr.amtMismatch){overall='Payment details do not match';tone='warn';next='Do not proceed until both the recipient UPI ID and amount are independently verified with the merchant.'}
  else if(qr&&qr.idMismatch){overall='Recipient mismatch detected';tone='warn';next='Do not proceed until the recipient UPI ID is independently verified from a trusted source.'}
  else if(qr&&qr.amtMismatch){overall='Amount mismatch detected';tone='warn';next='Do not proceed until the bill amount matches the payment request.'}
- else if(aiElevated){overall='Elevated model risk detected';tone='warn';next='Pause and independently verify payment details and recipient identity before paying.'}
+ else if(aiElevated){overall=ai.state.startsWith('Warning')?'Separate AI review has input warnings':'Elevated model risk detected';tone='warn';next='Pause and independently verify payment details and recipient identity before paying.'}
  else if(aiInsuff){overall=RESULT_STATES.insufficient;tone='muted';next='Provide valid values for all 22 AI model features or rely on independent verification inside your UPI app.'}
  else if(aiUnavail){overall='AI assessment unavailable';tone='muted';next='QR validation and rules still apply, but no AI verdict was produced. Do not treat this as a safe result — verify details independently.'}
  else if(!qr&&ai&&ai.state===RESULT_STATES.low){overall='Low model risk (QR not checked)';tone='';next='Scan or paste the UPI QR code to check recipient and amount mismatches, and verify independently in your payment app.'}
@@ -1177,15 +1636,15 @@ $('copyAmtToReview').onclick=()=>{
  const val=(requestData.amount/100);
  // Never clamp or alter the real amount — carry exact INR value into AI Review.
  $('f0').value=val.toFixed(2);
- activeSample=-1;$('mode').textContent='User-edited values';$('mode').classList.add('edited');
- clearFieldErrors();
+ $('form').oninput();
+ $('scenario').textContent='Only the amount was copied from the QR. The other inputs are still sample values.';
  location.hash='review';
  if(val>UI_MAX_INR){
   const w='Copied exact QR amount (₹'+val.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'), which exceeds the ₹10,00,000 review limit.';
   $('problem').textContent=w;
   markFieldError(0,w);
  }else if(val>LIMITS[0][1]){
-  $('problem').textContent='High-value QR amount (₹'+val.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+') copied. Click Analyse transaction — the model runs at its upper training boundary with an explicit high-value warning.';
+  $('problem').textContent='High-value QR amount (₹'+val.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+') copied. Click Run review — the model runs at its upper training boundary with an explicit high-value warning.';
  }
 };
 $('independentCheck').addEventListener('change',()=>compareRequest(false));
@@ -1204,6 +1663,7 @@ function route(page){
  if(tab!=='scan'){stopReader();paste(false)}
  if(tab!=='scan'&&tab!=='home'&&!started)init();
  if(tab==='history')historyView();
+  if(tab==='generator'&&!vector&&!playing&&!$('draw').disabled)$('draw').onclick();
  renderConsolidated();
  window.scrollTo(0,0);
  if(window.__safepaySyncMotion)window.__safepaySyncMotion(tab);
@@ -1218,12 +1678,25 @@ function end(){
  $('more').open=false;
  if(location.hash==='#demo')history.replaceState(null,'','#review');
  route('review');selectRow(previous.values,previous.index);$('more').open=previous.more;
- if(previous.vector)setVector(previous.vector);else{vector=null;$('features').value='';$('scoreGen').disabled=true;empty('genResult')}
+ lab.request++;$('draw').disabled=false;lab.serial=previous.serial;
+ lastAI=previous.ai;
+ if(lastAI?.res)render(lastAI,'output');
+ else if(lastAI?.state===RESULT_STATES.insufficient)insufficientPanel('output',lastAI.reason);
+ renderConsolidated();
+ if(previous.vector){
+   setVector(previous.vector,previous.original);labTab(previous.tab);
+   if(previous.run){lab.run=previous.run;renderLab(lab.run)}
+   if(previous.invalid){
+    if(previous.rawInvalid){$('features').value=previous.raw;$('features').oninput()}
+    else{labInputs().forEach((el,i)=>el.value=previous.inputs[i]);paintLabFields();$('features').value='';updateLab(previous.error)}
+   }
+ }else{lab.original=null;vector=null;lab.run=null;lab.invalid=false;$('labEditor').hidden=true;$('scoreGen').disabled=true;empty('genResult')}
  $('genInfo').textContent=previous.genInfo;
+
 }
 function tour(){
  if(!predict||playing)return;
- previous={values:names.map((n,i)=>$('f'+i).value),index:activeSample,more:$('more').open,vector,genInfo:$('genInfo').textContent};
+ previous={values:names.map((n,i)=>$('f'+i).value),index:activeSample,more:$('more').open,vector,original:lab.original,serial:lab.serial,tab:lab.tab,run:lab.run,ai:lastAI,invalid:lab.invalid,rawInvalid:$('features').getAttribute('aria-invalid')==='true',raw:$('features').value,inputs:labInputs().map(el=>el.value),error:$('labError').textContent,genInfo:$('genInfo').textContent};
  playing=true;
  document.querySelectorAll('main,header,footer').forEach(n=>n.inert=true);
  $('guide').hidden=false;$('more').open=false;
@@ -1234,8 +1707,8 @@ function tour(){
  [11,'This new payee has a blacklist flag. Inspect the input even if the model disagrees.',()=>{selectRow(samples[1],1);review()}],
  [19,'The third record crosses the threshold. Compare its strongest signals.',()=>{selectRow(samples[2],2);review()}],
  [27,'A separately retrained GAN makes synthetic test vectors in your browser.',()=>{route('generator');$('draw').onclick()}],
- [34,'Score that generated vector with the same original classifier.',()=>{if(vector)analyse(null,vector)}],
- [40,'The model uses synthetic data. No account is linked and no money moves.',()=>route('model')]];
+ [34,'The forest scores the synthetic sample. This lab run stays separate from the review.',runLab],
+ [39,'Only the scaled amount changes. Compare both scores. No payment or review is affected.',()=>{if(vector&&lab.original)tryAmount(lab.original[0]<0.5 ? 0.9 : 0.1)}]];
  function frame(){
   const s=(performance.now()-start)/1000;if(s>=45){end();return}
   while(step+1<steps.length&&steps[step+1][0]<=s){const a=steps[++step];$('cue').textContent=a[1];a[2]()}
@@ -1251,7 +1724,7 @@ async function init(file){
  started=true;
  const params=new URLSearchParams(location.search);
  $('failure').hidden=true;$('failureDetail').hidden=true;$('status').dataset.state='loading';$('status').textContent='Verifying model';
- $('run').disabled=$('tour').disabled=true;
+ ready=false;predict=null;$('scoreGen').disabled=true;$('run').disabled=$('tour').disabled=true;
  try{
   if(!file&&params.get('model')==='unavailable')throw Error('Simulated unavailable model (?model=unavailable).');
   if(file){
@@ -1268,15 +1741,15 @@ async function init(file){
   });
   lastModelErr='';
   if(lastAI&&lastAI.state===RESULT_STATES.unavailable)lastAI=null;
-  $('status').dataset.state='ready';$('status').textContent='Model verified · '+MODEL_VERSION;ready=true;
-  $('run').disabled=$('tour').disabled=false;$('scoreGen').disabled=!vector;
-  empty('output');renderConsolidated();
+  $('status').dataset.state='ready';$('status').textContent='Model verified';ready=true;
+  $('run').disabled=$('tour').disabled=false;$('scoreGen').disabled=!vector||lab.invalid;if(vector&&!lab.invalid&&!lab.run)labIntro();
+  empty('output');if(!vector&&!lab.invalid)labIntro();renderConsolidated();
   if(location.hash==='#demo')tour()
  }catch(err){
   ready=false;predict=null;lastModelErr=err?.message||'Model could not be verified.';
   $('failure').hidden=false;$('failureDetail').hidden=false;$('failureDetail').textContent='Diagnostics: '+lastModelErr;
   $('status').dataset.state='error';$('status').textContent=RESULT_STATES.unavailable;
-  $('run').disabled=$('tour').disabled=true;$('scoreGen').disabled=true;
+  $('run').disabled=$('tour').disabled=true;$('scoreGen').disabled=true;lab.run=null;unavailablePanel('genResult',lastModelErr);
   unavailablePanel('output',lastModelErr);renderConsolidated();
  }
 }
@@ -1285,8 +1758,8 @@ $('simFail').onclick=()=>{
  lastAI={state:RESULT_STATES.unavailable,reason:lastModelErr};
  $('failure').hidden=false;$('failureDetail').hidden=false;$('failureDetail').textContent='Diagnostics: '+lastModelErr;
  $('status').dataset.state='error';$('status').textContent=RESULT_STATES.unavailable;
- $('run').disabled=$('tour').disabled=true;$('scoreGen').disabled=true;
- unavailablePanel('output',lastModelErr);renderConsolidated();
+ $('run').disabled=$('tour').disabled=true;$('scoreGen').disabled=true;lab.run=null;unavailablePanel('genResult',lastModelErr);
+ unavailablePanel('output',lastModelErr);renderConsolidated();$('failure').scrollIntoView({block:'start'});
 };
 $('retry').onclick=()=>{
  const url=new URL(location.href);
