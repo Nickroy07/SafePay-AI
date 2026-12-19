@@ -1,0 +1,21 @@
+name: SafePay Pages end-to-end verification
+on:
+  push:
+    branches: [test/review-lab-ui]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - run: node tests/verify-pages.cjs
+        env:
+          CHROME_CHANNEL: chrome
