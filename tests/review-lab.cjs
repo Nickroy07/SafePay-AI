@@ -1,3 +1,10 @@
+async function capture(page,width,name){
+ if(![1440,390].includes(width))return;
+ const shot=await page.screenshot({type:'jpeg',quality:68,fullPage:true,animations:"disabled"});
+ // These pages only contain our fictional sample. Use chunks for portable CI snapshots.
+ const data=shot.toString('base64');
+ for(let i=0;i<data.length;i+=5000) console.log('UI_IMAGE '+name+width+' '+data.slice(i,i+5000));
+}
 // Usage: node tests/review-lab.cjs [optional SafePay URL]
 // Requires Playwright with Chromium. No restricted API or bank details are used.
 const assert = require('node:assert/strict');
@@ -36,9 +43,11 @@ async function check(browser, base, width) {
   assert.match(await text('#output'), /Insufficient information/);
   await page.locator('#samples button').nth(1).click();
   await page.click('#run');
+  await capture(page,width,'review');
   const savedReview = await text('#output');
   await page.click('nav a[href="#generator"]');
   await page.locator('#labEditor').waitFor();
+
   const original = await page.inputValue('#features');
   const originalRow = JSON.parse(original);
   assert.equal(originalRow.length, 22);
@@ -49,6 +58,7 @@ async function check(browser, base, width) {
   const once = JSON.parse(await page.inputValue('#features'));
   assert.equal(once.filter((n,i)=>n!==originalRow[i]).length,1);
   assert.match(await text('#genResult'), /changed from/);
+  await capture(page,width,'compare');
   await page.click('#restoreGen');
   for (const group of await page.locator('#labTabs button').all()) {
     await group.click();

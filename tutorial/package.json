@@ -5,7 +5,7 @@
   "scripts": {
     "prepareAssets": "node music.cjs && node capture.cjs",
     "studio": "remotion studio src/index.tsx",
-    "render": "remotion render src/index.tsx SafePayHindi out/SafePay-Hindi.mp4 --codec=h264 --pixel-format=yuv420p --concurrency=3 --crf=18 --image-format=jpeg --jpeg-quality=94"
+    "render": "remotion render src/index.tsx SafePayHindi out/SafePay-Hindi.mp4 --codec=h264 --muted --pixel-format=yuv420p --concurrency=3 --crf=18 --image-format=jpeg --jpeg-quality=94"
   },
   "dependencies": {
     "@remotion/cli": "4.0.550",
