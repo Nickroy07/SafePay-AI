@@ -154,8 +154,23 @@ header{padding-block:20px}
 .summary-card{margin:20px 0 28px;border:2px solid #2b7468;background:#fff;border-radius:16px;padding:24px}
 .summary-card.warn{border-color:#b84414}
 .summary-card.muted{border-color:#b8821d}
-.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
-.summary-grid>div{padding:14px;border-radius:12px;background:#f4f7f5;font-size:14px}
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.summary-grid>div{padding:14px;border-radius:12px;background:#f4f7f5;font-size:13.5px;border:1px solid #dde6e2}
+.summary-grid>div.flag-card{background:#fff4ec;border-color:#ebc4a7}
+.summary-grid>div.unavail-card{background:#fff8e6;border-color:#e7c581}
+.summary-grid>div.partner-card{background:#f3f6fb;border-color:#cdd9ea}
+.field-hint{display:block;font-size:11.5px;line-height:1.35;color:var(--dim);font-weight:400;margin-top:4px}
+.field-err{display:block;font-size:12px;line-height:1.35;color:#ae3116;font-weight:600;margin-top:4px}
+input[aria-invalid="true"],select[aria-invalid="true"]{border-color:#ae3116!important;background:#fff8f5!important}
+.hist-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.hist-tabs button{padding:7px 14px;font-size:13px;border-radius:999px;background:#f1f5f3;border:1px solid var(--edge);color:var(--ink)}
+.hist-tabs button.active{background:var(--leaf);color:#fff;border-color:transparent}
+.hist-del{padding:6px 10px!important;font-size:13px!important;color:#8c2d0e!important;border-color:#e6c4b5!important;background:#fff!important}
+.hist-del:hover{background:#fff1e6!important}
+.proto-note{font-size:12.5px;color:var(--dim);margin-bottom:12px;padding:8px 12px;border-radius:8px;background:#f4f7f5;border:1px solid var(--edge)}
+.mode-pill{display:inline-block;padding:3px 9px;border-radius:999px;font:600 11px/1.3 Consolas,monospace;text-transform:uppercase;letter-spacing:.05em;background:#e3f3ec;color:#0e5446}
+.mode-pill.edited{background:#fff4db;color:#7a4f04}
+#log article{grid-template-columns:100px 1fr 1fr 1fr auto auto}
 .summary-next{padding:12px 15px;border-radius:10px;background:#eef7f3;border-left:4px solid var(--leaf);font-size:14px;margin-top:12px}
 .summary-card.warn .summary-next{background:#fff1e6;border-color:#b84414;color:#6e2309}
 .summary-card.muted .summary-next{background:#fff7e2;border-color:#b8821d;color:#6e4704}
@@ -341,26 +356,27 @@ body[data-view="home"] header{position:fixed;left:0;right:0;top:0;z-index:40;wid
 </div>
 <div id="summaryScan"></div>
 <div class="strip">
-<div><small>01 / Privacy</small><h3>No upload to a server</h3><p>The image is decoded here. We don’t save QR details in your history.</p></div>
+<div><small>01 / Privacy</small><h3>No upload to a server</h3><p>Images are decoded locally. Session history stores only masked IDs and match status (cleared on reload).</p></div>
 <div><small>02 / Payment safety</small><h3>Expecting a refund?</h3><p>A UPI payment QR is for sending money. Never enter a PIN to receive a refund. <a href="https://www.npci.org.in/fraud-awareness" rel="noopener" target="_blank">NPCI guidance ↗</a></p></div>
 <div><small>03 / Research</small><h3>How does the AI work?</h3><p>Explore a separate 100-tree classifier with example payment data.</p><a href="#demo">Watch the 45s tour →</a></div>
 </div>
 </section><section id="review" hidden><div class="intro"><div><h1>Transaction review</h1><p>Explore the 100-tree Random Forest classifier separately from QR parsing. Model scores are synthetic and uncalibrated.</p></div><div class="buttons"><button id="tour" type="button">▷ &nbsp; 45s walkthrough</button><button id="simFail" type="button" title="Demo test for Scenario 3: test safe handling when the AI model is unavailable">Test unavailable model</button></div></div>
 <div id="qrContext" class="qr-banner" hidden></div>
 <div class="layout"><form class="panel" id="form" novalidate>
-<div class="spaced"><h2>Payment details</h2><small id="mode">Example data</small></div>
+<div class="spaced"><h2>Payment details</h2><span id="mode" class="mode-pill">Demo / synthetic</span></div>
 <div id="samples"><button type="button">Verified payee</button><button type="button">New payee</button><button type="button">Flagged payee</button></div>
+<p class="note" style="margin:0 0 8px">Demo scenarios load synthetic rows from the upstream research dataset — never real bank records. Model training covers amounts up to about <strong>₹4,747</strong>; higher amounts safely abstain.</p>
 <div id="basic" class="fields"></div>
-<details id="more"><summary>14 additional signals · review defaults</summary><p class="note">The model needs every field. These numbers come from the selected example unless edited. Device, account and location data are never collected automatically.</p><div class="fields" id="extra"></div></details>
-<p class="note" style="margin-bottom:14px">Sample values stay in place until changed. Use feature values only. No PIN, OTP, account number or raw UPI ID.</p>
-<button id="run" class="primary" disabled>Analyse transaction →</button>
+<details id="more"><summary>14 additional signals · review defaults &amp; definitions</summary><p class="note">The model needs all 22 scaled features. These defaults come from the selected demo scenario unless edited. Exact time windows are undocumented by the upstream dataset. Device, account and location data are never collected automatically.</p><div class="fields" id="extra"></div></details>
+<p class="note" style="margin-bottom:14px">Use feature values only. Never enter UPI PINs, OTPs, passwords, account numbers or raw UPI IDs.</p>
+<div class="buttons"><button id="run" class="primary" style="flex:1" disabled>Analyse transaction →</button><button id="resetForm" type="button">Reset form</button></div>
 <div id="problem" class="err" role="alert" style="margin-top:8px"></div>
 </form><div id="output" class="analysis" aria-live="polite"></div></div>
 <div id="summaryReview"></div></section>
 <section hidden id="generator"><div class="intro"><div><h1>GAN lab</h1><p>Generate test inputs with a retrained neural network, then score them independently.</p></div></div>
 <div class="layout"><div class="panel"><small>Research only · synthetic</small><h2>Generate a feature vector</h2><p class="note">100 noise values → 128 hidden units → 22 model features. Each run draws fresh noise. Outputs are continuous and can include fractional flags that would not occur in a payment.</p><textarea id="features" aria-label="Generated model inputs" readonly placeholder="Generate a vector to inspect the 22 values."></textarea>
 <div class="buttons"><button id="draw" class="primary">Generate vector</button><button id="scoreGen" disabled>Analyse vector →</button></div><p class="note" id="genInfo" role="status">The upstream notebook publishes the architecture. This generator was trained afresh on synthetic data.</p></div><div class="analysis" id="genResult" aria-live="polite"></div></div></section>
-<section hidden id="history"><div class="intro"><div><h1>Session history</h1><p>Up to 50 recent QR checks, AI reviews and GAN tests. UPI IDs are masked. Cleared when you reload or close this page.</p></div><div class="buttons"><button id="export">Export CSV ↓</button><button id="clear">Clear history</button></div></div><div id="exportWarn" class="export-warn" hidden role="alert"><strong>Privacy notice before export:</strong> Exported CSV files stay on your device and may still contain transaction amounts, timestamps and feature vectors. Keep them private and do not share real banking details. <div class="buttons" style="margin-top:8px"><button type="button" class="primary" id="confirmExport">Download CSV</button><button type="button" id="cancelExport">Cancel</button></div></div><div class="panel" id="log"></div></section>
+<section hidden id="history"><div class="intro"><div><h1>Session history</h1><p>Up to 50 recent records stored in memory only (local prototype data). Cleared on reload or close.</p></div><div class="buttons"><button id="export">Export CSV ↓</button><button id="clear">Clear history</button></div></div><div id="exportWarn" class="export-warn" hidden role="alert"><strong>Privacy notice before export:</strong> Exported CSV files stay on your device and may still contain transaction amounts, timestamps and feature vectors. No PINs, OTPs, passwords or raw UPI IDs are recorded. Keep exported files private. <div class="buttons" style="margin-top:8px"><button type="button" class="primary" id="confirmExport">Download CSV</button><button type="button" id="cancelExport">Cancel</button></div></div><div class="panel"><div class="proto-note"><strong>Local prototype storage:</strong> QR checks and AI reviews are kept separately below. Nothing is transmitted to any backend or partner system.</div><div class="hist-tabs" id="histTabs" role="tablist" aria-label="Filter history"><button type="button" data-filter="all" class="active" role="tab" aria-selected="true">All</button><button type="button" data-filter="qr" role="tab" aria-selected="false">QR checks</button><button type="button" data-filter="review" role="tab" aria-selected="false">AI reviews</button><button type="button" data-filter="gan" role="tab" aria-selected="false">GAN lab</button></div><div id="log"></div></div></section>
 <section hidden id="model"><div class="intro"><div><h1>Model notes</h1><p>What runs, where the data comes from and where this model falls short.</p></div></div>
 <div id="doc" class="panel">
 <small>01 / Classifier</small>
@@ -385,19 +401,51 @@ const NUMERIC_MODEL_HASH='291e4284c56255ac65086efdcd481774ee5690b6fd8d29cc722d69
 const REF='5e910a8cb8f3d52a01fcba08b5c4e4e4bbe8f66a';
 const UPSTREAM='https://raw.githubusercontent.com/Shabopp/FraudDetectionUsingGAN/'+REF+'/AI_model_server_Flask/best_rf_model%20%281%29.pkl';
 const JSDELIVR='https://cdn.jsdelivr.net/gh/Shabopp/FraudDetectionUsingGAN@'+REF+'/AI_model_server_Flask/best_rf_model%20%281%29.pkl';
-const RESULT_STATES={low:'Low model risk',elevated:'Elevated model risk',insufficient:'Insufficient information',unavailable:'AI assessment unavailable'};
+const RESULT_STATES={low:'Low observed risk',elevated:'Elevated risk signals',insufficient:'Insufficient information',unavailable:'AI unavailable'};
 const FIELD_LABELS=['Amount (₹)','Frequency','Recipient status','Recipient blacklisted','Device flag','VPN or proxy','Location category','Behaviour metric','Time since last payment','Social trust score','Account age','High-risk time','Prior fraud flag','Inconsistent location','Normalised amount','Context anomaly','Fraud complaints','Merchant mismatch','Daily limit exceeded','Recent high value'];
+const FIELD_META=[
+ {unit:'INR',hint:'Raw transaction amount in ₹ (supported model range: ₹0.01 to ₹4,747).',minText:'₹0.01',maxText:'₹4,747'},
+ {unit:'count',hint:'Whole number of recent payments (0–13; window undocumented upstream).',minText:'0',maxText:'13'},
+ {unit:'category',hint:'Payee classification from the synthetic schema.'},
+ {unit:'binary',hint:'Self-reported blacklist indicator (No/Yes).'},
+ {unit:'binary',hint:'Synthetic unusual/new device indicator (No/Yes).'},
+ {unit:'binary',hint:'Synthetic VPN or proxy indicator (No/Yes).'},
+ {unit:'category',hint:'Broad location risk category from the synthetic schema.'},
+ {unit:'score',hint:'Composite behaviour metric (~0 to 3.00; formula undocumented).',minText:'0.01',maxText:'3.00'},
+ {unit:'time',hint:'Time since previous payment (~0 to 30.00; unit undocumented).',minText:'0.01',maxText:'30.00'},
+ {unit:'score',hint:'Synthetic social trust score (~0 to 100.00).',minText:'0.02',maxText:'99.98'},
+ {unit:'age',hint:'Account age metric (~0 to 5.00; unit undocumented).',minText:'0.01',maxText:'4.99'},
+ {unit:'binary',hint:'Synthetic off-hour / high-risk time flag (No/Yes).'},
+ {unit:'binary',hint:'Self-reported prior fraud indicator (No/Yes).'},
+ {unit:'binary',hint:'Synthetic inconsistent location flag (No/Yes).'},
+ {unit:'ratio',hint:'Dataset-normalised amount ratio (~0 to 1.25).',minText:'0.01',maxText:'1.25'},
+ {unit:'score',hint:'Synthetic context anomaly score (~0 to 3.99).',minText:'0.01',maxText:'3.99'},
+ {unit:'count',hint:'Whole number of prior fraud complaints (0–5).',minText:'0',maxText:'5'},
+ {unit:'binary',hint:'Synthetic merchant category mismatch flag (No/Yes).'},
+ {unit:'binary',hint:'Synthetic daily-limit exceeded flag (No/Yes).'},
+ {unit:'binary',hint:'Synthetic recent high-value activity flag (No/Yes).'}
+];
 const TREES=[[1587,23330,339],[29022,53574,383],[59970,90291,473],[98127,126391,441],[133715,159940,409],[166752,194888,439],[202180,230197,437],[237457,263161,401],[269845,296454,415],[303362,331754,443],[339110,366871,433],[374067,399771,401],[406455,434216,433],[441412,466348,389],[472840,501625,449],[509077,535805,417],[542745,571786,453],[579302,603342,375],[609610,636978,427],[644087,670559,413],[677435,702627,393],[709183,735920,417],[742860,768308,397],[774928,801144,409],[807965,838277,473],[846113,872713,415],[879630,903414,371],[909618,938650,453],[946175,970983,387],[977443,1006091,447],[1013520,1039480,405],[1046228,1073340,423],[1080385,1107497,423],[1114533,1140877,411],[1147730,1172922,393],[1179478,1203262,371],[1209466,1239787,473],[1247623,1278063,475],[1285931,1309596,369],[1315768,1343648,435],[1350876,1380429,461],[1388073,1413009,389],[1419501,1441365,341],[1447098,1472546,397],[1479166,1507046,435],[1514283,1539731,397],[1546351,1576279,467],[1584028,1612548,445],[1619936,1647048,423],[1654093,1681717,431],[1688881,1719458,477],[1727358,1754726,427],[1761826,1786899,391],[1793423,1822583,455],[1830131,1848411,285],[1853248,1878824,399],[1885476,1907980,351],[1913864,1945337,491],[1953461,1981981,445],[1989369,2018922,461],[2026566,2055854,457],[2063434,2086331,357],[2092311,2112255,311],[2117499,2144611,423],[2151647,2179920,441],[2187244,2216660,459],[2224272,2249217,389],[2255709,2283333,431],[2290497,2320690,471],[2328494,2353302,387],[2359762,2386499,417],[2393439,2418887,397],[2425507,2451211,401],[2457904,2485912,437],[2493172,2516188,359],[2522200,2552649,475],[2560517,2586477,405],[2593225,2618170,389],[2624662,2648958,379],[2655290,2684331,453],[2691847,2717807,405],[2724555,2753084,445],[2760472,2786176,401],[2792860,2819341,413],[2826217,2852305,407],[2859085,2886718,431],[2893882,2917538,369],[2923710,2945830,345],[2951618,2975795,377],[2982095,3011895,465],[3019603,3045700,407],[3052480,3079336,419],[3086308,3112405,407],[3119185,3151033,497],[3159253,3186374,423],[3193410,3220778,427],[3227878,3245390,273],[3250026,3271899,341],[3277623,3303711,407],[3310491,3335299,387]];
 const NUMERIC=[0,1,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19];
 const LIMITS=[[0.005817411525216162,4747.858107420586],[0,13],["verified","recently_registered","suspicious"],[0,1],[0,1],[0,1],["normal","high-risk","unusual"],[0.00003961535432256626,3],[0.00016776435046494953,29.997496882955026],[0.012724234132432954,99.98748740359314],[0.0009751446561956367,4.9992393636508154],[0,1],[0,1],[0,1],[0.00042107910131461423,1.2568272667258857],[0.00009508141165598005,3.997014657510301],[0,5],[0,1],[0,1],[0,1]];
 function transform(row){
-  if(!Array.isArray(row)||row.length!==20)throw Error('Expected 20 raw input fields');
+  const fail=(msg,field=-1)=>{const e=Error(msg);e.field=field;throw e};
+  if(!Array.isArray(row)||row.length!==20)fail('Expected 20 raw input fields');
   row.forEach((x,i)=>{
-    const [min,max]=LIMITS[i],label=FIELD_LABELS[i];
-    if(i===2||i===6){if(!LIMITS[i].includes(x))throw Error(label+': select one of '+LIMITS[i].join(', '));return}
-    if(x===''||x===null||x===undefined||typeof x!=='number'||!Number.isFinite(x))throw Error(label+': enter a valid finite number');
-    if(x<min||x>max)throw Error(label+': value must be between '+min+' and '+max);
-    if((max===1||i===1||i===16)&&!Number.isInteger(x))throw Error(label+': must be a whole number');
+    const [min,max]=LIMITS[i],label=FIELD_LABELS[i],meta=FIELD_META[i]||{};
+    if(i===2||i===6){if(!LIMITS[i].includes(x))fail(label+': choose one of '+LIMITS[i].join(', ').replaceAll('_',' '),i);return}
+    if(x===''||x===null||x===undefined||typeof x!=='number'||!Number.isFinite(x))fail(label+': enter a valid number',i);
+    if(i===0){
+      if(x<=0)fail('Amount (₹): enter a positive payment amount greater than ₹0.',i);
+      if(x<min)fail('Amount (₹) is below the experimental model\'s supported minimum (about ₹0.01). SafePay abstained instead of guessing.',i);
+      if(x>max)fail('Amount (₹'+(x.toLocaleString('en-IN',{maximumFractionDigits:2}))+') is outside the experimental model\'s supported domain (up to about ₹4,747). SafePay abstained rather than extrapolating.',i);
+      return;
+    }
+    if((max===1||i===1||i===16)&&!Number.isInteger(x))fail(label+': must be a whole number.',i);
+    if(x<min||x>max){
+      const rangeTxt=(meta.minText&&meta.maxText)?(meta.minText+' to '+meta.maxText):'the supported dataset range';
+      fail(label+': value is outside the model\'s supported domain ('+rangeTxt+'). SafePay abstained.',i);
+    }
   });
   return [...NUMERIC.map(i=>(row[i]-LIMITS[i][0])/(LIMITS[i][1]-LIMITS[i][0])),
     +(row[2]==='suspicious'),+(row[2]==='verified'),+(row[6]==='normal'),+(row[6]==='unusual')];
@@ -525,13 +573,29 @@ function maskVPA(v){
   return (u.length<=2?u[0]+'*':u.slice(0,2)+'***')+'@'+d;
 }
 function fmtTime(iso){try{return new Date(iso).toLocaleString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',day:'2-digit',month:'short'})}catch{return iso}}
-let predict=null,historyRows=[],vector=null,activeSample=0,playing=false,ready=false,lastAI=null,lastQRSummary=null,lastQRParseErr='',lastModelErr='';
+let predict=null,historyRows=[],vector=null,activeSample=0,playing=false,ready=false,lastAI=null,lastQRSummary=null,lastQRParseErr='',lastModelErr='',histFilter='all',isAnalysing=false;
+function clearFieldErrors(){
+ for(let i=0;i<20;i++){
+  const el=$('f'+i),er=$('fe'+i);
+  if(el)el.removeAttribute('aria-invalid');
+  if(er){er.textContent='';er.hidden=true}
+ }
+}
+function markFieldError(idx,msg){
+ if(idx<0||idx>19)return;
+ const el=$('f'+idx),er=$('fe'+idx);
+ if(el)el.setAttribute('aria-invalid','true');
+ if(er){er.textContent=msg;er.hidden=false}
+ if(el&&$('extra').contains(el))$('more').open=true;
+ if(el)el.focus();
+}
 function startFields(){
  for(const i of [0,2,3,6,5,12,1,4,7,8,9,10,11,13,14,15,16,17,18,19]){
-  const [lo,hi]=LIMITS[i],cat=i===2||i===6,flag=hi===1,opts=cat?LIMITS[i]:['No','Yes'];
-  const control=cat||flag?'<select id="f'+i+'">'+opts.map((v,j)=>'<option value="'+(cat?v:j)+'">'+v.replaceAll('_',' ')+'</option>').join('')+'</select>':
-    '<input required type="number" id="f'+i+'" min="'+lo+'" max="'+hi+'" step="'+([1,16].includes(i)?'1':'any')+'" title="Training range '+lo+' to '+hi+'">';
-  $([0,2,3,6,5,12].includes(i)?'basic':'extra').insertAdjacentHTML('beforeend','<label>'+names[i]+control+'</label>');
+  const [lo,hi]=LIMITS[i],cat=i===2||i===6,flag=hi===1,opts=cat?LIMITS[i]:['No','Yes'],meta=FIELD_META[i]||{};
+  const control=cat||flag?'<select id="f'+i+'" aria-describedby="fh'+i+' fe'+i+'">'+opts.map((v,j)=>'<option value="'+(cat?v:j)+'">'+v.replaceAll('_',' ')+'</option>').join('')+'</select>':
+    '<input required type="number" id="f'+i+'" inputmode="'+(i===1||i===16?'numeric':'decimal')+'" step="'+([1,16].includes(i)?'1':'any')+'" placeholder="'+(i===0?'e.g. 250.00':'')+'" aria-describedby="fh'+i+' fe'+i+'">';
+  const hint='<span class="field-hint" id="fh'+i+'">'+esc(meta.hint||'')+'</span><span class="field-err" id="fe'+i+'" hidden></span>';
+  $([0,2,3,6,5,12].includes(i)?'basic':'extra').insertAdjacentHTML('beforeend','<label for="f'+i+'">'+esc(names[i])+control+hint+'</label>');
  }
 }
 function grid(scores){
@@ -555,7 +619,9 @@ function insufficientPanel(id,reason){
 }
 function selectRow(row,index=-1){
  row.forEach((v,i)=>$('f'+i).value=v);activeSample=index;
- $('mode').textContent=index===-1?'Edited values':'Example data';
+ clearFieldErrors();
+ $('mode').textContent=index===-1?'User-edited values':'Demo / synthetic';
+ $('mode').classList.toggle('edited',index===-1);
  Array.from($('samples').children).forEach((el,i)=>{el.classList.toggle('chosen',i===index);el.setAttribute('aria-pressed',String(i===index))});
  $('problem').textContent='';empty('output');
 }
@@ -577,8 +643,8 @@ function render(item,id){
   if(row[12]===1)ruleFlags.push('Prior fraud flag is set to Yes.');
  }
  const ruleBlock=row?'<div class="line"><h3>Transparent rule-based checks</h3>'+(ruleFlags.length?'<p class="note" style="color:#ffab89">'+esc(ruleFlags.join(' '))+'</p>':'<p class="note">No self-reported payee warning flags are set in the form.</p>')+'<p class="note">Rule-based checks are separate from the Random Forest model.</p></div>':'';
- $(id).innerHTML='<div id="readout'+id+'"><small>'+(row?'Transaction':'GAN output')+' &nbsp; / &nbsp; 100 trees &nbsp; / &nbsp; '+esc(res.version||MODEL_VERSION)+'</small><div class="spaced"><h2 style="color:'+tone+'">'+stateLabel+'</h2><b id="reading'+id+'" style="font-size:32px;letter-spacing:-1px">'+res.score.toFixed(4)+'</b></div><p class="note">Uncalibrated mean class-1 leaf score (threshold &gt; 0.50) · verified via '+esc(res.source||'SHA-256')+'</p>'+grid(res.scores)+'<div class="spaced legend"><span style="color:#8ce9ca">■ Class 0</span><span style="color:#f7dca8">■ Mixed leaf</span><span style="color:#ffab89">■ Class 1</span></div><div class="line"><h3>Model-based contributing signals</h3>'+signal+'<p class="note">These describe how the 100 trees split the provided inputs — <strong>not</strong> the actual cause of a transaction or proof of wrongdoing.</p></div>'+ruleBlock+'<p class="line">'+(!row?'Generated features are synthetic research vectors only.':ruleFlags.length?'Warning flags are present even if the model score is low. Verify the recipient independently.':elevated?'Review the payment details and verify the recipient independently before taking action.':'A low model score does not verify the recipient. Independently confirm recipient name and amount in your UPI app.')+'</p><p class="note">Synthetic, rule-labelled training data · not a calibrated fraud probability</p><button class="json">Download features JSON ↓</button></div>';
- $(id).querySelector('.json').onclick=()=>download('safepay-input.json',JSON.stringify({modelVersion:res.version||MODEL_VERSION,state:stateLabel,features}),'application/json');
+ $(id).innerHTML='<div id="readout'+id+'"><small>'+(row?'Transaction':'GAN output')+' &nbsp; / &nbsp; 100 trees &nbsp; / &nbsp; '+esc(res.version||MODEL_VERSION)+'</small><div class="spaced"><h2 style="color:'+tone+'">'+stateLabel+'</h2><b id="reading'+id+'" style="font-size:32px;letter-spacing:-1px">'+res.score.toFixed(4)+'</b></div><p class="note">Uncalibrated mean class-1 leaf score (threshold &gt; 0.50) · verified via '+esc(res.source||'SHA-256')+(item.timestamp?' · '+esc(fmtTime(item.timestamp)):'')+'</p>'+grid(res.scores)+'<div class="spaced legend"><span style="color:#8ce9ca">■ Class 0</span><span style="color:#f7dca8">■ Mixed leaf</span><span style="color:#ffab89">■ Class 1</span></div><div class="line"><h3>Model-based contributing signals</h3>'+signal+'<p class="note">These describe how the 100 trees split the provided inputs — <strong>not</strong> the actual cause of a transaction or proof of wrongdoing.</p></div>'+ruleBlock+'<p class="line">'+(!row?'Generated features are synthetic research vectors only.':ruleFlags.length?'Warning flags are present even if the model score is low. Verify the recipient independently.':elevated?'Review the payment details and verify the recipient independently before taking action.':'A low observed score does not verify the recipient. Independently confirm recipient name and amount in your UPI app.')+'</p><p class="note">Synthetic, rule-labelled training data · not a calibrated fraud probability · never approves or blocks payments</p><button class="json">Download features JSON ↓</button></div>';
+ $(id).querySelector('.json').onclick=()=>download('safepay-input.json',JSON.stringify({modelVersion:res.version||MODEL_VERSION,timestamp:item.timestamp||new Date().toISOString(),state:stateLabel,features}),'application/json');
 }
 function pushHistory(entry){
  if(playing)return;
@@ -587,7 +653,8 @@ function pushHistory(entry){
 }
 function analyse(row,x){
  if(!predict){unavailablePanel(row?'output':'genResult',lastModelErr||'Classifier unavailable');return}
- const res=predict(x),item={kind:row?'review':'gan',features:x,row,res,index:row?activeSample:-1,state:res.prediction[0]?RESULT_STATES.elevated:RESULT_STATES.low,modelVersion:res.version||MODEL_VERSION};
+ const ts=new Date().toISOString();
+ const res=predict(x),item={kind:row?'review':'gan',features:x,row,res,timestamp:ts,index:row?activeSample:-1,state:res.prediction[0]?RESULT_STATES.elevated:RESULT_STATES.low,modelVersion:res.version||MODEL_VERSION};
  if(row)lastAI=item;
  pushHistory(item);
  const id=row?'output':'genResult';render(item,id);
@@ -595,35 +662,46 @@ function analyse(row,x){
  if(innerWidth<=880)$(id).scrollIntoView({block:'center'});
 }
 function review(){
+ if(isAnalysing)return;
+ clearFieldErrors();
  if(!predict){
-  $('problem').textContent='AI assessment unavailable because the model is not verified.';
+  $('problem').textContent='AI unavailable because the model could not be verified.';
   unavailablePanel('output',lastModelErr||'Model unavailable');
-  lastAI={state:RESULT_STATES.unavailable,reason:lastModelErr||'Model unavailable'};
+  lastAI={state:RESULT_STATES.unavailable,reason:lastModelErr||'Model unavailable',timestamp:new Date().toISOString()};
   renderConsolidated();
   return;
  }
+ isAnalysing=true;
+ const btn=$('run'),orig=btn.textContent;
+ btn.disabled=true;btn.textContent='Analysing…';
+ const finish=()=>{isAnalysing=false;btn.disabled=!ready;btn.textContent=orig};
  const rawInputs=names.map((n,i)=>{
   if(i===2||i===6)return $('f'+i).value;
   const v=$('f'+i).value.trim();
   return v===''?NaN:Number(v);
  });
- try{
-  const scaled=transform(rawInputs);
-  $('problem').textContent='';
-  analyse(rawInputs,scaled);
- }catch(err){
-  const msgText=err?.message||'Check every field against its allowed range.';
-  $('problem').textContent=msgText+' No prediction was issued.';
-  insufficientPanel('output',msgText);
-  lastAI={state:RESULT_STATES.insufficient,reason:msgText};
-  renderConsolidated();
- }
+ setTimeout(()=>{
+  try{
+   const scaled=transform(rawInputs);
+   $('problem').textContent='';
+   analyse(rawInputs,scaled);
+  }catch(err){
+   const msgText=err?.message||'Check every field against its allowed range.';
+   $('problem').textContent=msgText+' No prediction was issued.';
+   if(typeof err?.field==='number'&&err.field>=0)markFieldError(err.field,msgText);
+   insufficientPanel('output',msgText);
+   lastAI={state:RESULT_STATES.insufficient,reason:msgText,timestamp:new Date().toISOString()};
+   renderConsolidated();
+  }finally{finish()}
+ },16);
 }
 $('form').onsubmit=e=>{e.preventDefault();review()};
+$('resetForm').onclick=()=>{selectRow(samples[0],0);lastAI=null;renderConsolidated()};
 $('form').addEventListener('invalid',e=>{if($('extra').contains(e.target))$('more').open=true},true);
 $('form').oninput=()=>{
- activeSample=-1;$('mode').textContent='Edited values';
+ activeSample=-1;$('mode').textContent='User-edited values';$('mode').classList.add('edited');
  for(const b of $('samples').children){b.classList.remove('chosen');b.setAttribute('aria-pressed','false')}
+ clearFieldErrors();
  $('problem').textContent='';empty('output');
 };
 Array.from($('samples').children).forEach((b,i)=>b.onclick=()=>selectRow(samples[i],i));
@@ -633,17 +711,37 @@ function download(name,data,type){
 }
 function historyView(){
  $('export').disabled=$('clear').disabled=!historyRows.length;
- if(!historyRows.length){$('exportWarn').hidden=true;$('log').innerHTML='<p>Your results will appear here after a QR check, AI review or GAN test. <a href="#scan">Start a check</a></p>';return}
- $('log').innerHTML=historyRows.map((item,i)=>{
+ const counts={all:historyRows.length,qr:0,review:0,gan:0};
+ historyRows.forEach(r=>{if(counts[r.kind]!==undefined)counts[r.kind]++});
+ document.querySelectorAll('#histTabs button').forEach(b=>{
+  const k=b.dataset.filter,label=k==='all'?'All':k==='qr'?'QR checks':k==='review'?'AI reviews':'GAN lab';
+  b.textContent=label+' ('+(counts[k]||0)+')';
+  const active=k===histFilter;
+  b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));
+ });
+ const shown=historyRows.map((item,idx)=>({item,idx})).filter(({item})=>histFilter==='all'||item.kind===histFilter);
+ if(!shown.length){
+  if(!historyRows.length)$('exportWarn').hidden=true;
+  $('log').innerHTML='<p>'+(historyRows.length?'No records in this category yet.':'Your results will appear here after a QR check, AI review or GAN test.')+' <a href="#'+(histFilter==='review'?'review':histFilter==='gan'?'generator':'scan')+'">Start a check</a></p>';
+  return;
+ }
+ $('log').innerHTML=shown.map(({item,idx})=>{
   const kindLabel=item.kind==='qr'?'QR check':item.kind==='review'?'AI review':'GAN vector';
   const main=item.kind==='qr'?esc(item.maskedID||'Masked ID')+' · '+esc(item.amountLabel||'No amount'):item.row?'₹'+Number(item.row[0]).toLocaleString('en-IN',{maximumFractionDigits:2}):'Synthetic vector';
   const ver=item.modelVersion?' · '+esc(item.modelVersion):'';
   const meta=item.res?'Score '+item.res.score.toFixed(4)+ver:esc(item.detail||'Local check');
-  const openBtn=item.kind==='qr'?'':('<button data-open="'+i+'">Reopen →</button>');
-  return '<article><span class="badge '+(item.state&&item.state.includes('Elevated')||item.state&&item.state.includes('mismatch')||item.state&&item.state.includes('Stop')?'warn':'neutral')+'">'+kindLabel+'</span><div><b>'+main+'</b><div class="note" style="margin:2px 0 0">'+esc(fmtTime(item.timestamp))+'</div></div><span>'+esc(item.state||'Checked')+'</span><span>'+meta+'</span>'+openBtn+'</article>';
+  const openBtn=item.kind==='qr'?'<span></span>':('<button type="button" data-open="'+idx+'">Reopen →</button>');
+  const warn=item.state&&(item.state.includes('Elevated')||item.state.includes('mismatch')||item.state.includes('Stop')||item.state.includes('Warning'));
+  return '<article><span class="badge '+(warn?'warn':'neutral')+'">'+kindLabel+'</span><div><b>'+main+'</b><div class="note" style="margin:2px 0 0">'+esc(fmtTime(item.timestamp))+'</div></div><span>'+esc(item.state||'Checked')+'</span><span>'+meta+'</span>'+openBtn+'<button type="button" class="hist-del" data-del="'+idx+'" aria-label="Delete entry">×</button></article>';
  }).join('');
 }
+$('histTabs').onclick=e=>{
+ const f=e.target.dataset?.filter;if(!f)return;
+ histFilter=f;historyView();
+};
 $('log').onclick=e=>{
+ const d=e.target.dataset.del;
+ if(d!==undefined){historyRows.splice(Number(d),1);historyView();return}
  const i=e.target.dataset.open;if(i===undefined)return;
  const item=historyRows[i];if(!item||item.kind==='qr')return;
  if(item.row){selectRow(item.row,item.index);render(item,'output');location.hash='review'}
@@ -722,7 +820,8 @@ function parseRequest(value){
  const combined=(name+' '+note).toLowerCase();
  const refundCue=/\b(refund|cashback|reward|prize|lottery|kyc|claim|collect|receive money|won)\b/.test(combined);
  const pinCue=/\b(enter pin|upi pin|m-?pin|otp|secret pin)\b/.test(combined);
- return {addr,name,hasName,note,amount,refundCue,pinCue,other:[...fields.keys()].some(k=>!['pa','pn','am','cu','tn','tr','mc','mode','orgid','sign','purpose','url','mam','tid','ver'].includes(k))};
+ const urgencyCue=/\b(urgent|immediately|police|cbi|customs|blocked|suspended|verify account|penalty|fine|last warning|customer care|helpdesk|digital arrest)\b/.test(combined);
+ return {addr,name,hasName,note,amount,refundCue,pinCue,urgencyCue,other:[...fields.keys()].some(k=>!['pa','pn','am','cu','tn','tr','mc','mode','orgid','sign','purpose','url','mam','tid','ver'].includes(k))};
 }
 let requestData=null,stream=null,scanToken=0,frameHandle,starting=false;
 function evaluateSafetyRules({qr,intent,expected,bill,parseError}){
@@ -758,6 +857,9 @@ function evaluateSafetyRules({qr,intent,expected,bill,parseError}){
  if(qr.pinCue)rules.push({id:'pin-cue',label:'UPI PIN / OTP request cue',status:'triggered',detail:'QR text mentions PIN/OTP. Never enter a UPI PIN or OTP to receive money.'});
  else rules.push({id:'pin-cue',label:'UPI PIN / OTP request cue',status:'clear',detail:'No PIN/OTP wording found in QR name or note.'});
 
+ if(qr.urgencyCue)rules.push({id:'urgency-cue',label:'Urgency or impersonation cue',status:'triggered',detail:'QR text uses urgency or authority wording (e.g. blocked/police/urgent/helpdesk). Verify independently before paying.'});
+ else rules.push({id:'urgency-cue',label:'Urgency or impersonation cue',status:'clear',detail:'No urgency or impersonation wording detected.'});
+
  return rules;
 }
 function renderRuleItems(rules){
@@ -785,19 +887,22 @@ function renderConsolidated(){
  else if(aiInsuff){overall=RESULT_STATES.insufficient;tone='muted';next='Provide valid values for all 22 AI model features or rely on independent verification inside your UPI app.'}
  else if(aiUnavail){overall='AI assessment unavailable';tone='muted';next='QR validation and rules still apply, but no AI verdict was produced. Do not treat this as a safe result — verify details independently.'}
  else if(!qr&&ai&&ai.state===RESULT_STATES.low){overall='Low model risk (QR not checked)';tone='';next='Scan or paste the UPI QR code to check recipient and amount mismatches, and verify independently in your payment app.'}
- const qrBox=qr?'<small>QR check (local)</small><h4 style="margin:4px 0">'+esc(qr.state)+'</h4><p class="note" style="margin:0">Recipient: '+esc(qr.idStatus)+'<br>Amount: '+esc(qr.amtStatus)+'<br>Verified in app: '+(qr.independentChecked?'User confirmed reminder':'Not yet confirmed')+'</p>':'<small>QR check (local)</small><h4 style="margin:4px 0">Not yet run</h4><p class="note" style="margin:0">Scan a QR or paste a UPI link to compare recipient and bill amount.</p>';
- let aiBox='<small>AI review ('+MODEL_VERSION+')</small>';
+ const qrBox='<div class="'+(qr&&qr.hasAlert?'flag-card':'')+'"><small>1 · QR validation (local)</small><h4 style="margin:4px 0">'+esc(qr?qr.state:'Not yet run')+'</h4>'+(qr?'<p class="note" style="margin:0">Recipient text: '+esc(qr.idStatus)+'<br>Amount: '+esc(qr.amtStatus)+'</p>':'<p class="note" style="margin:0">Scan a QR or paste a UPI link to check recipient and bill amount.</p>')+'</div>';
+ const triggeredRules=qr&&qr.rules?qr.rules.filter(r=>r.status==='triggered'):[];
+ const ruleBox='<div class="'+(triggeredRules.length?'flag-card':'')+'"><small>2 · Rule-engine findings (not AI)</small><h4 style="margin:4px 0">'+(qr?(triggeredRules.length?triggeredRules.length+' rule(s) triggered':'No warning rules triggered'):'Not yet run')+'</h4><p class="note" style="margin:0">'+(qr?(triggeredRules.length?triggeredRules.map(r=>esc(r.label)).join(' · '):'Checked mismatch, missing details, refund, PIN and urgency rules.'):'Runs transparently alongside QR parsing.')+'</p></div>';
+ let aiBox='';
  if(ai&&ai.res){
   const sigs=getAISignals(ai).map(s=>esc(s.name)+' ('+(s.v>=0?'+':'')+s.v.toFixed(3)+')').join(', ');
-  aiBox+='<h4 style="margin:4px 0">'+esc(ai.state)+'</h4><p class="note" style="margin:0">Uncalibrated score: '+ai.res.score.toFixed(4)+' (100 trees)<br>Key signals: '+sigs+'</p>';
+  aiBox='<div class="'+(aiElevated?'flag-card':'')+'"><small>3 · AI assessment ('+MODEL_VERSION+')</small><h4 style="margin:4px 0">'+esc(ai.state)+'</h4><p class="note" style="margin:0">Uncalibrated score: '+ai.res.score.toFixed(4)+' (100 trees)<br>Time: '+esc(fmtTime(ai.timestamp))+'<br>Signals: '+sigs+'</p></div>';
  }else if(ai&&ai.state===RESULT_STATES.insufficient){
-  aiBox+='<h4 style="margin:4px 0">'+RESULT_STATES.insufficient+'</h4><p class="note" style="margin:0">'+esc(ai.reason||'Missing or out-of-range inputs.')+'</p>';
+  aiBox='<div class="unavail-card"><small>3 · AI assessment ('+MODEL_VERSION+')</small><h4 style="margin:4px 0">'+RESULT_STATES.insufficient+'</h4><p class="note" style="margin:0">'+esc(ai.reason||'Missing or out-of-domain inputs.')+'</p></div>';
  }else if(aiUnavail){
-  aiBox+='<h4 style="margin:4px 0">'+RESULT_STATES.unavailable+'</h4><p class="note" style="margin:0">Classifier could not be verified. Never interpret as safe.</p>';
+  aiBox='<div class="unavail-card"><small>3 · AI assessment ('+MODEL_VERSION+')</small><h4 style="margin:4px 0">'+RESULT_STATES.unavailable+'</h4><p class="note" style="margin:0">Classifier could not be verified. Never interpret as safe.</p></div>';
  }else{
-  aiBox+='<h4 style="margin:4px 0">Not yet run</h4><p class="note" style="margin:0">Open AI review to run the verified 100-tree Random Forest separately.</p>';
+  aiBox='<div><small>3 · AI assessment ('+MODEL_VERSION+')</small><h4 style="margin:4px 0">Not yet run</h4><p class="note" style="margin:0">Open AI review to run the verified 100-tree Random Forest separately.</p></div>';
  }
- const html='<article class="summary-card '+tone+'" aria-label="Consolidated safety summary"><div class="spaced"><small>Consolidated safety summary · checks kept separate</small><span class="badge '+(ready?'':started?'warn':'neutral')+'">'+(ready?'AI model verified':started?'AI unavailable':'AI ready on review')+'</span></div><h2 style="margin-top:6px">'+esc(overall)+'</h2><div class="summary-grid"><div>'+qrBox+'</div><div>'+aiBox+'</div></div><div class="summary-next"><strong>Recommended next action:</strong> '+esc(next)+'</div><p class="note">SafePay keeps QR validation, rule-based checks and AI model scoring separate — it never invents a combined fraud probability. Matching text does not prove bank account ownership.</p></article>';
+ const partnerBox='<div class="partner-card"><small>4 · Recipient verification (partner dependency)</small><h4 style="margin:4px 0">Unavailable in standalone prototype</h4><p class="note" style="margin:0">Extracting a UPI ID or matching text does <strong>not</strong> prove bank account ownership. Confirm the registered name inside your UPI app.</p></div>';
+ const html='<article class="summary-card '+tone+'" aria-label="Consolidated safety summary"><div class="spaced"><small>Consolidated safety summary · 4 separate checks</small><span class="badge '+(ready?'':started?'warn':'neutral')+'">'+(ready?'AI model verified':started?'AI unavailable':'AI ready on review')+'</span></div><h2 style="margin-top:6px">'+esc(overall)+'</h2><div class="summary-grid">'+qrBox+ruleBox+aiBox+partnerBox+'</div><div class="summary-next"><strong>Recommended next action:</strong> '+esc(next)+'</div><p class="note">SafePay keeps QR validation, rules, AI scoring and recipient verification separate — it never invents a combined fraud probability or blocks/approves payments.</p></article>';
  $('summaryScan').innerHTML=html;
  $('summaryReview').innerHTML=html;
 }
@@ -840,6 +945,7 @@ function compareRequest(record=false){
  }else notes.push('Enter the amount on your bill to compare.');
  if(data.refundCue)alerts.push('Warning: QR text mentions refund/reward/claim keywords. Verify carefully before paying.');
  if(data.pinCue)alerts.push('Stop. QR text mentions PIN/OTP. Never enter a UPI PIN to receive money.');
+ if(data.urgencyCue)alerts.push('Warning: QR text uses urgency or authority wording. Verify independently before paying.');
  $('outcome').classList.toggle('warn',alerts.length>0);
  $('outcome').textContent=[...alerts,...notes].join('\n');
  const rules=evaluateSafetyRules({qr:data,intent,expected,bill});
@@ -1063,9 +1169,16 @@ $('toReview').onclick=()=>{location.hash='review'};
 $('copyAmtToReview').onclick=()=>{
  if(!requestData||requestData.amount===null)return;
  const val=(requestData.amount/100);
- $('f0').value=Math.min(LIMITS[0][1],Math.max(LIMITS[0][0],val));
- activeSample=-1;$('mode').textContent='Edited values';
+ // Never clamp or alter the real amount — let transform() safely abstain if out of domain.
+ $('f0').value=val.toFixed(2);
+ activeSample=-1;$('mode').textContent='User-edited values';$('mode').classList.add('edited');
+ clearFieldErrors();
  location.hash='review';
+ if(val<LIMITS[0][0]||val>LIMITS[0][1]){
+  const w='Copied exact QR amount (₹'+val.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'), which is outside the experimental model\'s supported domain (up to ~₹4,747). Running analysis will safely return Insufficient information.';
+  $('problem').textContent=w;
+  markFieldError(0,w);
+ }
 };
 $('independentCheck').addEventListener('change',()=>compareRequest(false));
 for(const id of ['intent','expectedID','expectedAmt'])$(id).addEventListener('input',()=>compareRequest(false));
