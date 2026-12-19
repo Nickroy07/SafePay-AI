@@ -1,47 +1,21 @@
-name: Package Hindi UI fonts and verify player
+name: SafePay Pages end-to-end verification
 on:
   push:
     branches: [video/hindi-tutorial]
 permissions:
   contents: read
 jobs:
-  fonts:
+  browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Collect two web font weights with their license
-        run: |
-          npm install --no-save --ignore-scripts --no-fund --no-audit @fontsource/noto-sans-devanagari@5.3.2
-          F=node_modules/@fontsource/noto-sans-devanagari
-          ls "$F"
-          cat "$F/500.css" | head -14
-          mkdir public-fonts
-          cp "$F/files/noto-sans-devanagari-devanagari-500-normal.woff2" public-fonts/devanagari-500.woff2
-          cp "$F/files/noto-sans-devanagari-devanagari-700-normal.woff2" public-fonts/devanagari-700.woff2
-          cp "$F"/LICENSE* public-fonts/OFL-Devanagari.txt
-          ls -lh public-fonts
-      - uses: actions/upload-artifact@v4
-        with:
-          name: fonts
-          path: public-fonts
-          retention-days: 1
-  stage:
-    needs: fonts
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: fonts
-          path: docs/vendor
-      - name: Stage font assets
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f -- docs/vendor/devanagari-500.woff2 docs/vendor/devanagari-700.woff2 docs/vendor/OFL-Devanagari.txt
-          git commit -m "Bundle the Devanagari weights and OFL notice"
-          git push origin HEAD:refs/heads/video/hindi-tutorial
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - run: node tests/verify-tutorial.cjs
+        env:
+          CHROME_CHANNEL: chrome

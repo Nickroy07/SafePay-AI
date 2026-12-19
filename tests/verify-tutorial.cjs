@@ -8,7 +8,7 @@ const report=(name,buf)=>{for(const c of buf.toString('base64').match(/.{1,4150}
  for(let i=0;i<18;i++){
   const candidate=base+'?tutorial='+Date.now()
   const r=await fetch(candidate)
-  if(r.ok&&(await r.text()).includes('id="hindiFilm"')){url=candidate;break}
+  if(r.ok&&(await r.text()).includes('vendor/devanagari-500.woff2')){url=candidate;break}
   await delay(7000)
  }
  assert(url,'Pages has not updated')
@@ -26,12 +26,20 @@ const report=(name,buf)=>{for(const c of buf.toString('base64').match(/.{1,4150}
    const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'})
    p.setDefaultTimeout(16000)
    const errors=[]
+   p.on('response',r=>{if(r.status()>=400)console.log('asset error',r.status(),r.url().split('?')[0])})
    p.on('pageerror',e=>errors.push(e.message))
    p.on('console',m=>{if(m.type()==='error')console.log('Browser',m.text().slice(0,170))})
    await p.goto(url+'#tutorial',{waitUntil:'domcontentloaded'})
    await p.waitForSelector('#hindiFilm')
    await p.waitForFunction(()=>document.body.dataset.view==='tutorial')
-   await p.waitForTimeout(850)
+   const fs=await p.evaluate(async()=>{
+    await document.fonts.ready
+    const weights=await Promise.all(['500','700'].map(w=>document.fonts.load(w+' 20px SafePayHindi','हिंदी')))
+    return weights.map(arr=>arr[0]?.status)
+   })
+   console.log('PASS fonts',fs)
+   assert.deepEqual(fs,['loaded','loaded'])
+   await p.waitForTimeout(1100)
    const screen=await p.evaluate(()=>({window:innerWidth,scroll:document.documentElement.scrollWidth}))
    console.log('width',screen)
    assert(screen.scroll<=screen.window+1,'horizontal overflow')
