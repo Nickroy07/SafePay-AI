@@ -1,38 +1,21 @@
-name: Stage the public SafePay tutorial
+name: SafePay Pages end-to-end verification
 on:
   push:
     branches: [video/hindi-tutorial]
 permissions:
   contents: read
 jobs:
-  verify:
+  browser:
     runs-on: ubuntu-latest
-    steps:
-      - name: Verify the final public MP4
-        run: |
-          curl -fsSL --retry 3 -o SafePay-Hindi.mp4 'https://d2ol7oe51mr4n9.cloudfront.net/user_3NJMY1sesVao88EbCHxifCRxwCg/c3942712-9e15-4547-afa9-ac766a354cce.mp4'
-          echo 'a2aef1ab04da0a6a91fb0900758b840312fd2079a540a1dbb84e0268367f8672  SafePay-Hindi.mp4' | sha256sum -c -
-          file SafePay-Hindi.mp4
-      - uses: actions/upload-artifact@v4
-        with:
-          name: public-film
-          path: SafePay-Hindi.mp4
-          retention-days: 1
-  stage:
-    needs: verify
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
         with:
-          name: public-film
-          path: docs/media
-      - name: Stage the verified publication copy
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f -- docs/media/SafePay-Hindi.mp4
-          git commit -m "Stage the full Hindi video for GitHub Pages"
-          git push origin HEAD:refs/heads/video/hindi-tutorial
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - run: node tests/verify-tutorial.cjs
+        env:
+          CHROME_CHANNEL: chrome
