@@ -47,13 +47,19 @@ async function check(browser, base, width) {
   const savedReview = await text('#output');
   await page.click('nav a[href="#generator"]');
   await page.locator('#labEditor').waitFor();
-  await capture(page,width,'inputs');
+  
   const original = await page.inputValue('#features');
   const originalRow = JSON.parse(original);
   assert.equal(originalRow.length, 22);
   await fit();
   await page.click('#scoreGen');
   assert.match(await text('#genResult'), /Baseline recorded/);
+  await page.click('#genResult .quickChange');
+  const once = JSON.parse(await page.inputValue('#features'));
+  assert.equal(once.filter((n,i)=>n!==originalRow[i]).length,1);
+  assert.match(await text('#genResult'), /changed from/);
+  await capture(page,width,'compare');
+  await page.click('#restoreGen');
   for (const group of await page.locator('#labTabs button').all()) {
     await group.click();
     for(const input of await page.locator('#labInputs input:visible').all()) await input.fill('0.25');
@@ -61,7 +67,7 @@ async function check(browser, base, width) {
   assert.deepEqual(JSON.parse(await page.inputValue('#features')), Array(22).fill(.25));
   await page.click('#scoreGen');
   assert.match(await text('#genResult'), /22 of 22 inputs changed/);
-  await capture(page,width,'lab');
+  
   assert.match(await text('#genResult'), /How is this different/);
   await fit();
   await page.click('#labTabs button:first-child');

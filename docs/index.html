@@ -426,6 +426,30 @@ body:is([data-view=review],[data-view=generator]) #status[data-state=ready]{colo
 .studio .tiles{grid-template-columns:repeat(20,minmax(0,1fr))}
 body:is([data-view=review],[data-view=generator]) .nav-pill:hover{color:#fff!important}
 @media(max-width:520px){.studio .compare{gap:8px}.studio .spaced h2{font-size:19px}.studio #draw{padding:7px 9px}.studio .tag{font-size:11px}}
+
+.studio .quickChange{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#154dc1;background:#edf4ff;border:1px solid #cadcfb;min-height:40px;margin-top:10px;padding:8px 12px}
+.studio .labHelp+.err:empty{display:none}
+.studio .report .quickChange{width:100%}
+.studio .footnote{line-height:1.45}
+.studio .buttons .primary{font-weight:650}
+@media(min-width:350px) and (max-width:520px){
+ .studio #basic{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 11px;margin-block:14px}
+ .studio #basic label{font-size:12.5px;display:flex;flex-direction:column;justify-content:flex-end}
+ .studio #basic select,.studio #basic input{min-height:42px;padding:8px 6px;margin-top:4px}
+ .studio .intro{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+ .studio .intro>div{display:contents}
+ .studio .intro p{grid-column:1/-1;grid-row:2;margin:0;font-size:14px}
+ .studio .intro h1{font-size:29px}
+ #tour,.studio .backlink{font-size:12px;padding:6px 8px;gap:5px;min-height:38px}
+ .studio .explain{font-size:13px}
+ .studio #samples{margin:13px 0 9px}
+ .studio #more{margin:14px 0}
+ .studio #more summary{padding-block:10px}
+ .studio #labInputs label{font-size:12.5px}
+ .studio #labInputs input{font-size:16px}
+}
+@media(max-width:369px){.studio #basic label{font-size:12px}.studio #basic select{font-size:15px}.studio .intro h1{font-size:26px}}
+@media(max-width:880px){.studio .report .quickChange{margin-bottom:5px}}
 </style></head>
 <body>
 <div class="m-boot" id="mBoot" hidden><div class="m-bar"><i id="mBootBar"></i></div><p id="mBootPct">LOADING 0%</p></div>
@@ -805,8 +829,8 @@ function grid(scores){
  }).join('')+'</div>';
 }
 const scenarioNotes=[
- 'A familiar payee with no reported warnings. Change a field to test a different situation.',
- 'The payee is new and the example includes a blacklist warning. See how the model handles it.',
+ 'Try a familiar payee, then change one detail and rerun.',
+ 'A new payee has a blacklist warning. Does the score agree?',
  'The example marks the recipient as suspicious and the location as high risk.'
 ];
 const scenarioName=['Verified payee','New payee','Flagged payee'];
@@ -856,7 +880,7 @@ function empty(id){
  if(activeSample>=0){
    const row=samples[activeSample].slice();row[0]=Number(row[0].toFixed(2));const features=transform(row);
    render({kind:'review',row,features,index:activeSample,res:predict(features),preview:true},id);
- }else reportHTML(id,'Inputs changed','Ready for a fresh review','Run the review to see how your edits affect the result.','',advice('Your previous result is out of date','The model will use the updated fields and the remaining example values.','blue'));
+ }else reportHTML(id,'Inputs changed','Ready for a fresh review','Run the review to see how your edits affect the result.','',advice('Your previous result is out of date','Your changes will be scored together with the remaining example values.','blue'));
 }
 function unavailablePanel(id,reason){
  reportHTML(id,id==='output'?'AI review':'Lab experiment','AI unavailable','The model could not be verified. No score was produced.','',
@@ -878,7 +902,7 @@ function selectRow(row,index=-1){
 function getAISignals(item,limit=3){
  const values=item.row?new Array(20).fill(0):item.res.paths.slice();
  if(item.row)item.res.paths.forEach((v,i)=>values[order[i]]+=v);
- return values.map((v,i)=>({i,v,name:(item.row?names:featureNames)[i],
+ return values.map((v,i)=>({i,v,name:item.row?names[i]:labLabels[i],
    value:item.row?fieldText(item.row,i):'Scaled input '+precise(item.features[i])}))
    .sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,limit);
 }
@@ -1075,7 +1099,7 @@ const labGroups=[
  ['Payee',[2,7,8,10,14,15,18,19]],
  ['Context',[3,4,5,11,13,20,21]]
 ];
-const labLabels=featureNames.map((text,i)=>i===0?'Amount (scaled)':i===1?'Payment frequency':text);
+const labLabels=featureNames.map((text,i)=>({0:'Amount (scaled)',1:'Payment frequency',2:'Blacklist flag',6:'Payment gap',12:'Amount ratio',15:'Merchant mismatch'})[i]||text);
 const lab={original:null,tab:0,run:null,request:0,invalid:false,serial:0};
 const labInputs=()=>Array.from({length:22},(_,i)=>$('v'+i));
 const asInput=n=>String(+n.toFixed(6));
@@ -1126,13 +1150,27 @@ function updateLab(error=''){
  if(error)reportHTML('genResult','Lab input check','Fix the sample to continue',error,'',advice('No result yet','Fix the highlighted values or reset your edits. Your AI review is unchanged.','amber'),true);
  else labIntro();
 }
+function quickChange(){
+ if(!lab.original||!ready||lab.invalid)return '';
+ const target=lab.original[0]<0.5 ? 0.9 : 0.1;
+ return '<button type="button" class="quickChange" data-amount="'+target+'">Try a single edit · Set scaled amount to '+target+' →</button>';
+}
+function tryAmount(target){
+ if(!lab.original||!ready||lab.invalid)return;
+ const copy=lab.original.slice();copy[0]=target;
+ labTab(0);setVector(copy,lab.original);runLab();
+}
+$('genResult').addEventListener('click',e=>{
+ const target=e.target.dataset.amount;
+ if(target&&vector&&!lab.invalid&&vector.every((v,i)=>v===lab.original[i]))tryAmount(Number(target));
+});
 function labIntro(){
  if(!vector){reportHTML('genResult','Research only','A synthetic test, on your device','The generator starts with random numbers and creates 22 scaled inputs.','','<p>Generate a sample to begin.</p>');return}
  const count=vector.filter((v,i)=>v!==lab.original[i]).length;
  const chart='<div class="profile" role="img" aria-label="22 scaled features in model order. Edited values are highlighted.">'+vector.map((v,i)=>'<i class="'+(v!==lab.original[i]?'edit':'')+'" title="'+esc(labLabels[i])+' · '+asInput(v)+'" style="--h:'+(v*100)+'%"></i>').join('')+'</div><div class="scale"><span>22 inputs in model order</span><span>'+(count?'Gold bars show edits':'Scale 0 – 1')+'</span></div>';
  const steps='<h3>How to run the experiment</h3><ol class="instructions"><li><div><b>Start with a sample</b>A generator trained on synthetic data turns random noise into 22 numbers.</div></li><li><div><b>Change one input</b>Try changing payment frequency to '+(vector[1]>.5?'0':'1')+'. It is a scaled value, not a count.</div></li><li><div><b>Compare the scores</b>The same 100 trees score the original and your version. A small change may have no effect.</div></li></ol>';
  const status=!ready?'<p class="detailText">'+(lastModelErr?'Scoring is unavailable. Retry verification above.':'Scoring will unlock after model verification.')+'</p>':'';
- reportHTML('genResult','Sandbox · Synthetic data',count?'Ready to compare':'Your sample is ready',count?'Run again to compare your changes with the original sample.':'These bars describe a fictional input. They do not represent the risk of a payment.',chart,steps+status+labDifference());
+ reportHTML('genResult','Sandbox · Synthetic data',count?'Ready to compare':'Your sample is ready',count?'Run again to compare your changes with the original sample.':'These bars describe a fictional input. They do not represent the risk of a payment.',chart,(count?'':quickChange())+steps+status+labDifference());
 }
 function labDifference(){
  return '<div class="compareNote"><h3>How is this different from AI review?</h3><p>AI review checks a payment example and shows separate warnings. The lab tests 22 scaled numbers with the same model, without payment warnings. It never changes a review, scores a QR code or trains the model.</p></div>';
@@ -1144,14 +1182,15 @@ function renderLab(item){
  const direction=!delta?'The score stayed the same':delta>0?'The score rose by '+shiftLabel(delta).slice(1):'The score fell by '+shiftLabel(delta).slice(1);
  const crossed=(res.score>.5)!==(originalScore>.5);
  const flags=features.filter((v,i)=>(i>=18||LIMITS[order[i]][1]===1)&&v!==0&&v!==1).length;
- const intro=change.length?change.length+' of 22 inputs changed. '+(crossed?'Your edits moved the sample across the model threshold.':'Both runs stayed on the same side of the threshold.'):'The GAN created 22 scaled values from random noise. No values have been edited yet.';
+ const changedText=change.length===1?labLabels[change[0]]+' changed from '+asInput(original[change[0]])+' to '+asInput(features[change[0]])+'. ':change.length+' of 22 inputs changed. ';
+ const intro=change.length?changedText+(crossed?'Your edits moved the sample across the model threshold.':'Both runs stayed on the same side of the threshold.'):'The GAN created 22 scaled values from random noise. No values have been edited yet.';
  const chart='<div class="compare"><div>Original GAN sample<b>'+originalScore.toFixed(4)+'</b></div><div>'+(change.length?'Edited sample':'Current sample')+'<b id="readinggenResult">'+res.score.toFixed(4)+'</b></div></div>';
- const meaning='The same 100 trees scored both versions. The current average is '+(res.score>.5?'above':res.score===.5?'at':'below')+' the 0.50 threshold. This describes a synthetic input only.';
+ const meaning='A 100-tree classifier scored both versions. The current average is '+(res.score>.5?'above':res.score===.5?'at':'below')+' the 0.50 threshold. This describes a synthetic input only.';
  const edited=change.length?'<details><summary>See '+change.length+' edited '+(change.length===1?'value':'values')+'</summary>'+change.map(i=>'<div class="driver"><span>'+esc(labLabels[i])+'</span><b>'+asInput(original[i])+' → '+asInput(features[i])+'</b></div>').join('')+'</details>':'';
  const next=change.length===1?'Only '+labLabels[change[0]].toLowerCase()+' changed. '+(!delta?'The final average did not change. ':'')+'Try a different value and rerun.':change.length?'Several inputs changed. Reset edits and change just one to isolate its effect.':'Change the scaled amount or payee flags, then rerun to compare with this sample.';
- const caution=flags?' '+flags+' yes/no inputs are fractional, so these values cannot describe literal yes/no answers.':'';
+ const caution=flags?' '+flags+' flags fall between 0 and 1. A real yes/no field would use exactly 0 or 1.':'';
  reportHTML('genResult','Lab result · Research only',change.length?direction:'Baseline recorded',intro,chart,
-  advice('What this means',meaning,'blue')+drivers(item)+'<p class="bodyText">'+esc(next+caution)+'</p>'+edited+labDifference()+detailsFor(item));
+  advice('What this means',meaning,'blue')+drivers(item)+'<p class="bodyText">'+esc(next+caution)+'</p>'+edited+(change.length?'':quickChange())+labDifference()+detailsFor(item));
  attachDownload(item,'genResult');
  $('scoreGen').textContent='Rerun experiment →';
 }
@@ -1669,7 +1708,7 @@ function tour(){
  [19,'The third record crosses the threshold. Compare its strongest signals.',()=>{selectRow(samples[2],2);review()}],
  [27,'A separately retrained GAN makes synthetic test vectors in your browser.',()=>{route('generator');$('draw').onclick()}],
  [34,'The forest scores the synthetic sample. This lab run stays separate from the review.',runLab],
- [40,'The model uses synthetic data. No account is linked and no money moves.',()=>route('model')]];
+ [39,'Only the scaled amount changes. Compare both scores. No payment or review is affected.',()=>{if(vector&&lab.original)tryAmount(lab.original[0]<0.5 ? 0.9 : 0.1)}]];
  function frame(){
   const s=(performance.now()-start)/1000;if(s>=45){end();return}
   while(step+1<steps.length&&steps[step+1][0]<=s){const a=steps[++step];$('cue').textContent=a[1];a[2]()}
