@@ -41,8 +41,8 @@ SafePay AI keeps **four separate checks independently understandable** instead o
 | --- | --- | --- |
 | **Motion Landing + Paytm Pilot** | `#home` | Scroll-scrubbed all-intra editorial video (1920×1080, 241 frames, 0.115 eased rAF scrub, SVG grain, chapter rail `01–04`, iOS unlock), plus a slide-over **Paytm 45-Day Pilot** drawer & copyable brief generator. |
 | **QR Check** | `#scan` | Camera scan, image upload (up to 12 MB: PNG/JPG/WebP/BMP/GIF), or pasted UPI link. Uses native hardware **`BarcodeDetector`** where supported with a fast, white-backed multi-pass **`jsQR`** fallback (1.8s budget). Handles real Paytm/PhonePe/GPay UPI parameters (`cu=inr`, `am=` / `am=0.00`, `+` in VPA, `mc`, `mode`, `orgid`, `sign`, `tr`). |
-| **AI Review** | `#review` | 100-tree Random Forest (`rf-100-synth-v1`) on 20 raw → 22 scaled features with plain-English signal explanations, field-level validation, definitions & time-window notes, `Reset form`, loading state (`Analysing…`), demo scenarios, and a **Test unavailable model** control. |
-| **GAN Lab** | `#generator` | Research-only embedded generator (`100 → 128 → 22`) producing fresh synthetic feature vectors locally and scoring them independently without modifying the live classifier. |
+| **AI Review** | `#review` | Review a sample or edit 20 fields. See the next step, explicit warnings, the three strongest model factors and an optional breakdown of all 100 trees. |
+| **GAN Lab** | `#generator` | Edit any of 22 generated values, paste a whole array, restore the original or generate a new sample. Compare the original and edited scores using the same fixed forest. The experiment never replaces an AI review. |
 | **Session History** | `#history` | In-memory history (up to 50 items, cleared on reload) with separate filter tabs (**All**, **QR checks**, **AI reviews**, **GAN lab**), timestamps, model version, masked UPI IDs (e.g., `pa***@demo`), single-row deletion (`×`), clear-all, and a **privacy notice before CSV export**. |
 | **Model Notes** | `#model` | Exact 22-feature order, preprocessing notes, SHA-256 verification hashes, GAN training provenance, privacy guarantees, and explicit limitations. |
 
@@ -105,6 +105,7 @@ model/
 └── README.md                   # Detailed inference & retraining notes
 
 tests/
+├── review-lab.cjs             # Playwright checks for the review, lab, history and tour
 ├── regression.mjs              # Full automated regression suite (amounts, 22 features, RF, rules, GAN)
 ├── qr.cjs                      # Playwright offline QR test suite (12 checks, HTTP aborted)
 └── paper-shop.png              # Fictional QR fixture (₹315.75)
@@ -157,6 +158,7 @@ node tests/regression.mjs /path/to/best_rf_model.pkl
 npm install --no-save --no-package-lock playwright
 npx playwright install chromium
 node tests/qr.cjs
+node tests/review-lab.cjs
 
 # 5. Reproduce pure-numeric binary from the verified upstream .pkl
 node model/export_numeric.mjs /path/to/best_rf_model.pkl
@@ -169,10 +171,10 @@ node model/export_numeric.mjs /path/to/best_rf_model.pkl
 1. **Normal QR payment** — Click *Try an example* (`₹250.00`), enter `sample.shop@demo` + `250.00` + *Pay someone* → all checks clear with independent verification reminder.
 2. **QR mismatch** — Upload `tests/paper-shop.png` (`₹315.75`), enter `other@demo` + `250.00` → Recipient & Amount mismatch triggered clearly.
 3. **Refund / PIN / Urgency scam** — Paste `upi://pay?pa=fake.kyc@demo&pn=Urgent%20KYC%20Refund&tn=Enter%20UPI%20PIN%20immediately&am=10000.00&cu=INR` and select *Receive money or a refund* → all 5 scam/mismatch rules trigger simultaneously.
-4. **Genuine Random Forest prediction** — In **AI Review**, test *Verified payee* (`0.0000`, `Low observed risk`), *New payee* (`0.2593`), and *Flagged payee* (`1.0000`, `Elevated risk signals`) with real tree votes and plain-English path contributions.
+4. **Genuine Random Forest prediction** — In **AI Review**, test *Verified payee* (`0.0000`, `Low observed risk`), *New payee* (`0.2593`), and *Flagged payee* (`1.0000`, `Elevated risk signals`) with individual tree outputs and plain-English path contributions. The blacklist warning on the second example remains visible even when its model score is low.
 5. **High-value amount handling (`₹50,000`)** — Enter `50000` in Amount → genuine model runs at boundary `1.0` while the separate high-value rule escalates the state to `Elevated risk signals` (never silently clamped or hidden).
 6. **Unavailable model safe failure** — Click **Test unavailable model** (or open `?model=unavailable#review`) → `AI unavailable` across status, panel, and summary (never low risk); click **Retry verification** to restore.
-7. **GAN Lab** — Generate a fresh 22-feature synthetic vector locally and score it independently through the verified 100-tree forest.
+7. **GAN Lab** — Choose **Run experiment** for a baseline. Change a scaled input, rerun and compare both scores. **Reset edits** restores the original sample. **Generate new sample** draws an entirely new one. The GAN only generates numbers. The forest evaluates them, with no payment rules or production integration.
 8. **History & Privacy** — Filter **QR checks** / **AI reviews** / **GAN lab**, confirm masked VPAs (`fa***@demo`), delete a single row (`×`), inspect the **CSV privacy notice**, and clear history.
 
 ---
