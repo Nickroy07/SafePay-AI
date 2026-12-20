@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
-      - run: node tests/auto-score.cjs
+      - run: SHOW_SCORE=1 node tests/auto-score.cjs
       - run: node tests/instant-review.cjs
       - run: node tests/qr.cjs
       - run: node tests/qr-review.cjs
@@ -54,3 +54,4 @@ jobs:
           done
           exit 1
       - run: node tests/instant-review.cjs "$SITE?release=$GITHUB_SHA"
+      - run: node tests/auto-score.cjs "$SITE?release=$GITHUB_SHA"
