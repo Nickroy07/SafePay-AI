@@ -1,3 +1,25 @@
+async function inspectQwenRuntime(){
+ const crypto=require('node:crypto');
+ const name='Qwen/Qwen2.5-0.5B-Instruct-GGUF';
+ const meta=await (await fetch('https://huggingface.co/api/models/'+name+'?blobs=true')).json();
+ console.log('QWEN',meta.sha,JSON.stringify(meta.siblings.filter(x=>x.rfilename.includes('q4'))));
+ const info=await (await fetch('https://registry.npmjs.org/@wllama%2fwllama')).json();
+ const v=Object.keys(info.versions).filter(v=>/^2\.\d+\.\d+$/.test(v)).at(-1);
+ console.log('QWEN',v,info['dist-tags']);
+ const base='https://cdn.jsdelivr.net/npm/@wllama/wllama@'+v;
+ const files=await (await fetch('https://data.jsdelivr.com/v1/package/npm/@wllama/wllama@'+v+'/flat')).json();
+ console.log('QWEN',JSON.stringify(files.files.filter(x=>/wasm$|\.js$/.test(x.name)&&!x.name.includes('multi')).map(x=>[x.name,x.size])).slice(0,1600));
+ await Promise.all(['/+esm','/esm/single-thread/wllama.wasm','/esm/wllama.d.ts','/esm/index.js','/esm/wllama.js'].map(async file=>{
+ const res=await fetch(base+file);
+ const b=Buffer.from(await res.arrayBuffer());
+ console.log('QWEN',file,res.status,b.length,crypto.createHash('sha256').update(b).digest('base64'));
+ if(!file.endsWith('.wasm')){
+ const txt=b.toString();
+ if(file==='/+esm')console.log('QWEN esm',JSON.stringify(txt.slice(0,480)),JSON.stringify(txt.slice(-460)),JSON.stringify([...txt.matchAll(/from\s*["']([^"']+)["']/g)].map(x=>x[1]).slice(0,9)));
+ else console.log('QWEN',file,JSON.stringify(txt.split('\n').filter(l=>/loadModel\(|createCompletion\(|loadModelFromUrl\(|grammar|useCache|parseSpecial|sampling|^import |^export \*/.test(l)).slice(0,35)).slice(0,1600));
+ }
+ }));
+}
 // Synthetic data only. Replace the OS boundary before exercising any handoff.
 const {chromium,webkit,firefox}=require('playwright');
 const assert=require('node:assert/strict');
@@ -234,6 +256,7 @@ async function checkAudio(browser,url){
  try{
   const url=process.argv[2]||'http://127.0.0.1:'+server.address().port+'/';
   b=await ({chromium,webkit,firefox})[engine].launch(engine==='chromium'?{channel:'chrome'}:{});
+  if(engine==='chromium')await inspectQwenRuntime();
   await checkVibration(b,url);
   if(engine==='chromium')await checkAudio(b,url);
   for(const w of (engine==='chromium'?[390,320,768,1440]:[375,1024]))await check(b,url,w);
