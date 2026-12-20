@@ -808,7 +808,7 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
   <label id="billLabel">Expected amount (₹)<input id="expectedAmt" inputmode="decimal" autocomplete="off" placeholder="e.g. 100.00" aria-describedby="planHint"></label>
   <label>Expected UPI ID <span>(optional)</span><input id="expectedID" placeholder="shop@bank" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr"></label>
   <label>Your intention<select id="intent" autocomplete="off"><option value="">Choose one</option><option value="send">Pay someone</option><option value="receive">Receive money or a refund</option></select></label>
-  <div id="planHint">Use your bill or a trusted source. You can also fill these in after scanning.</div>
+  <div id="planHint">Use the amount and UPI ID from a trusted source.</div>
  </div>
 </div>
 <label class="autoChoice"><input type="checkbox" role="switch" id="autoMode" checked autocomplete="off">Automatic review</label>
@@ -858,12 +858,12 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
   <p id="handoffHelp">Requires an installed UPI app and a supported browser. On a computer, use your phone to scan the original QR. Always check the registered name and amount in the payment app before authorising.</p>
  </div>
 </section>
+<div id="outcome" role="status"></div>
 <details class="gateDetails"><summary>See all checks</summary>
 <div class="split-status">
   <div class="mini-card"><small>Step A · Extracted from QR (untrusted)</small><h4 id="extractState">QR information extracted</h4><p class="note" style="margin:0">What the QR code claims. A QR can claim any recipient name. Always inspect inside your payment app.</p></div>
   <div class="mini-card"><small>Step B · Independent verification</small><h4 id="verifyState">Not yet verified</h4><p class="note" style="margin:0">Matching text here does not prove bank account ownership. Confirm the registered name inside your UPI app.</p></div>
 </div>
-<div id="outcome" role="status"></div>
 <div class="rules-box">
   <div class="spaced"><h3>Rule-based safety checks</h3><small>Transparent rules · not AI</small></div>
   <ul id="qrRules" class="rules-list"></ul>
