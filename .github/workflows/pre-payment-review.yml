@@ -1,0 +1,26 @@
+name: Offline pre-payment review
+on:
+  push:
+    branches: [prototype/pre-payment-review]
+    paths:
+      - integrations/build-review.mjs
+      - tests/pre-payment-review.mjs
+      - docs/index.html
+      - docs/model/safepay-rf-100.bin
+      - .github/workflows/pre-payment-review.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/pre-payment-review.mjs
+      - run: node tests/regression.mjs
