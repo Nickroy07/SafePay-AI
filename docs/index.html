@@ -568,7 +568,11 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 #geoInfo summary{font-size:13px;color:#355478}
 #geoValue{display:flex;align-items:center;min-height:44px;background:#edf4ff;color:#184482;border:1px solid #cadcf8;border-radius:9px;padding:8px 10px;margin-top:6px;font-size:15px;font-weight:650;overflow-wrap:anywhere}
 #geoValue[data-alert=yes]{background:#fff4de;color:#8f3906;border-color:#f6d4a6}
-.studio .geoSource{font-size:13px;line-height:1.55;margin:0 0 16px;color:#2e496e}
+.studio .geoSource{font-size:14px;line-height:1.55;margin:0 0 16px;padding:14px 16px;color:#234675;background:#ebf3ff;border-radius:12px}
+.studio .geoSource.away{color:#84380e;background:#fff3e5}
+.studio .geoSource strong{font-size:15px}
+.studio .geoFlag{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:7px;color:#ffe1a7;background:#422e1f;border:1px solid #f5bd6866;margin-top:13px;font-size:13px;font-weight:650}
+.studio .geoFlag svg{height:16px;width:16px}
 @media(max-width:480px){#geoCard{padding:12px}#geoValue{min-height:42px;padding:7px;font-size:14px;margin-top:4px}#geoCard button{min-height:42px}#geoTitle{font-size:15px}}
 </style></head>
 <body>
@@ -1154,7 +1158,7 @@ const deviceArea=(()=>{
   $('run').textContent=on&&busy?'Checking location…':'Run review →';
   if(on&&linked)$('scenario').textContent='The amount comes from your QR or bill. Recipient status starts as New payee. Other banking details are example inputs.';
   if(on&&!linked){$('mode').textContent='Device check';$('scenario').textContent='Payment fields are examples or your edits. Location is checked separately.'}
-  if(on)$('reviewFoot').textContent='The browser supplies location. Only its category enters the model. No bank lookup.';
+  if(on)$('reviewFoot').textContent='Only the location category enters the model. Payment history and other context are examples. No bank lookup.';
  }
  function invalidate(){
   lastAI=null;clearFieldErrors();$('problem').textContent='';
@@ -1253,7 +1257,7 @@ const deviceArea=(()=>{
   paint();
  }
  function enter(){
-  if(!enabled||suspended||playing)return;
+  if(!enabled||suspended||playing||document.hidden)return;
   if(phase==='ready'||(reading&&Date.now()-reading.at>60000))sample();
  }
  function leave(){
@@ -1278,6 +1282,9 @@ const deviceArea=(()=>{
   $('geoOff').onclick=()=>off(false);
   $('geoClear').onclick=()=>off(true);
   window.addEventListener('pagehide',leave);
+  document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&document.body.dataset.view==='review'&&phase==='ready'&&!playing&&area)enter()
+  });
   window.addEventListener('storage',e=>{
    if(saved&&(e.key===key||e.key===null)){stop();area=null;saved=false;off(false)}
   });
@@ -1286,7 +1293,7 @@ const deviceArea=(()=>{
   active:()=>enabled&&!suspended&&!playing,
   automatic:()=>enabled&&!suspended&&!playing&&phase==='done'&&!!reading,
   submit(){if(!enabled||suspended||playing)return false;if(phase!=='busy'&&phase!=='confirm')sample(true);return true},
-  pauseExample(){stop();suspended=true;paint()},
+  pauseExample(){stop();suspended=true;$('f6').value=fallback;paint()},
   saveView(){return {suspended,phase,reading,note,fallback}},
   restore(view){
    if(enabled){({suspended,phase,reading,note,fallback}=view)}
@@ -1301,7 +1308,7 @@ function locationWarning(location,automatic=false){
 }
 function locationCheck(item){
  if(!item.row||!predict)return '';
- const source=item.autoLocation?'<p class="geoSource"><strong>Device location · '+fieldText(item.row,6)+'</strong><br>'+(item.row[6]==='normal'?'Inside':'Outside')+' your confirmed 5 km area at review time. This checks your device only. Travel can explain a change.</p>':'';
+ const source=item.autoLocation?'<div class="geoSource '+(item.row[6]==='unusual'?'away':'')+'"><strong>'+(item.row[6]==='normal'?'Within usual area':'Location warning · Unusual')+'</strong><br>'+(item.row[6]==='normal'?'Inside':'Outside')+' your confirmed 5 km area at review time. This checks your device only. Travel can explain a change.</div>':'';
  if(item.row[6]==='normal')return source;
  const baseline=item.row.slice();baseline[6]='normal';
  const normal=predict(transform(baseline)).score;
@@ -1439,7 +1446,8 @@ function render(item,id){
  const relation=high?'above':res.score===.5?'at':'below';
  const reason=issues.length?issues.join(' ')+(high?' The model score is also above its threshold.':' A score at or below 0.50 does not clear this warning.'):
    high?'The inputs resemble patterns flagged in the synthetic training data.':q?'This score uses assumed payment context. It cannot establish that the payee is genuine.':'The score is '+relation+' its threshold. No separate warning rule was triggered.';
- const visual='<div class="meter" style="--end:'+(res.score*100)+'%;--tint:'+(caution?'#ffc08c':'#80e8ca')+'"><i style="width:var(--end)"></i></div>'+
+ const geoFlag=item.autoLocation&&row[6]==='unusual'?'<div class="geoFlag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3Zm0 6v5m0 3v1"/></svg>Outside your usual area</div>':'';
+ const visual=geoFlag+'<div class="meter" style="--end:'+(res.score*100)+'%;--tint:'+(caution?'#ffc08c':'#80e8ca')+'"><i style="width:var(--end)"></i></div>'+
   '<div class="scale"><b id="readingoutput">Model score '+res.score.toFixed(4)+'</b><span>'+relation[0].toUpperCase()+relation.slice(1)+' the 0.50 threshold</span></div>';
  const name=q?q.source+' · '+amountText(row[0]):item.autoLocation?'Device location':item.index>=0?scenarioName[item.index]:'Edited sample';
  const tag=(item.preview?'Example preview':playing?'Walkthrough':'Review complete')+' · '+name;
@@ -2220,7 +2228,7 @@ function end(){
  
  $('more').open=false;
  if(location.hash==='#demo')history.replaceState(null,'','#review');
- showTab('review');selectRow(previous.values,previous.index,previous.linked&&!!requestData);deviceArea.restore(previous.geo);manualAmount=previous.manual;if(window.__safepaySyncMotion)window.__safepaySyncMotion('review');$('more').open=previous.more;
+ showTab('review');selectRow(previous.values,previous.index,previous.linked&&!!requestData);deviceArea.restore(previous.geo);if(!previous.ai)empty('output');manualAmount=previous.manual;if(window.__safepaySyncMotion)window.__safepaySyncMotion('review');$('more').open=previous.more;
  lab.request++;$('draw').disabled=false;lab.serial=previous.serial;
  lastAI=previous.ai;
  if(lastAI?.res)render(lastAI,'output');
@@ -2239,6 +2247,7 @@ function end(){
 }
 function tour(){
  if(!predict||playing)return;
+ deviceArea.leave();
  previous={geo:deviceArea.saveView(),linked,manual:manualAmount,values:names.map((n,i)=>$('f'+i).value),index:activeSample,more:$('more').open,vector,original:lab.original,serial:lab.serial,tab:lab.tab,run:lab.run,ai:lastAI,invalid:lab.invalid,rawInvalid:$('features').getAttribute('aria-invalid')==='true',raw:$('features').value,inputs:labInputs().map(el=>el.value),error:$('labError').textContent,genInfo:$('genInfo').textContent};
  playing=true;
  document.querySelectorAll('main,header,footer').forEach(n=>n.inert=true);

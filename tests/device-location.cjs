@@ -41,6 +41,15 @@ async function check(browser,url,width){
  await click('run');await visible('readingoutput');assert.equal(await val('f6'),'unusual');assert.match(await txt('output'),/Outside your confirmed/);
  assert.match(await txt('output'),/QR amount differs/);assert.doesNotMatch(await txt('output'),/manual selection|Low observed risk|does not read GPS/);
  assert.equal(await page.evaluate(()=>requests),3);
+ assert.match(await txt('output'),/Outside your usual area/);
+ await page.locator('#output details summary').last().click();
+ const dlPromise=page.waitForEvent('download');
+ await page.locator('#output .json').click();
+ const dl=await dlPromise;
+ const exported=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
+ assert.deepEqual(exported.features.slice(-2),[0,1]);
+ assert.doesNotMatch(JSON.stringify(exported),/latitude|longitude|18\.621234|73\.854321/);
+ await page.locator('#output details summary').last().click();
  await screen('geo');
  console.log('PASS opt in, first-use confirmation, fresh location per review, QR warning, no overflow',width);
  const result=await txt('output');
