@@ -1,0 +1,27 @@
+name: Measure published QR review time
+on:
+  push:
+    branches: [test/qr-review-timing]
+    paths:
+      - tests/qr-timing.cjs
+      - tests/paper-shop.png
+      - .github/workflows/qr-timing.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - name: Check the live review and report first and repeat scan times
+        run: node tests/qr-timing.cjs
