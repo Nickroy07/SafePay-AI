@@ -9,7 +9,7 @@ permissions:
 jobs:
   qa:
     if: github.ref != 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 9
     env:
       CHROME_CHANNEL: chrome
@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
-      - run: SHOW_SCORE=1 node tests/auto-score.cjs
+      - run: node tests/auto-score.cjs
       - run: node tests/instant-review.cjs
       - run: node tests/qr.cjs
       - run: node tests/qr-review.cjs
@@ -30,7 +30,7 @@ jobs:
       - run: node tests/review-lab.cjs
   gate:
     if: github.ref != 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -48,10 +48,10 @@ jobs:
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
       - if: matrix.engine != 'chromium'
         run: npx playwright install --with-deps "$GATE_ENGINE"
-      - run: SHOW_GATE=1 node tests/payment-gate.cjs
+      - run: node tests/payment-gate.cjs
   live:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 7
     env:
       CHROME_CHANNEL: chrome
