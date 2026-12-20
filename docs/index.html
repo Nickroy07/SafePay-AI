@@ -780,6 +780,51 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
         <button type="button" id="geoUse" aria-describedby="geoMessage">Use my location</button>
         <button type="button" id="geoConfirm" hidden>Set as my usual area</button>
         <button type="button" id="geoOff" hidden>Use example only</button>
+        <button type="button" id="geoClear" hidden>Forget area</button>
+       </div>
+       <details id="geoInfo"><summary>How this works</summary>
+        <p>Only confirm a place you usually pay from. SafePay compares the location your browser reports with the approximate centre of that area. Within 5 km counts as Normal. Outside counts as Unusual. If the accuracy range crosses the boundary, we ask you to retry.</p>
+        <p>This demo checks your device, not the merchant. Travel and location errors can explain a change. The model receives only the category. SafePay never sends coordinates to its servers or stores them in history. Remembering an area saves a rounded centre in this browser. Avoid this on shared devices.</p>
+       </details>
+      </div>
+      <div id="basic" class="fields"></div>
+      <details id="more"><summary>14 more inputs and definitions</summary>
+      <p class="explain">These are editable synthetic inputs. The amount ratio is an independent example field with an undocumented formula. Device location is optional. SafePay cannot read your banking history. Time units and some formulas are unspecified in the dataset.</p>
+      <div class="fields" id="extra"></div></details>
+      <div id="problem" class="err" role="alert"></div>
+      <div class="buttons"><button id="run" class="primary" style="flex:1" disabled>Run review →</button><button id="resetForm" type="button">Reset form</button></div>
+      <p class="footnote" id="reviewFoot">Synthetic examples only. No account lookup or payment takes place.</p>
+      <button type="button" id="switchExample" hidden>Explore example payments instead</button>
+      <details class="toolbox"><summary>Demo controls</summary><button id="simFail" type="button">Test unavailable model</button></details>
+    </form>
+    <div class="report" id="output" aria-label="AI review result" role="region" aria-live="polite" tabindex="-1"></div>
+  </div>
+  <details id="allChecks" hidden><summary>View the QR check separately</summary><div id="summaryReview"></div></details>
+</section>
+<section hidden id="generator" class="studio">
+  <div class="intro"><div><h1>GAN lab<span>.</span></h1><p>Create synthetic inputs, change a value and compare how the same model responds.</p><a href="#tutorial" class="hiGuide" lang="hi">▷ हिंदी में सीखें · 1 मिनट</a></div>
+  <a href="#review" class="backlink">Back to AI review →</a></div>
+  <div class="layout">
+    <form id="labForm" class="panel" novalidate>
+      <div class="spaced"><h2>Test sample</h2><button type="button" id="draw">↻ Generate new sample</button></div>
+      <p id="genInfo" class="explain" role="status">Preparing 22 editable inputs on this device…</p>
+      <div id="labEditor" hidden>
+        <div id="labTabs" role="group" aria-label="Feature groups"></div>
+        <div id="labInputs"></div>
+        <p class="labHelp">Use values from 0 to 1. A flag of 1 means yes and 0 means no. Values in between are allowed for experiments.</p>
+        <p class="err" id="labError" role="alert"></p>
+        <div class="buttons"><button id="scoreGen" type="submit" class="primary" disabled>Run experiment →</button><button type="button" id="restoreGen">Reset edits</button></div>
+        <details id="rawLab"><summary>Edit all 22 values at once</summary>
+          <p class="explain">Paste a JSON array in <a href="#model">model order</a>. Changes apply as soon as all 22 numbers are valid.</p>
+          <textarea id="features" aria-label="Generated model inputs" spellcheck="false"></textarea>
+        </details>
+      </div>
+    </form>
+    <div id="genResult" class="report" role="region" aria-label="Experiment result" aria-live="polite" tabindex="-1"></div>
+  </div>
+</section>
+
+<section hidden id="history"><div class="intro"><div><h1>Session history</h1><p>Up to 50 recent records stored in memory only (local prototype data). Cleared on reload or close.</p></div><div class="buttons"><button id="export">Export CSV ↓</button><button id="clear">Clear history</button></div></div><div id="exportWarn" class="export-warn" hidden role="alert"><strong>Privacy notice before export:</strong> Exported CSV files stay on your device and may still contain transaction amounts, timestamps and feature vectors. No PINs, OTPs, passwords or raw UPI IDs are recorded. Keep exported files private. <div class="buttons" style="margin-top:8px"><button type="button" class="primary" id="confirmExport">Download CSV</button><button type="button" id="cancelExport">Cancel</button></div></div><div class="panel"><div class="proto-note"><strong>Local prototype storage:</strong> QR checks and AI reviews are kept separately below. Nothing is transmitted to any backend or partner system.</div><div class="hist-tabs" id="histTabs" role="tablist" aria-label="Filter history"><button type="button" data-filter="all" class="active" role="tab" aria-selected="true">All</button><button type="button" data-filter="qr" role="tab" aria-selected="false">QR checks</button><button type="button" data-filter="review" role="tab" aria-selected="false">AI reviews</button><button type="button" data-filter="gan" role="tab" aria-selected="false">GAN lab</button></div><div id="log"></div></div></section>
 <section hidden id="model" class="studio">
 <div class="intro"><div><h1>Model <span>evidence</span></h1><p>Test speed on this device and see how the classifier behaves when a location is wrong.</p></div></div>
 <div class="evidence">
@@ -829,51 +874,6 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 <div id="probeResult" aria-live="polite"></div>
 <p class="foot">This experiment changes neither your payment review nor its safety rules. A score shift describes the model’s behaviour, not a cause of fraud.</p>
 </div></div></div>
-       </div>
-       <details id="geoInfo"><summary>How this works</summary>
-        <p>Only confirm a place you usually pay from. SafePay compares the location your browser reports with the approximate centre of that area. Within 5 km counts as Normal. Outside counts as Unusual. If the accuracy range crosses the boundary, we ask you to retry.</p>
-        <p>This demo checks your device, not the merchant. Travel and location errors can explain a change. The model receives only the category. SafePay never sends coordinates to its servers or stores them in history. Remembering an area saves a rounded centre in this browser. Avoid this on shared devices.</p>
-       </details>
-      </div>
-      <div id="basic" class="fields"></div>
-      <details id="more"><summary>14 more inputs and definitions</summary>
-      <p class="explain">These are editable synthetic inputs. The amount ratio is an independent example field with an undocumented formula. Device location is optional. SafePay cannot read your banking history. Time units and some formulas are unspecified in the dataset.</p>
-      <div class="fields" id="extra"></div></details>
-      <div id="problem" class="err" role="alert"></div>
-      <div class="buttons"><button id="run" class="primary" style="flex:1" disabled>Run review →</button><button id="resetForm" type="button">Reset form</button></div>
-      <p class="footnote" id="reviewFoot">Synthetic examples only. No account lookup or payment takes place.</p>
-      <button type="button" id="switchExample" hidden>Explore example payments instead</button>
-      <details class="toolbox"><summary>Demo controls</summary><button id="simFail" type="button">Test unavailable model</button></details>
-    </form>
-    <div class="report" id="output" aria-label="AI review result" role="region" aria-live="polite" tabindex="-1"></div>
-  </div>
-  <details id="allChecks" hidden><summary>View the QR check separately</summary><div id="summaryReview"></div></details>
-</section>
-<section hidden id="generator" class="studio">
-  <div class="intro"><div><h1>GAN lab<span>.</span></h1><p>Create synthetic inputs, change a value and compare how the same model responds.</p><a href="#tutorial" class="hiGuide" lang="hi">▷ हिंदी में सीखें · 1 मिनट</a></div>
-  <a href="#review" class="backlink">Back to AI review →</a></div>
-  <div class="layout">
-    <form id="labForm" class="panel" novalidate>
-      <div class="spaced"><h2>Test sample</h2><button type="button" id="draw">↻ Generate new sample</button></div>
-      <p id="genInfo" class="explain" role="status">Preparing 22 editable inputs on this device…</p>
-      <div id="labEditor" hidden>
-        <div id="labTabs" role="group" aria-label="Feature groups"></div>
-        <div id="labInputs"></div>
-        <p class="labHelp">Use values from 0 to 1. A flag of 1 means yes and 0 means no. Values in between are allowed for experiments.</p>
-        <p class="err" id="labError" role="alert"></p>
-        <div class="buttons"><button id="scoreGen" type="submit" class="primary" disabled>Run experiment →</button><button type="button" id="restoreGen">Reset edits</button></div>
-        <details id="rawLab"><summary>Edit all 22 values at once</summary>
-          <p class="explain">Paste a JSON array in <a href="#model">model order</a>. Changes apply as soon as all 22 numbers are valid.</p>
-          <textarea id="features" aria-label="Generated model inputs" spellcheck="false"></textarea>
-        </details>
-      </div>
-    </form>
-    <div id="genResult" class="report" role="region" aria-label="Experiment result" aria-live="polite" tabindex="-1"></div>
-  </div>
-</section>
-
-<section hidden id="history"><div class="intro"><div><h1>Session history</h1><p>Up to 50 recent records stored in memory only (local prototype data). Cleared on reload or close.</p></div><div class="buttons"><button id="export">Export CSV ↓</button><button id="clear">Clear history</button></div></div><div id="exportWarn" class="export-warn" hidden role="alert"><strong>Privacy notice before export:</strong> Exported CSV files stay on your device and may still contain transaction amounts, timestamps and feature vectors. No PINs, OTPs, passwords or raw UPI IDs are recorded. Keep exported files private. <div class="buttons" style="margin-top:8px"><button type="button" class="primary" id="confirmExport">Download CSV</button><button type="button" id="cancelExport">Cancel</button></div></div><div class="panel"><div class="proto-note"><strong>Local prototype storage:</strong> QR checks and AI reviews are kept separately below. Nothing is transmitted to any backend or partner system.</div><div class="hist-tabs" id="histTabs" role="tablist" aria-label="Filter history"><button type="button" data-filter="all" class="active" role="tab" aria-selected="true">All</button><button type="button" data-filter="qr" role="tab" aria-selected="false">QR checks</button><button type="button" data-filter="review" role="tab" aria-selected="false">AI reviews</button><button type="button" data-filter="gan" role="tab" aria-selected="false">GAN lab</button></div><div id="log"></div></div></section>
-<section hidden id="model"><div class="intro"><div><h1>Model notes</h1><p>What runs, where the data comes from and where this model falls short.</p></div></div>
 <div id="doc" class="panel">
 <small>01 / Classifier</small>
 <h2>Original SafePay weights</h2>
@@ -2510,8 +2510,8 @@ function paintProbe(){
    }
    control.value=String(range.find(x=>x!==row[i]));
  }else{
-   control.type='number';control.min=i===0?.01:range[0];control.max=i===0?UI_MAX_INR:range[1];
-   control.step=i===0?.01:i===1||i===16?1:'any';
+   control.type='number';control.min=i===0 ? 0.01 : range[0];control.max=i===0?UI_MAX_INR:range[1];
+   control.step=i===0 ? 0.01 : i===1||i===16?1:'any';
    control.value=i===0?500:i===1?9:i===16?2:Number(((range[0]+range[1])/2).toFixed(3));
  }
  $('probeHint').textContent=plainDesc[i]+'. Model input '+order.flatMap((v,k)=>v===i?[k+1]:[]).join(' and ')+'.';

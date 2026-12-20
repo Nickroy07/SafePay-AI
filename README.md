@@ -13,7 +13,7 @@
 ## Quick Links
 
 - **Live App (Merged Motion + All 5 Tools):** [https://nickroy07.github.io/SafePay-AI/](https://nickroy07.github.io/SafePay-AI/)
-- **Direct Tool Shortcuts:** [QR Check](https://nickroy07.github.io/SafePay-AI/#scan) · [AI Review](https://nickroy07.github.io/SafePay-AI/#review) · [GAN Lab](https://nickroy07.github.io/SafePay-AI/#generator) · [History](https://nickroy07.github.io/SafePay-AI/#history) · [Model Notes](https://nickroy07.github.io/SafePay-AI/#model)
+- **Direct Tool Shortcuts:** [QR Check](https://nickroy07.github.io/SafePay-AI/#scan) · [AI Review](https://nickroy07.github.io/SafePay-AI/#review) · [GAN Lab](https://nickroy07.github.io/SafePay-AI/#generator) · [History](https://nickroy07.github.io/SafePay-AI/#history) · [Model evidence](https://nickroy07.github.io/SafePay-AI/#model)
 - **Scenario 3 (Unavailable Model Safe Failure):** [Test `?model=unavailable`](https://nickroy07.github.io/SafePay-AI/?model=unavailable#review)
 - **Standalone Scroll-Scrubbed Showcase:** [showcase.html](https://nickroy07.github.io/SafePay-AI/showcase.html)
 
@@ -44,7 +44,7 @@ SafePay AI keeps **four separate checks independently understandable** instead o
 | **AI Review** | `#review` | Review a scanned request or edit a sample. See the next step, QR and input warnings, a location comparison and a breakdown of the 100 trees. |
 | **GAN Lab** | `#generator` | Edit any of 22 generated values, paste a whole array, restore the original or generate a new sample. Compare the original and edited scores using the same fixed forest. The experiment never replaces an AI review. |
 | **Session History** | `#history` | In-memory history (up to 50 items, cleared on reload) with separate filter tabs (**All**, **QR checks**, **AI reviews**, **GAN lab**), timestamps, model version, masked UPI IDs (e.g., `pa***@demo`), single-row deletion (`×`), clear-all, and a **privacy notice before CSV export**. |
-| **Model Notes** | `#model` | Exact 22-feature order, preprocessing notes, SHA-256 verification hashes, GAN training provenance, privacy guarantees, and explicit limitations. |
+| **Model evidence** | `#model` | Exact 22-feature order, preprocessing notes, SHA-256 verification hashes, GAN training provenance, privacy guarantees, and explicit limitations. |
 
 ---
 
@@ -104,6 +104,30 @@ Clear QR/rule warnings **always remain visible** in the Consolidated Safety Summ
 
 ---
 
+## Model evidence and local questions
+
+Open [Model evidence](https://nickroy07.github.io/SafePay-AI/#model) and run the speed test. It measures the current device after warm-up, using 25 batches of 40 synthetic forest calls. The median and p95 describe per-call batch averages. Model startup, network, QR, location, UI rendering and language generation are separate. Save the JSON report to compare devices. It contains benchmark results and aggregate synthetic counts only.
+
+| Test at score > 0.50 | True flags | Correct negatives | False alarms | Missed positives | Label agreement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original synthetic data | 10,000 | 10,000 | 0 | 0 | 100% |
+| Location shifted by one row | 5,890 | 9,934 | 66 | 4,110 | 79.12% |
+
+**These are diagnostic tests on the source data. Real payment accuracy remains unknown.** The source may overlap model training. The stress test keeps original labels while substituting the next row’s location indicators, wrapping at the end. 10,535 of 20,000 categories change. This intentionally introduces inconsistent data. It demonstrates sensitivity to the location input and does not measure GPS accuracy. The real review threshold remains fixed. The slider only reads precomputed counts.
+
+Run `node model/replay.mjs` with Node 22 or later to reproduce both sweeps. For offline use pass the pinned CSV and original model paths in that order. The script checks the source digest, verifies both model files, compares scores, tree outputs and contributions for every original record, then checks the evidence snapshot in the page.
+
+### Why these models
+
+- **Random Forest** handles tabular inputs, supports decision path inspection and fits in a small numeric artifact. This preserves the upstream predictor. No comparative claim of superior accuracy is implied.
+- **GAN** produces editable synthetic test vectors. Its discriminator is used during training only. The lab has no role in payment scoring.
+- **Local Q&A** uses the [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api) when available. After AI Review, choose a quick topic or type a short English question on a supported device. Only the question and fixed topic names go into the local model. Do not type sensitive data. The model selects a permitted topic ID. Review code constructs the answer from actual factors, warnings and scores. No generated payment instructions are rendered. First-time setup can require a large download after a click. Unsupported devices keep the quick topics. No remote inference fallback is configured.
+- **Independent safeguards** cover QR mismatches, unusual device context and unsupported amounts. Location uses a consented device reading relative to a user-confirmed area. The model receives only the category. No safety warning can be dismissed by Q&A or a low score.
+
+The parameter explorer lets you vary each of the 20 fields in isolation and inspect its mapping to 22 scaled inputs. Varying a single field can create unrealistic combinations. All comparisons stay separate from payment history.
+
+Run `node tests/insights.cjs` with Playwright and Chrome (`CHROME_CHANNEL=chrome`) to test the evidence page, benchmark export, model cache and Q&A. A test double exercises the language model interface without downloading model weights. To check actual inference, open AI Review on a supported desktop, run a review, ask “How did VPN affect this?” and verify the selected topic, answer and unchanged score.
+
 ## Architecture
 
 ```text
@@ -129,7 +153,7 @@ tests/
 ```
 
 ### Model Loading Priority (Never Silent on Error)
-1. **Self-hosted pure-numeric binary** (`./model/safepay-rf-100.bin`) — SHA-256 verified via Web Crypto, zero Python pickle bytes.
+1. **Self-hosted pure-numeric binary** (try a verified Cache Storage copy first, discard invalid bytes and retry the original URL) (`./model/safepay-rf-100.bin`) — SHA-256 verified via Web Crypto, zero Python pickle bytes.
 2. **Pinned jsDelivr fallback** (brotli-compressed original artifact) — SHA-256 verified, numeric arrays only.
 3. **Pinned GitHub Raw fallback** — SHA-256 verified, numeric arrays only.
 4. **Manual local file upload** (`.bin` / `.pkl`) — strict byte-length + SHA-256 check, never unpickled.
