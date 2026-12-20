@@ -143,6 +143,18 @@ header{padding-block:20px}
 #instantReasons{padding:0;margin:0;list-style:none;line-height:1.4;font-size:15px}
 #instantReasons li+li{margin-top:6px}
 #instantModel{border-top:1px solid #2342;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.45}
+#autoScore{border-top:1px solid #20385832;padding-top:10px;margin-top:10px;line-height:1.4}
+#autoScore strong,#autoScore span{display:block}
+#autoScore strong{font-size:16px;letter-spacing:-.02em}
+#autoScore span{font-size:13px;white-space:pre-line;margin-top:4px}
+#quickBill{padding:14px 16px;margin-bottom:12px;background:#fff;border-radius:12px;color:#153947}
+#quickBill input{width:100%;min-height:44px}
+#scanReport{min-width:0;margin-bottom:24px;overflow-wrap:anywhere}
+#scanReport .report{width:100%}
+#scanReviewGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:24px;align-items:start}
+#scanReviewGrid:has(#scanReport[hidden]){display:block}
+@media(max-width:960px){#scanReviewGrid{display:block}#scanReport .contentBox{padding:16px}}
+@media(max-width:880px){#review:has(#run[hidden]) #output{order:-1}}
 #reader{scroll-margin-top:10px}
 #scan .rules-list,#scan .summary-grid,#scan .split-status{grid-auto-columns:minmax(0,1fr);overflow-wrap:anywhere}
 #scan .rules-list li>div,#scan .story,#scan .summary-grid>div,#scan .mini-card{min-width:0}
@@ -739,7 +751,7 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 <div class="cover">
 <div class="story"><small><i></i> UPI request checker</small>
 <h1>Check before<br>you <em>pay.</em></h1>
-<p>Scan a QR to see warnings instantly. Your device checks the wording and payment details locally.</p>
+<p>Scan a QR for an instant review. If the price is missing, enter it once. The model runs automatically.</p>
 <label class="autoChoice"><input type="checkbox" role="switch" id="autoMode" checked autocomplete="off">Automatic review</label>
 <div class="buttons"><button class="primary" id="camera"><svg viewBox="0 0 24 24"><path d="M8 4H5Q3 4 3 6V9M16 4H19Q21 4 21 6V9M21 15V18Q21 20 19 20H16M8 20H5Q3 20 3 18V15M2 12H22"/></svg>Scan QR</button><button id="upload"><svg viewBox="0 0 24 24"><path d="M3 15V19Q3 21 5 21H19Q21 21 21 19V15M12 3V16M6 9L12 3L18 9"/></svg>Upload image</button></div>
 <input hidden id="picture" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif">
@@ -753,14 +765,15 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 <div id="live" hidden><video muted playsinline autoplay id="stream" aria-label="Live QR scanner"></video><div id="frame"></div><button id="stopCam">Stop camera</button></div>
 <div id="receipt" hidden><article id="instantReview" aria-labelledby="instantTitle" role="status" aria-live="polite" aria-atomic="true">
  <small id="instantLabel"></small><h2 id="instantTitle"></h2>
- <ul id="instantReasons"></ul><div id="instantModel"></div>
-</article><div class="ticket">
+ <ul id="instantReasons"></ul><div id="instantModel"></div><div id="autoScore" hidden></div>
+</article><div id="quickBill" hidden></div><div class="ticket">
 <small id="qrKind">Payment request</small><h2 id="qrName"></h2>
 <div class="payAddr" id="qrAddr"></div><div class="amt" id="qrAmount"></div>
 <div id="qrNotes"></div></div>
 <button id="resetQR">Clear details</button></div>
 </div>
 </div>
+<div id="scanReviewGrid">
 <div id="check" class="panel" hidden>
 <div class="spaced"><h2>Compare with your bill</h2><small>Local check only</small></div>
 <div class="split-status">
@@ -769,7 +782,7 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 </div>
 <div class="match"><label>Your intention<select id="intent"><option value="">Choose one</option><option value="send">Pay someone</option><option value="receive">Receive money or a refund</option></select></label>
 <label>Expected UPI ID<input id="expectedID" maxlength="150" placeholder="From a trusted source" autocomplete="off" spellcheck="false"></label>
-<label>Bill amount (₹)<input id="expectedAmt" maxlength="14" inputmode="decimal" autocomplete="off" placeholder="e.g. 250.00"></label></div>
+<label id="billLabel">Bill amount (₹)<input id="expectedAmt" maxlength="14" inputmode="decimal" autocomplete="off" placeholder="e.g. 250.00"></label></div>
 <div id="outcome" role="status"></div>
 <label class="verify-check"><input type="checkbox" id="independentCheck"><span>I understand that SafePay cannot verify bank ownership, and I will independently confirm the recipient name &amp; amount inside my payment app before paying.</span></label>
 <div class="rules-box">
@@ -780,6 +793,8 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
   <button type="button" class="primary" id="toReview">Manual AI review →</button>
   <span class="note" id="handoffNote">QR details carry over automatically.</span>
 </div>
+</div>
+<div id="scanReport" class="studio" hidden></div>
 </div>
 <div id="summaryScan"></div>
 <div class="strip">
@@ -1047,7 +1062,7 @@ async function readForest(buffer){
     return {prediction:[+(score>.5)],state:score>.5?RESULT_STATES.elevated:RESULT_STATES.low,score,trees:scores.length,paths,scores,model:MODEL_HASH,version:MODEL_VERSION,source:'upstream pinned artifact'};
   };
 }
-async function downloadForest(){
+async function downloadForest(localOnly=false){
   if(typeof crypto==='undefined'||!crypto.subtle)throw Error('Web Crypto API unavailable. Serve over HTTPS or localhost.');
   // Cache only the public numeric weights. Recheck every read, even after a cache hit.
   let cache;
@@ -1068,7 +1083,7 @@ async function downloadForest(){
     {label:'GitHub raw fallback',url:UPSTREAM,timeout:30000,parse:readForest}
   ];
   const reasons=[];
-  for(const src of attempts){
+  for(const src of (localOnly?attempts.slice(0,1):attempts)){
     try{
       const opts={credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(src.timeout)};
       const res=await fetch(src.url,opts);
@@ -1183,7 +1198,7 @@ function showSource(){
  const on=linked&&!!requestData;
  $('f0').readOnly=on&&requestData.amount!==null;
  if(!on)$('fh0').textContent=FIELD_META[0].hint;
- $('reviewIntro').textContent=on?'Optional experiment. Adjust the example inputs to see how the score changes.':'Explore a sample payment. See what influenced the model and what to check next.';
+ $('reviewIntro').textContent=on&&followsScan()?'Automatic review is on. Editing any input updates the result.':on?'The model uses example inputs alongside your payment amount. It cannot verify a recipient.':'Explore a sample payment. See what influenced the model and what to check next.';
  $('form').classList.toggle('linked',on);
  $('samples').hidden=on;
  $('switchExample').hidden=!on;
@@ -1194,6 +1209,67 @@ function showSource(){
   $('scenario').textContent='The QR supplies the amount when present. New payee and Normal are example inputs until you edit them or use device location.';
  }
 }
+// Re-read the active scan after async work. A previous QR must never supply
+// the next result, even when model verification takes longer than a scan.
+function followsScan(){
+ return !!(linked&&requestData&&lastQRSummary&&$('autoMode').checked&&!playing);
+}
+function showingScan(){
+ return followsScan()&&document.body.dataset.view==='scan';
+}
+function syncScanReport(){
+ const auto=followsScan(),inline=showingScan(),panel=$('scanReport');
+ const target=inline?panel:$('form').parentElement;
+ if($('output').parentElement!==target)target.append($('output'));
+ panel.hidden=!inline;
+ $('run').hidden=auto;
+ $('toReview').textContent=auto?'Edit review inputs →':'Manual AI review →';
+ $('handoffNote').textContent=auto?'Changes update the result automatically.':'Use Manual AI review to run the numerical model.';
+ const openBill=auto&&requestData.amount===null;
+ const billHome=openBill?$('quickBill'):$('intent').closest('.match');
+ if($('billLabel').parentElement!==billHome)billHome.append($('billLabel'));
+ $('quickBill').hidden=!openBill;
+ const badge=$('autoScore');
+ badge.hidden=!auto;
+ badge.textContent='';delete badge.dataset.state;
+ if(!auto)return;
+ const n=paise($('f0').value.trim());
+ const current=lastAI?.qr?.serial===scanSerial&&lastAI.qr.version===scanVersion&&lastAI.res&&lastAI.row[0]===n/100;
+ let state,heading,detail;
+ if(n===null){
+  state='amount';heading='QR checked · amount needed';
+  detail='Enter the bill amount to calculate the model score automatically.';
+ }else if(!ready){
+  state=lastModelErr?'unavailable':'loading';
+  heading=lastModelErr?'Model unavailable':'Running AI review…';
+  detail=lastModelErr?'No score. QR warnings still apply.':'Verifying the local model for '+amountText(n/100)+'.';
+ }else if(deviceArea.active()&&!deviceArea.automatic()){
+  state='location';heading='Location check pending';detail=$('geoMessage').textContent;
+ }else if(current){
+  state='complete';
+  heading='AI review complete · '+amountText(n/100);
+  detail='100 trees · Example score '+lastAI.res.score.toFixed(4)+'\n'+
+    (lastAI.amountOOD?'Above the training range. The model uses its maximum amount. ':'')+
+    'Other inputs include assumptions. This is not a fraud probability.';
+ }else{
+  state='incomplete';heading='No score available';
+  detail=lastAI?.reason||'Check the inputs below. QR warnings still apply.';
+ }
+ badge.dataset.state=state;
+ const label=document.createElement('strong');label.textContent=heading;
+ const note=document.createElement('span');note.textContent=detail;
+ badge.append(label,note);
+}
+function updateAutomaticReview(){
+ if(!followsScan())return;
+ if(!started){init(undefined,true);return}
+ if(!ready||!['scan','review'].includes(document.body.dataset.view))return;
+ if(deviceArea.active()&&!deviceArea.automatic())return;
+ if(!paise($('f0').value.trim()))return;
+ if(lastAI?.qr?.serial===scanSerial&&lastAI.qr.version===scanVersion&&lastAI.res)return;
+ review(true);
+}
+
 function importQR(){
  if(!requestData||!lastQRSummary)return;
  // Start every scan from the same disclosed example context, never the previous form.
@@ -1206,7 +1282,7 @@ function importQR(){
 function refreshScanReview(){
  if(!linked)return;
  lastAI=null;clearFieldErrors();$('problem').textContent='';
- updateQRForm();showSource();deviceArea.paint();empty('output');renderConsolidated();
+ updateQRForm();showSource();deviceArea.paint();empty('output');renderConsolidated();updateAutomaticReview();
 }
 function qrSnapshot(){
  if(!linked||!lastQRSummary||!requestData)return null;
@@ -1327,10 +1403,10 @@ const deviceArea=(()=>{
   note=km+' from your usual centre · accuracy ±'+Math.ceil(point.error)+' m. '+(code==='normal'?'Inside':'Outside')+' your 5 km area. Each review gets a fresh reading.';
   note+=saved?' Area remembered on this browser.':' Area kept in this tab only.';
   invalidate();
-  if(submit&&ready)review();
+  if(followsScan())updateAutomaticReview();else if(submit&&ready)review();
  }
  function sample(submit=false){
-  if(playing||document.body.dataset.view!=='review')return;
+  if(playing||(document.body.dataset.view!=='review'&&!showingScan()))return;
   if(!enabled||suspended)fallback=$('f6').value||'normal';
   enabled=true;suspended=false;stop();
   if(area&&area.until<=Date.now()){if(saved)forgetStored();area=null;saved=false}
@@ -1347,7 +1423,7 @@ const deviceArea=(()=>{
    navigator.geolocation.getCurrentPosition(pos=>{
     if(id!==ticket)return;
     clearTimeout(timer);ticket++;
-    if(document.body.dataset.view!=='review'||playing||document.hidden){message('ready','Check again when the review is visible.');return}
+    if((document.body.dataset.view!=='review'&&!showingScan())||playing||document.hidden){message('ready','Check again when the review is visible.');return}
     const {latitude:lat,longitude:lon,accuracy:error}=pos.coords||{};
     const at=pos.timestamp;
     if(!valid(lat,lon)||!Number.isFinite(error)||error<0||error>1000||!Number.isFinite(at)||Math.abs(Date.now()-at)>60000){
@@ -1462,7 +1538,7 @@ function locationCheck(item){
 function pendingReview(){
  const q=qrSnapshot(),loc=locationWarning($('f6').value,deviceArea.automatic()),missing=q&&!$('f0').value;
  const title=q?.stop?'Stop and verify':q?.issues.length?'Check the QR warning':missing?'Enter the bill amount':loc?'Verify the location':q?'Ready to review':'Ready for a fresh review';
- const lead=[...(q?.issues||[]),loc].filter(Boolean).join(' ')||(missing?'This QR does not specify an amount. Enter the exact bill total.':q?'Check the assumptions, then run the review for this amount.':'Run the review to see how your edits affect the result.');
+ const lead=[...(q?.issues||[]),loc].filter(Boolean).join(' ')||(missing?'This QR does not specify an amount. Enter the exact bill total.':q?'Check the assumptions before using this example score.':'Run the review to see how your edits affect the result.');
  const caution=!!(q?.stop||q?.issues.length||loc);
  const action=q&&(q.stop||q.issues.length)?qrAdvice(q):loc?'Confirm this is your payment and the location change makes sense. If in doubt, pause.':q?'Compare the UPI ID and amount in QR check. The model uses example context for details the QR cannot supply.':'Your changes will be scored together with the remaining example values.';
  reportHTML('output',q?'Scanned request · no score yet':'Inputs changed',title,lead,'',advice('What to do next',action,caution?'amber':'blue'),caution);
@@ -1589,12 +1665,12 @@ function render(item,id){
  const title=q?.stop?'Stop and verify':q?.issues.length?'Check the QR warning':locationWarning(row[6])&&flags.length===1?'Verify the location':issues.length?'Pause and check the details':high?'Elevated risk signals':q?'Verify the payment details':'Low observed risk';
  const relation=high?'above':res.score===.5?'at':'below';
  const reason=issues.length?issues.join(' ')+(high?' The model score is also above its threshold.':' A score at or below 0.50 does not clear this warning.'):
-   high?'The inputs resemble patterns flagged in the synthetic training data.':q?'This score uses assumed payment context. It cannot establish that the payee is genuine.':'The score is '+relation+' its threshold. No separate warning rule was triggered.';
+   high?'The inputs resemble patterns flagged in the synthetic training data.':q?'This score uses example inputs. It cannot establish that the payee is genuine.':'The score is '+relation+' its threshold. No separate warning rule was triggered.';
  const geoFlag=item.autoLocation&&row[6]==='unusual'?'<div class="geoFlag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3Zm0 6v5m0 3v1"/></svg>Outside your usual area</div>':'';
  const visual=geoFlag+'<div class="meter" style="--end:'+(res.score*100)+'%;--tint:'+(caution?'#ffc08c':'#80e8ca')+'"><i style="width:var(--end)"></i></div>'+
   '<div class="scale"><b id="readingoutput">Model score '+res.score.toFixed(4)+'</b><span>'+relation[0].toUpperCase()+relation.slice(1)+' the 0.50 threshold</span></div>';
  const name=q?q.source+' · '+amountText(row[0]):item.autoLocation?'Device location':item.index>=0?scenarioName[item.index]:'Edited sample';
- const tag=(item.preview?'Example preview':playing?'Walkthrough':'Review complete')+' · '+name;
+ const tag=(item.preview?'Example preview':playing?'Walkthrough':item.automatic?'Automatic review':'Review complete')+' · '+name;
  const rule=issues.length||q?'<p class="detailText">Safety checks are separate from the model score. The model uses synthetic training data and cannot verify a bank account.</p>':'';
  const next=q&&(q.stop||q.issues.length||(!flags.length&&!high))?qrAdvice(q):nextStep(row,high);
  reportHTML(id,tag,title,reason,visual,advice('What to do next',next,caution?'amber':'')+locationCheck(item)+rule+drivers(item)+guideMarkup(item)+detailsFor(item),caution);
@@ -1613,16 +1689,22 @@ function focusReport(id){
    output.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }
 }
-function analyse(row,x){
+function analyse(row,x,automatic=false){
  if(!predict||!row)return;
  const res=predict(x),amountOOD=row[0]>LIMITS[0][1];
  const qr=qrSnapshot();
  const state=qr?.stop?'Stop · refund or PIN warning':qr?.issues.length||inputWarnings(row).length?'Warning · verify details':res.prediction[0]?RESULT_STATES.elevated:qr?'Verify payment details':RESULT_STATES.low;
  const item={kind:'review',qr,autoLocation:deviceArea.automatic(),features:x.slice(),row:row.slice(),res,amountOOD,timestamp:new Date().toISOString(),index:activeSample,state,modelVersion:MODEL_VERSION};
- lastAI=item;pushHistory(item);render(item,'output');renderConsolidated();focusReport('output');
+ item.automatic=automatic;
+ lastAI=item;
+ // Replace this scan's automatic snapshot on edits instead of logging every keystroke.
+ const saved=automatic&&qr?historyRows.findIndex(h=>h.automatic&&h.qr?.serial===qr.serial):-1;
+ if(saved<0)pushHistory(item);else historyRows[saved]=item;
+ render(item,'output');renderConsolidated();
+ if(!automatic)focusReport('output');
 }
 
-function review(){
+function review(automatic=false){
  if(isAnalysing)return;
  clearFieldErrors();
  if(!predict){
@@ -1646,7 +1728,7 @@ function review(){
    if(paise($('f0').value.trim())===null)throw Object.assign(new Error('Enter a positive amount in rupees with up to two decimal places.'),{field:0});
    const scaled=transform(rawInputs);
    $('problem').textContent='';
-   analyse(rawInputs,scaled);
+   analyse(rawInputs,scaled,automatic);
   }catch(err){
    const msgText=err?.message||'Check every field against its allowed range.';
    $('problem').textContent=msgText+' No prediction was issued.';
@@ -1657,7 +1739,7 @@ function review(){
   }finally{finish()}
   }
 }
-$('form').onsubmit=e=>{e.preventDefault();if(!deviceArea.submit())review()};
+$('form').onsubmit=e=>{e.preventDefault();if(followsScan())updateAutomaticReview();else if(!deviceArea.submit())review()};
 $('resetForm').onclick=()=>linked?importQR():selectRow(samples[0],0);
 $('form').addEventListener('invalid',e=>{if($('extra').contains(e.target))$('more').open=true},true);
 $('form').oninput=e=>{
@@ -1666,7 +1748,7 @@ $('form').oninput=e=>{
  activeSample=-1;lastAI=null;renderConsolidated();$('mode').textContent='Edited sample';$('mode').classList.add('edited');$('scenario').textContent='Run the review to update your result. The remaining fields keep their example values.';
  for(const b of $('samples').children){b.classList.remove('chosen');b.setAttribute('aria-pressed','false')}
  clearFieldErrors();
- showSource();deviceArea.paint();$('problem').textContent='';empty('output');
+ showSource();deviceArea.paint();$('problem').textContent='';empty('output');updateAutomaticReview();
 };
 Array.from($('samples').children).forEach((b,i)=>b.onclick=()=>selectRow(samples[i],i));
 function download(name,data,type){
@@ -1985,6 +2067,7 @@ function renderRuleItems(rules){
  return rules.map(r=>'<li class="'+r.status+'"><div><strong>'+esc(r.label)+'</strong><span>'+esc(r.detail)+'</span></div><span class="badge '+(r.status==='triggered'?'warn':r.status==='clear'?'':'neutral')+'">'+(r.status==='triggered'?'Triggered':r.status==='clear'?'Clear':'Not checked')+'</span></li>').join('');
 }
 function renderConsolidated(){
+ syncScanReport();
  const qr=lastQRSummary,ai=(qr&&!linked)?null:lastAI;
  scanBanner(qr);
  if(!qr&&!ai){$('summaryScan').innerHTML=$('summaryReview').innerHTML='';return}
@@ -2021,7 +2104,7 @@ function renderConsolidated(){
  if(qr&&!ai&&!aiUnavail){
   aiBox='<div><small>3 · Local text model</small><h4 style="margin:4px 0">'+esc($('instantModel').textContent)+'</h4><p class="note" style="margin:0">'+esc(qr.phrases.topics.map(k=>topicWarnings[k]).join(' ')||'The separate Random Forest experiment is optional.')+'</p></div>';
  }
- const html='<article class="summary-card '+tone+'" aria-label="Consolidated safety summary"><div class="spaced"><small>Consolidated safety summary · 4 separate checks</small><span class="badge '+(ready?'':started?'warn':'neutral')+'">'+(ready?'AI model verified':started?'AI unavailable':'Local QR checks')+'</span></div><h2 style="margin-top:6px">'+esc(overall)+'</h2><div class="summary-grid">'+qrBox+ruleBox+aiBox+partnerBox+'</div><div class="summary-next"><strong>Recommended next action:</strong> '+esc(next)+'</div><p class="note">SafePay keeps QR validation, rules, AI scoring and recipient verification separate — it never invents a combined fraud probability or blocks/approves payments.</p></article>';
+ const html='<article class="summary-card '+tone+'" aria-label="Consolidated safety summary"><div class="spaced"><small>Consolidated safety summary · 4 separate checks</small><span class="badge '+(ready?'':started?'warn':'neutral')+'">'+(ready?'AI model verified':lastModelErr?'AI unavailable':started?'Verifying model':'Local QR checks')+'</span></div><h2 style="margin-top:6px">'+esc(overall)+'</h2><div class="summary-grid">'+qrBox+ruleBox+aiBox+partnerBox+'</div><div class="summary-next"><strong>Recommended next action:</strong> '+esc(next)+'</div><p class="note">SafePay keeps QR validation, rules, AI scoring and recipient verification separate — it never invents a combined fraud probability or blocks/approves payments.</p></article>';
  $('summaryScan').innerHTML=html;
  $('summaryReview').innerHTML=html;
 }
@@ -2171,6 +2254,7 @@ function compareRequest(record=false){
  }
  if(record){
   scanSerial++;scanVersion=0;importQR();
+  if(showingScan())deviceArea.enter();
  }else{
   scanVersion++;
   if(linked){if(data.amount===null&&bill!==lastBill)manualAmount=false;refreshScanReview()}
@@ -2380,7 +2464,7 @@ $('stopCam').onclick=stopReader;
 $('upload').onclick=()=>{clearRequest();$('picture').click()};
 $('pasteBtn').onclick=()=>paste($('pasteForm').hidden);
 $('autoMode').onchange=()=>{
- if(requestData){delete requestData.phrases;compareRequest(false)}
+ if(requestData){delete requestData.phrases;compareRequest(false);if(!linked&&$('autoMode').checked)importQR();if(showingScan())deviceArea.enter()}
  msg($('autoMode').checked?'Automatic review is on.':'Manual mode. QR rules stay on. Use Manual AI review for a model experiment.');
 };
 $('linkInput').addEventListener('input',e=>{
@@ -2451,11 +2535,12 @@ function route(page){
  if(tab==='review'&&page!=='demo'&&!playing&&document.body.dataset.view==='scan'&&requestData&&!linked)importQR();
  if(tab!=='review'||page==='demo')deviceArea.leave();
  showTab(tab);
- if(tab==='review'&&page!=='demo'&&!playing)deviceArea.enter();
+ if((tab==='review'&&page!=='demo'&&!playing)||showingScan())deviceArea.enter();
  if(tab!=='scan'){stopReader();paste(false)}
  if(tab!=='tutorial'&&!hiMovie.paused)hiMovie.pause();
  if(tab==='tutorial'&&hiMovie.preload==='none')hiMovie.preload='metadata';
  if(tab!=='scan'&&tab!=='home'&&tab!=='tutorial'&&!started)init();
+ if(tab==='scan'||tab==='review')updateAutomaticReview();
  if(tab==='history')historyView();
   if(tab==='generator'&&!vector&&!playing&&!$('draw').disabled)$('draw').onclick();
  renderConsolidated();
@@ -2515,7 +2600,8 @@ $('tour').onclick=()=>location.hash='demo';$('exit').onclick=end;
 window.addEventListener('keydown',e=>{if(e.key==='Escape')end()});
 let started=false;function navigate(){if(playing)end();const h=location.hash.slice(1);route(h);if(h==='demo'&&ready)tour()}
 window.addEventListener('hashchange',navigate);
-async function init(file){
+async function init(file,localOnly=false){
+  lastModelErr='';
  const startTime=performance.now();
  started=true;
  const params=new URLSearchParams(location.search);
@@ -2528,7 +2614,7 @@ async function init(file){
    else if(file.size===3341520)predict=await readForest(await file.arrayBuffer());
    else throw Error('Unexpected file size ('+file.size+' bytes). Provide either safepay-rf-100.bin (1,158,552 B) or pinned best_rf_model (1).pkl (3,341,520 B).');
   }else{
-   predict=await downloadForest();
+   predict=await downloadForest(localOnly);
   }
   const expected=[0,0.2592622950819672,1];
   samples.forEach((s,i)=>{
@@ -2541,6 +2627,7 @@ async function init(file){
   engineState('100 trees verified · '+(predict.origin||'local file')+' · 3/3 reference checks passed',performance.now()-startTime);
   $('run').disabled=$('tour').disabled=false;$('scoreGen').disabled=!vector||lab.invalid;if(vector&&!lab.invalid&&!lab.run)labIntro();
   deviceArea.paint();empty('output');if(!vector&&!lab.invalid)labIntro();renderConsolidated();
+  updateAutomaticReview();
   if(location.hash==='#demo')tour()
  }catch(err){
   ready=false;predict=null;engineState('Verification unavailable. Retry to run a test.');lastModelErr=err?.message||'Model could not be verified.';
