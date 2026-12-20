@@ -53,8 +53,17 @@ SafePay AI keeps **four separate checks independently understandable** instead o
 1. Scan a payment QR, upload an image or paste a UPI link. The main action and the AI Review tab use the same request. The page shows the claimed name, a masked ID, the exact requested amount and comparison results. A new scan replaces the previous inputs and score.
 2. A fixed QR amount stays read-only, even if the bill differs. When the amount is blank or zero, the review accepts a bill amount or manual entry. An absent amount cannot generate a score.
 3. Check the assumptions before running the model. The QR does not establish the recipient category, GPS location, fraud history or account activity. Only the amount enters the numerical model from the request. Other fields start from an editable synthetic example with *New payee* and *Normal* as assumptions. The independent amount-ratio feature retains an example value because its formula is undocumented.
-4. Select *Unusual* or *High risk* and run the review. The page runs the same forest again with only the location changed to *Normal*. It displays both scores even when they are identical. A separate warning remains visible regardless of score. The independent inconsistent-location flag can also trigger a warning.
+4. Choose **Use my location** to compare your current device location automatically, or use *Unusual* or *High risk* as manual example inputs. The page runs the same forest again with only the location changed to *Normal*. It displays both scores even when they are identical. A separate warning remains visible regardless of score. The independent inconsistent-location flag can also trigger a warning.
 5. A mismatch, PIN cue or refund warning remains visible even if the forest returns zero. Example payments, past reviews and the GAN lab cannot supply a verdict for a different QR. No raw name, note or UPI address is stored in review history.
+
+## Optional device location
+
+- Open **AI Review → Use my location** over HTTPS or localhost. Allow browser location, then choose **Set as my usual area** only if you are actually at a familiar place. The first comparison uses this reference and establishes no payment history. A QR cannot supply your position.
+- Each subsequent **Run review** requests a fresh, one-time browser reading. There is no background watch. Allowing location does not allow a payment. The location belongs to the device, not the payee.
+- A demo rule computes great-circle distance to the rounded reference. Its uncertainty allowance adds the accuracy of both readings and 800 m for rounding the centre to 0.01°. Inside the 5 km radius is *Normal*. Outside it is *Unusual*. Overlapping the boundary, accuracy worse than 1 km or a reading older than 60 seconds prevents automatic scoring. Denied or missing permission and timeouts also leave the category unset. Retry or turn off auto-check to use example inputs.
+- Only the categorical input changes in the existing 22-feature classifier. A change of area also raises a separate warning, even if the model score remains unchanged. Distance alone never assigns *High risk* or the independent inconsistent-location flag. The radius is a demo heuristic, not a validated fraud threshold.
+- The reference lives in tab memory by default. Opting into **Remember** stores the rounded reference, uncertainty and expiry on this browser for 30 days. Other pages on the same origin can access browser storage. Avoid saving on shared devices. **Pause auto-check** keeps the reference, **Forget area** removes it. To revoke browser permission use site settings.
+- SafePay sends no coordinates in application requests, review exports or history. Location category is part of the model input and appears in review history and exports. The browser or operating system may use its own location services.
 
 ## Explicit Advisory States
 
@@ -168,6 +177,7 @@ npx playwright install chromium
 node tests/qr.cjs
 node tests/review-lab.cjs
 node tests/qr-review.cjs
+node tests/device-location.cjs
 
 # 5. Reproduce pure-numeric binary from the verified upstream .pkl
 node model/export_numeric.mjs /path/to/best_rf_model.pkl
