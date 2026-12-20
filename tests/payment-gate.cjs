@@ -1,0 +1,123 @@
+// Synthetic data only. Replace the OS boundary before exercising any handoff.
+const {chromium,webkit,firefox}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const engine=process.env.GATE_ENGINE||'chromium';
+const mock='upi://pay?pa=paper.shop@fixture&pn=Paper%20Shop&cu=INR';
+async function check(browser,url,width){
+ const mobile=width<800&&engine!=='firefox';
+ const p=await browser.newPage({viewport:{width,height:844},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('request',r=>{if(/paper\.shop|@fixture|%40fixture/i.test(r.url()+' '+(r.postData()||'')))errors.push('Payment data in request')});
+ p.setDefaultTimeout(12000);
+ const txt=id=>p.innerText('#'+id),click=id=>p.click('#'+id),fill=(id,x)=>p.fill('#'+id,x);
+ const intend=v=>p.selectOption('#intent',v);
+ const state=()=>p.getAttribute('#paymentGate','data-state');
+ const calls=()=>p.evaluate(()=>window.testCalls.length);
+ const fit=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
+ const blocked=async()=>{
+  assert.equal(await state(),'blocked',await txt('gateNotice'));
+  assert(await p.isDisabled('#independentCheck'));
+  assert(await p.isDisabled('#openUPI'));
+ };
+ const confirm=async()=>{
+  assert.equal(await state(),'review',await txt('gateNotice'));
+  assert(await p.isDisabled('#openUPI'));
+  await p.check('#independentCheck');
+  assert.equal(await state(),'confirmed',await txt('launchState'));
+  assert(await p.isEnabled('#openUPI'));
+ };
+ const inspect=async raw=>p.evaluate(raw=>inspectQR(raw),raw);
+ await p.goto(url+'#scan',{waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>typeof openPaymentApp==='function');
+ await p.evaluate(()=>{window.testCalls=[];window.captureURI=u=>window.testCalls.push(u);openPaymentApp=window.captureURI});
+ const handoff=async()=>{
+  assert(await p.evaluate(()=>openPaymentApp===window.captureURI));
+  await click('openUPI');
+ };
+ await fill('expectedAmt','100');await fill('expectedID','paper.shop@fixture');await intend('send');
+ await click('pasteBtn');await fill('linkInput',mock+'&am=200');await p.click('#pasteForm button');
+ await blocked();
+ assert.equal(await txt('gateBill'),'₹100.00');
+ assert.equal(await txt('gateQR'),'₹200.00');
+ assert.equal(await txt('gateDelta'),'₹100.00 more');
+ assert.match(await txt('gateFlash'),/₹100\.00 more/);
+ assert(await fit(),'overflow '+width);
+ if(process.env.SHOW_GATE==='1'&&width===390){
+  const shot=await p.locator('#paymentGate').screenshot({type:'jpeg',quality:74});
+  for(const part of shot.toString('base64').match(/.{1,4000}/g))console.log('GATE_IMAGE '+part);
+ }
+ await fill('expectedAmt','200.01');await blocked();assert.equal(await txt('gateDelta'),'₹0.01 less');
+ await fill('expectedAmt','199.99');await blocked();assert.equal(await txt('gateDelta'),'₹0.01 more');
+ await fill('expectedAmt','200');await fill('expectedID','other@fixture');await blocked();
+ assert.equal(await txt('gatePayee'),'paper.shop@fixture');assert.equal(await txt('gateExpected'),'other@fixture');
+ await fill('expectedID','wrong');await blocked();
+ await fill('expectedID','PAPER.SHOP@fixture');await confirm();
+ await fill('expectedAmt','201');await blocked();
+ await fill('expectedAmt','200');await confirm();
+ await p.evaluate(()=>document.querySelector('#expectedAmt').value='100');
+ await handoff();assert.equal(await calls(),0);await blocked();
+ await fill('expectedAmt','200');await confirm();
+ await p.evaluate(()=>document.querySelector('#expectedID').value='changed@fixture');
+ await handoff();assert.equal(await calls(),0);await blocked();
+ await fill('expectedID','');await confirm();
+ await handoff();assert.equal(await calls(),1);
+ assert(await p.isDisabled('#openUPI'));assert(!(await p.isChecked('#independentCheck')));
+ const sent=new URL(await p.evaluate(()=>testCalls[0]));
+ assert.equal(sent.protocol,'upi:');assert.equal(sent.host,'pay');
+ assert.deepEqual(Object.fromEntries(sent.searchParams),{pa:'paper.shop@fixture',pn:'Paper Shop',am:'200.00',cu:'INR'});
+ console.log('PASS',engine,width,'amount ±1 paise, recipient, stale edits, single-use confirmation and canonical handoff');
+ await confirm();await intend('receive');await blocked();
+ await p.uncheck('#autoMode');
+ for(const note of ['Claim cashback','UPI PIN','urgent police call','पैसे वापस','pin dalo','scan to receive','verify account']){
+  await inspect(mock+'&am=200&tn='+encodeURIComponent(note));
+  await fill('expectedAmt','200');await intend('send');await blocked();
+ }
+ for(const extra of ['&mam=1','&sign=xyz','&url=https%3A%2F%2Fexample.org','&other=123','&tr=bad%26am%3D1']){
+  await inspect(mock+'&am=200'+extra);
+  await fill('expectedAmt','200');await intend('send');await blocked();
+ }
+ await inspect(mock+'&am=1000001');await fill('expectedAmt','1000001');await intend('send');await blocked();
+ await inspect(mock+'&am=200');await fill('expectedAmt','200');await intend('send');await confirm();
+ await p.click('nav a[href="#history"]');await p.waitForSelector('#history');
+ await p.click('nav a[href="#scan"]');await p.waitForSelector('#scan');
+ assert(await p.isDisabled('#openUPI'));
+ await confirm();
+ for(const bad of ['-1','1.111','1e2','+100','100&am=50','NaN','1%202','%20','12&CU=USD']){
+  await inspect(mock+'&am='+bad);
+  assert(await p.isHidden('#paymentGate'),bad);
+  assert.match(await txt('scanMessage'),/blocked/i);
+  assert(await p.isDisabled('#openUPI'));
+ }
+ await inspect(mock);await intend('send');
+ assert.equal(await state(),'waiting');assert.equal(await txt('gateQR'),'Not preset');
+ for(const value of ['0','-2','99.999','1e2','1000001']){await fill('expectedAmt',value);await blocked()}
+ await fill('expectedAmt','10.05');await confirm();await handoff();
+ assert.equal(new URL(await p.evaluate(()=>testCalls[1])).searchParams.get('am'),'10.05');
+ await inspect(mock+'&am=0.00');await intend('send');await fill('expectedAmt','84.20');await confirm();
+ await click('resetQR');assert(await p.isDisabled('#openUPI'));assert.equal(await p.inputValue('#expectedAmt'),'');
+ await click('tryMismatch');await blocked();
+ await fill('expectedAmt','200');assert(await p.isDisabled('#independentCheck'));
+ await click('resetQR');await fill('expectedAmt','100');
+ await p.setInputFiles('#picture',path.join(__dirname,'paper-shop.png'));
+ await p.waitForSelector('#receipt');await blocked();assert.equal(await txt('gateDelta'),'₹215.75 more');
+ assert.equal(await calls(),2);assert(await fit(),'after image '+width);assert.deepEqual(errors,[]);
+ console.log('PASS',engine,width,'manual-mode scam blocks, invalid amounts, open amounts, navigation, demo and upload');
+ await p.close();
+}
+(async()=>{
+ const server=http.createServer((req,res)=>{
+  const files={'/':['index.html','text/html; charset=utf-8'],'/vendor/jsqr-1.4.0.js':['vendor/jsqr-1.4.0.js','text/javascript'],'/model/safepay-rf-100.bin':['model/safepay-rf-100.bin','application/octet-stream']};
+  const f=files[req.url.split('?')[0]];
+  if(!Array.isArray(f)){res.writeHead(404);res.end();return}
+  res.writeHead(200,{'Content-Type':f[1]});fs.createReadStream(path.join(__dirname,'../docs/',f[0])).pipe(res);
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ let b;
+ try{
+  const url=process.argv[2]||'http://127.0.0.1:'+server.address().port+'/';
+  b=await ({chromium,webkit,firefox})[engine].launch(engine==='chromium'?{channel:'chrome'}:{});
+  for(const w of (engine==='chromium'?[390,320,768,1440]:[375,1024]))await check(b,url,w);
+ }finally{if(b)await b.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
