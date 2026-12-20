@@ -130,6 +130,23 @@ header{padding-block:20px}
 #qrNotes{color:var(--dim);font-size:14px;white-space:pre-line}
 #resetQR{display:block;background:transparent;color:white;margin:16px auto 0;border:1px solid #739990}
 #resetQR:hover{background:#16443d}
+.autoChoice{display:flex;align-items:center;gap:10px;margin:18px 0 8px;width:fit-content;cursor:pointer;font-size:15px}
+#autoMode{appearance:none;width:40px;height:24px;padding:3px;border:0;border-radius:30px;background:#697780;margin:0;cursor:pointer}
+#autoMode:checked{background:#006654}
+#autoMode:before{content:"";display:block;width:18px;height:18px;background:white;border-radius:50%}
+#autoMode:checked:before{transform:translateX(16px)}
+#autoMode:focus-visible{outline:3px solid #3779d1;outline-offset:3px}
+#instantReview{margin:0 0 12px;padding:17px 19px;border-radius:14px;color:#153947;background:#e3f4fa;overflow-wrap:anywhere}
+#instantReview[data-tone=warn]{color:#692909;background:#fff0da}
+#instantReview small{color:inherit;font-size:11px;letter-spacing:.12em}
+#instantTitle{font-size:clamp(21px,2.1vw,26px);line-height:1.15;margin:7px 0}
+#instantReasons{padding:0;margin:0;list-style:none;line-height:1.4;font-size:15px}
+#instantReasons li+li{margin-top:6px}
+#instantModel{border-top:1px solid #2342;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.45}
+#reader{scroll-margin-top:10px}
+#reader:has(#receipt:not([hidden])) .ticket{padding:16px 19px}
+#reader:has(#receipt:not([hidden])) .amt{font-size:30px;margin:10px 0}
+@media(max-width:480px){#reader{padding:15px}#receipt{margin-top:14px}#instantReview{padding:15px}#readerState{font-size:12px}}
 #check{margin-bottom:34px;scroll-margin-top:15px}
 .match,.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
 .match{margin:20px 0}
@@ -713,7 +730,8 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 <div class="cover">
 <div class="story"><small><i></i> UPI request checker</small>
 <h1>Check before<br>you <em>pay.</em></h1>
-<p>Read the UPI ID and amount inside a QR code. Compare them with your bill before opening a payment app.</p>
+<p>Scan a QR to see warnings instantly. Your phone checks the wording and payment details locally.</p>
+<label class="autoChoice"><input type="checkbox" role="switch" id="autoMode" checked autocomplete="off">Automatic review</label>
 <div class="buttons"><button class="primary" id="camera"><svg viewBox="0 0 24 24"><path d="M8 4H5Q3 4 3 6V9M16 4H19Q21 4 21 6V9M21 15V18Q21 20 19 20H16M8 20H5Q3 20 3 18V15M2 12H22"/></svg>Scan QR</button><button id="upload"><svg viewBox="0 0 24 24"><path d="M3 15V19Q3 21 5 21H19Q21 21 21 19V15M12 3V16M6 9L12 3L18 9"/></svg>Upload image</button></div>
 <input hidden id="picture" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif">
 <div class="entry"><button id="pasteBtn" type="button" aria-expanded="false" aria-controls="pasteForm">Paste a UPI link</button><span>or</span><button type="button" id="example">Try an example ↗</button></div>
@@ -724,7 +742,10 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 <div class="spaced readTop"><small id="readerTitle">QR reader</small><span id="readerState">On device</span></div>
 <div id="standby"><div class="waves"><svg viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#6fddb0" opacity="0.08" d="M-20 75 Q100 65 300 220 T620 290"/><path fill="none" stroke="#6fddb0" opacity="0.084" d="M-20 81 Q100 79 300 218 T620 281"/><path fill="none" stroke="#6fddb0" opacity="0.088" d="M-20 87 Q100 93 300 216 T620 272"/><path fill="none" stroke="#6fddb0" opacity="0.092" d="M-20 93 Q100 107 300 214 T620 263"/><path fill="none" stroke="#6fddb0" opacity="0.096" d="M-20 99 Q100 121 300 212 T620 254"/><path fill="none" stroke="#6fddb0" opacity="0.1" d="M-20 105 Q100 135 300 210 T620 245"/><path fill="none" stroke="#6fddb0" opacity="0.10400000000000001" d="M-20 111 Q100 149 300 208 T620 236"/><path fill="none" stroke="#6fddb0" opacity="0.108" d="M-20 117 Q100 163 300 206 T620 227"/><path fill="none" stroke="#6fddb0" opacity="0.112" d="M-20 123 Q100 177 300 204 T620 218"/><path fill="none" stroke="#6fddb0" opacity="0.116" d="M-20 129 Q100 191 300 202 T620 209"/><path fill="none" stroke="#6fddb0" opacity="0.12" d="M-20 135 Q100 205 300 200 T620 200"/><path fill="none" stroke="#6fddb0" opacity="0.124" d="M-20 141 Q100 219 300 198 T620 191"/><path fill="none" stroke="#6fddb0" opacity="0.128" d="M-20 147 Q100 233 300 196 T620 182"/><path fill="none" stroke="#6fddb0" opacity="0.132" d="M-20 153 Q100 247 300 194 T620 173"/><path fill="none" stroke="#6fddb0" opacity="0.136" d="M-20 159 Q100 261 300 192 T620 164"/><path fill="none" stroke="#6fddb0" opacity="0.14" d="M-20 165 Q100 275 300 190 T620 155"/><path fill="none" stroke="#6fddb0" opacity="0.14400000000000002" d="M-20 171 Q100 289 300 188 T620 146"/><path fill="none" stroke="#6fddb0" opacity="0.14800000000000002" d="M-20 177 Q100 303 300 186 T620 137"/><path fill="none" stroke="#6fddb0" opacity="0.15200000000000002" d="M-20 183 Q100 317 300 184 T620 128"/><path fill="none" stroke="#6fddb0" opacity="0.156" d="M-20 189 Q100 331 300 182 T620 119"/><path fill="none" stroke="#6fddb0" opacity="0.16" d="M-20 195 Q100 345 300 180 T620 110"/><path fill="none" stroke="#6fddb0" opacity="0.164" d="M-20 201 Q100 359 300 178 T620 101"/><path fill="none" stroke="#6fddb0" opacity="0.16799999999999998" d="M-20 207 Q100 373 300 176 T620 92"/><path fill="none" stroke="#6fddb0" opacity="0.172" d="M-20 213 Q100 387 300 174 T620 83"/><path fill="none" stroke="#6fddb0" opacity="0.176" d="M-20 219 Q100 401 300 172 T620 74"/><path fill="none" stroke="#6fddb0" opacity="0.18" d="M-20 225 Q100 415 300 170 T620 65"/><path fill="none" stroke="#6fddb0" opacity="0.184" d="M-20 231 Q100 429 300 168 T620 56"/></svg></div><svg viewBox="0 0 280 280" aria-hidden="true" fill="none" class="scanGraphic"><defs><pattern id="grain" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.3" fill="#99eecf" opacity=".28"/></pattern><linearGradient id="laser"><stop stop-color="#79ffce" stop-opacity="0"/><stop offset=".5" stop-color="#bdffe7"/><stop offset="1" stop-color="#79ffce" stop-opacity="0"/></linearGradient></defs><rect fill="url(#grain)" width="280" height="280" rx="100"/><g stroke="#7de3bb" stroke-linecap="round" stroke-width="4"><path d="M36 72V50Q36 36 50 36H72M208 36H230Q244 36 244 50V72M244 208V230Q244 244 230 244H208M72 244H50Q36 244 36 230V208"/></g><g fill="#d4fce3"><rect x="64" y="64" width="8" height="8" rx="1.7"/><rect x="73" y="64" width="8" height="8" rx="1.7"/><rect x="82" y="64" width="8" height="8" rx="1.7"/><rect x="91" y="64" width="8" height="8" rx="1.7"/><rect x="100" y="64" width="8" height="8" rx="1.7"/><rect x="127" y="64" width="8" height="8" rx="1.7"/><rect x="145" y="64" width="8" height="8" rx="1.7"/><rect x="154" y="64" width="8" height="8" rx="1.7"/><rect x="172" y="64" width="8" height="8" rx="1.7"/><rect x="181" y="64" width="8" height="8" rx="1.7"/><rect x="190" y="64" width="8" height="8" rx="1.7"/><rect x="199" y="64" width="8" height="8" rx="1.7"/><rect x="208" y="64" width="8" height="8" rx="1.7"/><rect x="64" y="73" width="8" height="8" rx="1.7"/><rect x="100" y="73" width="8" height="8" rx="1.7"/><rect x="118" y="73" width="8" height="8" rx="1.7"/><rect x="172" y="73" width="8" height="8" rx="1.7"/><rect x="208" y="73" width="8" height="8" rx="1.7"/><rect x="64" y="82" width="8" height="8" rx="1.7"/><rect x="82" y="82" width="8" height="8" rx="1.7"/><rect x="100" y="82" width="8" height="8" rx="1.7"/><rect x="118" y="82" width="8" height="8" rx="1.7"/><rect x="127" y="82" width="8" height="8" rx="1.7"/><rect x="136" y="82" width="8" height="8" rx="1.7"/><rect x="154" y="82" width="8" height="8" rx="1.7"/><rect x="172" y="82" width="8" height="8" rx="1.7"/><rect x="190" y="82" width="8" height="8" rx="1.7"/><rect x="208" y="82" width="8" height="8" rx="1.7"/><rect x="64" y="91" width="8" height="8" rx="1.7"/><rect x="100" y="91" width="8" height="8" rx="1.7"/><rect x="136" y="91" width="8" height="8" rx="1.7"/><rect x="145" y="91" width="8" height="8" rx="1.7"/><rect x="172" y="91" width="8" height="8" rx="1.7"/><rect x="208" y="91" width="8" height="8" rx="1.7"/><rect x="64" y="100" width="8" height="8" rx="1.7"/><rect x="73" y="100" width="8" height="8" rx="1.7"/><rect x="82" y="100" width="8" height="8" rx="1.7"/><rect x="91" y="100" width="8" height="8" rx="1.7"/><rect x="100" y="100" width="8" height="8" rx="1.7"/><rect x="118" y="100" width="8" height="8" rx="1.7"/><rect x="136" y="100" width="8" height="8" rx="1.7"/><rect x="154" y="100" width="8" height="8" rx="1.7"/><rect x="172" y="100" width="8" height="8" rx="1.7"/><rect x="181" y="100" width="8" height="8" rx="1.7"/><rect x="190" y="100" width="8" height="8" rx="1.7"/><rect x="199" y="100" width="8" height="8" rx="1.7"/><rect x="208" y="100" width="8" height="8" rx="1.7"/><rect x="118" y="109" width="8" height="8" rx="1.7"/><rect x="127" y="109" width="8" height="8" rx="1.7"/><rect x="136" y="109" width="8" height="8" rx="1.7"/><rect x="154" y="109" width="8" height="8" rx="1.7"/><rect x="73" y="118" width="8" height="8" rx="1.7"/><rect x="82" y="118" width="8" height="8" rx="1.7"/><rect x="91" y="118" width="8" height="8" rx="1.7"/><rect x="109" y="118" width="8" height="8" rx="1.7"/><rect x="127" y="118" width="8" height="8" rx="1.7"/><rect x="136" y="118" width="8" height="8" rx="1.7"/><rect x="145" y="118" width="8" height="8" rx="1.7"/><rect x="154" y="118" width="8" height="8" rx="1.7"/><rect x="172" y="118" width="8" height="8" rx="1.7"/><rect x="181" y="118" width="8" height="8" rx="1.7"/><rect x="208" y="118" width="8" height="8" rx="1.7"/><rect x="64" y="127" width="8" height="8" rx="1.7"/><rect x="73" y="127" width="8" height="8" rx="1.7"/><rect x="100" y="127" width="8" height="8" rx="1.7"/><rect x="109" y="127" width="8" height="8" rx="1.7"/><rect x="127" y="127" width="8" height="8" rx="1.7"/><rect x="145" y="127" width="8" height="8" rx="1.7"/><rect x="163" y="127" width="8" height="8" rx="1.7"/><rect x="190" y="127" width="8" height="8" rx="1.7"/><rect x="199" y="127" width="8" height="8" rx="1.7"/><rect x="208" y="127" width="8" height="8" rx="1.7"/><rect x="82" y="136" width="8" height="8" rx="1.7"/><rect x="100" y="136" width="8" height="8" rx="1.7"/><rect x="118" y="136" width="8" height="8" rx="1.7"/><rect x="145" y="136" width="8" height="8" rx="1.7"/><rect x="154" y="136" width="8" height="8" rx="1.7"/><rect x="172" y="136" width="8" height="8" rx="1.7"/><rect x="190" y="136" width="8" height="8" rx="1.7"/><rect x="73" y="145" width="8" height="8" rx="1.7"/><rect x="91" y="145" width="8" height="8" rx="1.7"/><rect x="100" y="145" width="8" height="8" rx="1.7"/><rect x="109" y="145" width="8" height="8" rx="1.7"/><rect x="118" y="145" width="8" height="8" rx="1.7"/><rect x="154" y="145" width="8" height="8" rx="1.7"/><rect x="181" y="145" width="8" height="8" rx="1.7"/><rect x="199" y="145" width="8" height="8" rx="1.7"/><rect x="208" y="145" width="8" height="8" rx="1.7"/><rect x="64" y="154" width="8" height="8" rx="1.7"/><rect x="73" y="154" width="8" height="8" rx="1.7"/><rect x="82" y="154" width="8" height="8" rx="1.7"/><rect x="109" y="154" width="8" height="8" rx="1.7"/><rect x="127" y="154" width="8" height="8" rx="1.7"/><rect x="136" y="154" width="8" height="8" rx="1.7"/><rect x="145" y="154" width="8" height="8" rx="1.7"/><rect x="163" y="154" width="8" height="8" rx="1.7"/><rect x="172" y="154" width="8" height="8" rx="1.7"/><rect x="181" y="154" width="8" height="8" rx="1.7"/><rect x="118" y="163" width="8" height="8" rx="1.7"/><rect x="136" y="163" width="8" height="8" rx="1.7"/><rect x="163" y="163" width="8" height="8" rx="1.7"/><rect x="181" y="163" width="8" height="8" rx="1.7"/><rect x="199" y="163" width="8" height="8" rx="1.7"/><rect x="64" y="172" width="8" height="8" rx="1.7"/><rect x="73" y="172" width="8" height="8" rx="1.7"/><rect x="82" y="172" width="8" height="8" rx="1.7"/><rect x="91" y="172" width="8" height="8" rx="1.7"/><rect x="100" y="172" width="8" height="8" rx="1.7"/><rect x="127" y="172" width="8" height="8" rx="1.7"/><rect x="145" y="172" width="8" height="8" rx="1.7"/><rect x="154" y="172" width="8" height="8" rx="1.7"/><rect x="181" y="172" width="8" height="8" rx="1.7"/><rect x="190" y="172" width="8" height="8" rx="1.7"/><rect x="199" y="172" width="8" height="8" rx="1.7"/><rect x="208" y="172" width="8" height="8" rx="1.7"/><rect x="64" y="181" width="8" height="8" rx="1.7"/><rect x="100" y="181" width="8" height="8" rx="1.7"/><rect x="118" y="181" width="8" height="8" rx="1.7"/><rect x="136" y="181" width="8" height="8" rx="1.7"/><rect x="145" y="181" width="8" height="8" rx="1.7"/><rect x="172" y="181" width="8" height="8" rx="1.7"/><rect x="190" y="181" width="8" height="8" rx="1.7"/><rect x="208" y="181" width="8" height="8" rx="1.7"/><rect x="64" y="190" width="8" height="8" rx="1.7"/><rect x="82" y="190" width="8" height="8" rx="1.7"/><rect x="100" y="190" width="8" height="8" rx="1.7"/><rect x="118" y="190" width="8" height="8" rx="1.7"/><rect x="154" y="190" width="8" height="8" rx="1.7"/><rect x="163" y="190" width="8" height="8" rx="1.7"/><rect x="172" y="190" width="8" height="8" rx="1.7"/><rect x="64" y="199" width="8" height="8" rx="1.7"/><rect x="100" y="199" width="8" height="8" rx="1.7"/><rect x="127" y="199" width="8" height="8" rx="1.7"/><rect x="136" y="199" width="8" height="8" rx="1.7"/><rect x="154" y="199" width="8" height="8" rx="1.7"/><rect x="172" y="199" width="8" height="8" rx="1.7"/><rect x="190" y="199" width="8" height="8" rx="1.7"/><rect x="199" y="199" width="8" height="8" rx="1.7"/><rect x="208" y="199" width="8" height="8" rx="1.7"/><rect x="64" y="208" width="8" height="8" rx="1.7"/><rect x="73" y="208" width="8" height="8" rx="1.7"/><rect x="82" y="208" width="8" height="8" rx="1.7"/><rect x="91" y="208" width="8" height="8" rx="1.7"/><rect x="100" y="208" width="8" height="8" rx="1.7"/><rect x="118" y="208" width="8" height="8" rx="1.7"/><rect x="136" y="208" width="8" height="8" rx="1.7"/><rect x="163" y="208" width="8" height="8" rx="1.7"/><rect x="190" y="208" width="8" height="8" rx="1.7"/><rect x="208" y="208" width="8" height="8" rx="1.7"/></g><rect class="laser" x="16" y="138" width="248" height="3.5" rx="2" fill="url(#laser)"/></svg><div class="readFoot">Camera off <span>·</span> PNG, JPG, WebP, BMP or GIF up to 12 MB</div></div>
 <div id="live" hidden><video muted playsinline autoplay id="stream" aria-label="Live QR scanner"></video><div id="frame"></div><button id="stopCam">Stop camera</button></div>
-<div id="receipt" hidden><div class="ticket">
+<div id="receipt" hidden><article id="instantReview" aria-labelledby="instantTitle" role="status" aria-live="polite" aria-atomic="true">
+ <small id="instantLabel"></small><h2 id="instantTitle"></h2>
+ <ul id="instantReasons"></ul><div id="instantModel"></div>
+</article><div class="ticket">
 <small id="qrKind">Payment request</small><h2 id="qrName"></h2>
 <div class="payAddr" id="qrAddr"></div><div class="amt" id="qrAmount"></div>
 <div id="qrNotes"></div></div>
@@ -732,7 +753,7 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 </div>
 </div>
 <div id="check" class="panel" hidden>
-<div class="spaced"><h2>Compare the request</h2><small>Local check only</small></div>
+<div class="spaced"><h2>Compare with your bill</h2><small>Local check only</small></div>
 <div class="split-status">
   <div class="mini-card"><small>Step A · Extracted from QR (untrusted)</small><h4 id="extractState">QR information extracted</h4><p class="note" style="margin:0">What the QR code claims. A QR can claim any recipient name. Always inspect inside your payment app.</p></div>
   <div class="mini-card"><small>Step B · Independent verification</small><h4 id="verifyState">Not yet verified</h4><p class="note" style="margin:0">Matching text here does not prove bank account ownership. Confirm the registered name inside your UPI app.</p></div>
@@ -747,7 +768,7 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
   <ul id="qrRules" class="rules-list"></ul>
 </div>
 <div class="buttons" style="margin-top:16px">
-  <button type="button" class="primary" id="toReview">Continue to AI review →</button>
+  <button type="button" class="primary" id="toReview">Manual AI review →</button>
   <span class="note" id="handoffNote">QR details carry over automatically.</span>
 </div>
 </div>
@@ -1182,6 +1203,7 @@ function qrSnapshot(){
  if(!linked||!lastQRSummary||!requestData)return null;
  const q=lastQRSummary;
  const issues=q.rules.filter(r=>r.status==='triggered'&&r.id!=='missing-details').map(r=>r.detail);
+ issues.push(...q.phraseWarnings);
  const bill=$('expectedAmt').value.trim();
 
  if(requestData.amount===null&&bill&&paise(bill)!==null&&paise($('f0').value)!==paise(bill))issues.push('The review amount differs from the bill you entered.');
@@ -1904,7 +1926,7 @@ function parseRequest(value){
  const zeroAmt=rawAmt===''||/^0+(?:\.0{1,2})?$/.test(rawAmt);
  const amount=zeroAmt?null:paise(rawAmt);
  if(fields.has('am')&&!zeroAmt&&amount===null)invalid('The amount is invalid. Ask the recipient for a corrected request.');
- const combined=(name+' '+note).toLowerCase();
+ const combined=(name+' '+note).normalize('NFKC').toLowerCase();
  const refundCue=/\b(refund|cashback|reward|prize|lottery|kyc|claim|collect|receive money|won)\b/.test(combined);
  const pinCue=/\b(enter pin|upi pin|m-?pin|otp|secret pin)\b/.test(combined);
  const urgencyCue=/\b(urgent|immediately|police|cbi|customs|blocked|suspended|verify account|penalty|fine|last warning|customer care|helpdesk|digital arrest)\b/.test(combined);
@@ -1987,7 +2009,10 @@ function renderConsolidated(){
   aiBox='<div><small>3 · AI assessment ('+MODEL_VERSION+')</small><h4 style="margin:4px 0">Not yet run</h4><p class="note" style="margin:0">Review the amount and assumptions in AI review, then run the model.</p></div>';
  }
  const partnerBox='<div class="partner-card"><small>4 · Recipient verification (partner dependency)</small><h4 style="margin:4px 0">Unavailable in standalone prototype</h4><p class="note" style="margin:0">Extracting a UPI ID or matching text does <strong>not</strong> prove bank account ownership. Confirm the registered name inside your UPI app.</p></div>';
- const html='<article class="summary-card '+tone+'" aria-label="Consolidated safety summary"><div class="spaced"><small>Consolidated safety summary · 4 separate checks</small><span class="badge '+(ready?'':started?'warn':'neutral')+'">'+(ready?'AI model verified':started?'AI unavailable':'AI ready on review')+'</span></div><h2 style="margin-top:6px">'+esc(overall)+'</h2><div class="summary-grid">'+qrBox+ruleBox+aiBox+partnerBox+'</div><div class="summary-next"><strong>Recommended next action:</strong> '+esc(next)+'</div><p class="note">SafePay keeps QR validation, rules, AI scoring and recipient verification separate — it never invents a combined fraud probability or blocks/approves payments.</p></article>';
+ if(qr&&!ai&&!aiUnavail){
+  aiBox='<div><small>3 · Local text model</small><h4 style="margin:4px 0">'+esc($('instantModel').textContent)+'</h4><p class="note" style="margin:0">'+esc(qr.phrases.topics.map(k=>topicWarnings[k]).join(' ')||'The separate Random Forest experiment is optional.')+'</p></div>';
+ }
+ const html='<article class="summary-card '+tone+'" aria-label="Consolidated safety summary"><div class="spaced"><small>Consolidated safety summary · 4 separate checks</small><span class="badge '+(ready?'':started?'warn':'neutral')+'">'+(ready?'AI model verified':started?'AI unavailable':'Local QR checks')+'</span></div><h2 style="margin-top:6px">'+esc(overall)+'</h2><div class="summary-grid">'+qrBox+ruleBox+aiBox+partnerBox+'</div><div class="summary-next"><strong>Recommended next action:</strong> '+esc(next)+'</div><p class="note">SafePay keeps QR validation, rules, AI scoring and recipient verification separate — it never invents a combined fraud probability or blocks/approves payments.</p></article>';
  $('summaryScan').innerHTML=html;
  $('summaryReview').innerHTML=html;
 }
@@ -2004,16 +2029,96 @@ function clearRequest(){
  const wasLinked=linked;
  linked=false;manualAmount=false;
  requestData=null;lastQRSummary=null;lastQRParseErr='';stopReader();
- $('receipt').hidden=$('check').hidden=true;$('independentCheck').checked=false;
+ $('receipt').hidden=$('check').hidden=true;
+ delete $('instantReview').dataset.state;delete $('instantReview').dataset.tone;$('independentCheck').checked=false;
  $('verifyState').textContent='Not yet verified';
  for(const id of ['intent','expectedID','expectedAmt','linkInput','picture'])$(id).value='';
- for(const id of ['qrName','qrAddr','qrAmount','qrNotes','outcome','scanMessage','qrRules'])$(id).textContent='';
+ for(const id of ['instantTitle','instantReasons','instantLabel','instantModel','qrName','qrAddr','qrAmount','qrNotes','outcome','scanMessage','qrRules'])$(id).textContent='';
  if(wasLinked)selectRow(samples[0],0);
  $('allChecks').open=false;
  $('handoffNote').textContent='';
  renderConsolidated();
 }
 function msg(s){$('scanMessage').textContent=s}
+// Local nearest-neighbour classifier for short QR phrases. The examples are
+// authored, not bank data. Similarity selects a review topic, never a probability.
+function buildPhraseModel(){
+ const examples={
+  credentials:['enter your pin','enter upi pin','share otp','send verification code','share the code','tell me your pin','pin daalo','pin dalo','otp batao','pin bataiye','पिन डालें','पिन बताओ','ओटीपी बताएं','ओटीपी भेजो'],
+  receive:['scan to receive','scan to recieve','get your money back','receive cash back','redeem your reward','collect your prize','payment reversal','refund payment','paisa wapas','paise wapas','paise lene ke liye','inaam jeeto','पैसे वापस','पैसे पाने के लिए','इनाम जीतें','रिफंड लें','कैशबैक पाएं'],
+  pressure:['pay right now','pay within minutes','account will be closed','avoid account suspension','your account will expire','update kyc now','police case','digital arrest','abhi payment karo','jaldi paise bhejo','khata band','तुरंत भुगतान','अकाउंट बंद','खाता बंद','अभी पैसे भेजो'],
+  ordinary:['payment received','payment for goods','payment for order','cash counter','order number','return ticket','stationery shop','cash sale','pin code','pincode','postal code','verification fee','upi payment','recharge','restaurant bill','medical store','किराना स्टोर','दुकान का बिल']
+ };
+ const tokens=s=>s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[];
+ function grams(words){
+  const s=' '+words.join('')+' ',out=new Set();
+  for(let i=0;i+2<s.length;i++)out.add(s.slice(i,i+3));
+  return out;
+ }
+ const training=Object.entries(examples).flatMap(([label,rows])=>rows.map(row=>({label,x:grams(tokens(row))})));
+ const inverted=new Map();
+ training.forEach(({x},i)=>x.forEach(key=>{
+  if(!inverted.has(key))inverted.set(key,[]);
+  inverted.get(key).push(i);
+ }));
+ return function classify(text){
+  const words=tokens(text),hits=new Set();
+  for(let i=0;i<words.length;i++){
+   for(let n=1;n<=5&&i+n<=words.length;n++){
+    const x=grams(words.slice(i,i+n));
+    if(x.size<5)continue;
+    const counts=new Map();
+    for(const g of x)for(const j of inverted.get(g)||[])counts.set(j,(counts.get(j)||0)+1);
+    let best=0,label='';
+    for(const [j,count] of counts){
+     const item=training[j],similarity=2*count/(x.size+item.x.size);
+     if(similarity>best){best=similarity;label=item.label}
+    }
+    if(best>=0.79&&label!=='ordinary')hits.add(label);
+   }
+  }
+  return hits;
+ };
+}
+let phraseModel;
+const topicWarnings={
+ credentials:'The wording resembles a request for a PIN or code. Do not share credentials.',
+ receive:'The wording suggests receiving money. This QR asks you to send money.',
+ pressure:'The wording suggests pressure to pay. Confirm the request independently.'
+};
+function readPhrases(data){
+ if(!$('autoMode').checked)return {state:'manual',topics:[]};
+ try{
+  phraseModel??=buildPhraseModel();
+  const hits=new Set([...phraseModel(data.hasName?data.name:''),...phraseModel(data.note)]);
+  return {state:'complete',topics:Object.keys(topicWarnings).filter(key=>hits.has(key))};
+ }catch{return {state:'unavailable',topics:[]}}
+}
+function showInstantReview(q){
+ const box=$('instantReview'),model=q.phrases,active=model.state!=='manual';
+ const warnings=q.rules.filter(r=>r.status==='triggered'&&r.id!=='missing-details').map(r=>r.detail);
+ const details=[...warnings,...q.phraseWarnings];
+ if(q.large)details.push('Amount above the research model range. Confirm the full amount independently.');
+ if(requestData.other)details.push('The QR contains additional fields that were not checked.');
+ if(requestData.amount===null)details.push('No amount in this QR. Confirm the bill before paying.');
+ if(!requestData.hasName)details.push('This QR does not include a payee name.');
+ const matched=q.idStatus==='Matches entered text'&&q.amtStatus==='Matches bill';
+ let title=q.stopRefund?'Stop and verify':q.idMismatch&&q.amtMismatch?'Recipient and amount differ':
+  q.idMismatch?'Recipient does not match':q.amtMismatch?'Amount does not match':
+  q.hasAlert?'Pause and check':model.state==='unavailable'?'Partial review':
+  matched?'Bill and UPI ID match':'Verify the payment details';
+ if(!details.length)details.push(matched?'Confirm the registered name in your payment app.':'Compare this UPI ID and amount with a trusted bill below.');
+ box.dataset.tone=q.hasAlert?'warn':'check';
+ box.dataset.state=model.state;
+ $('instantLabel').textContent=active?'Automatic review':'QR checks · manual mode';
+ $('instantTitle').textContent=title;
+ $('instantReasons').replaceChildren(...details.map(line=>{const li=document.createElement('li');li.textContent=line;return li}));
+ $('instantModel').textContent=model.state==='manual'?'Local text model off. Basic QR checks stay on.':
+  model.state==='unavailable'?'Text model unavailable. Only QR rules ran.':
+  'On-device text model · '+(model.topics.length?'check highlighted wording':!requestData.hasName&&!requestData.note?'no text to assess':'no phrase flagged')+'.';
+ $('readerState').textContent=active?'Reviewed locally':'Manual mode';
+}
+
 function compareRequest(record=false){
  const data=requestData;if(!data)return;
  const intent=$('intent').value,expected=$('expectedID').value.trim(),bill=$('expectedAmt').value.trim();
@@ -2039,11 +2144,17 @@ function compareRequest(record=false){
  $('outcome').classList.toggle('warn',alerts.length>0);
  $('outcome').textContent=[...alerts,...notes].join('\n');
  const rules=evaluateSafetyRules({qr:data,intent,expected,bill});
+ // Cache only the current scan's labels. Bill edits should never reclassify names.
+ const phrases=data.phrases??=readPhrases(data);
+ const phraseWarnings=phrases.topics.filter(k=>!({credentials:data.pinCue,receive:data.refundCue||intent==='receive',pressure:data.urgencyCue})[k]).map(k=>topicWarnings[k]);
+ const large=sourceAmount()!==null&&sourceAmount()/100>LIMITS[0][1];
+ const hasAlert=!!(alerts.length||phrases.topics.length||large);
  $('qrRules').innerHTML=renderRuleItems(rules);
- const stopRefund=intent==='receive'||data.pinCue;
- const state=stopRefund?'Stop — refund/PIN warning':idMismatch&&amtMismatch?'Recipient & amount mismatch':idMismatch?'Recipient mismatch':amtMismatch?'Amount mismatch':alerts.length?'Warning triggered':'QR checked (verify independently)';
+ const stopRefund=intent==='receive'||data.pinCue||phrases.topics.includes('credentials');
+ const state=stopRefund?'Stop — refund/PIN warning':idMismatch&&amtMismatch?'Recipient & amount mismatch':idMismatch?'Recipient mismatch':amtMismatch?'Amount mismatch':hasAlert?'Warning triggered':'QR checked (verify independently)';
  const amountLabel=data.amount===null?'No preset amount':(data.amount/100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
- lastQRSummary={state,hasAlert:alerts.length>0,stopRefund,idMismatch,amtMismatch,idStatus,amtStatus,amountLabel,maskedID:maskVPA(data.addr),independentChecked:$('independentCheck').checked,rules};
+ lastQRSummary={state,hasAlert,phrases,phraseWarnings,large,stopRefund,idMismatch,amtMismatch,idStatus,amtStatus,amountLabel,maskedID:maskVPA(data.addr),independentChecked:$('independentCheck').checked,rules};
+ showInstantReview(lastQRSummary);
  $('verifyState').textContent=$('independentCheck').checked?'Reminder acknowledged':'Not yet verified';
  $('handoffNote').textContent=data.amount!==null?'The QR amount and checks carry over automatically.':sourceAmount()!==null?'Your bill amount will be used.':'No preset amount. Enter the bill here or in review.';
  if(record){
@@ -2072,8 +2183,7 @@ function inspectQR(value,example=false){
  $('qrNotes').textContent='Self-reported details. No bank verification.'+(other?'\nExtra fields are present and have not been checked.':'');
  $('standby').hidden=true;$('receipt').hidden=$('check').hidden=false;
  paste(false);compareRequest(true);
- if(innerWidth<=880)$('reader').scrollIntoView({block:'start'});
- else $('check').scrollIntoView({block:'nearest'});
+ $('reader').scrollIntoView({block:'start',behavior:'instant'});
 }
 function paste(open){
  if(open&&document.body.dataset.view!=='scan')showTab('scan');
@@ -2260,6 +2370,16 @@ $('camera').onclick=async()=>{
 $('stopCam').onclick=stopReader;
 $('upload').onclick=()=>{clearRequest();$('picture').click()};
 $('pasteBtn').onclick=()=>paste($('pasteForm').hidden);
+$('autoMode').onchange=()=>{
+ if(requestData){delete requestData.phrases;compareRequest(false)}
+ msg($('autoMode').checked?'Automatic review is on.':'Manual mode. QR rules stay on. Use Manual AI review for a model experiment.');
+};
+$('linkInput').addEventListener('input',e=>{
+ if(e.inputType==='insertFromPaste'&&$('autoMode').checked&&!$('pasteForm').hidden){
+  const value=e.target.value.trim();
+  if(value)inspectQR(value);
+ }
+});
 $('pasteForm').onsubmit=e=>{e.preventDefault();inspectQR($('linkInput').value.trim())};
 $('example').onclick=()=>inspectQR('upi://pay?pa=sample.shop@demo&pn=Neem%20Street%20Store&am=250.00&cu=INR',true);
 $('resetQR').onclick=()=>{clearRequest();$('camera').focus()};
