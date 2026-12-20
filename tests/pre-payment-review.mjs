@@ -59,7 +59,9 @@ test('invalid context, missing amounts and out-of-range amounts abstain', () => 
 });
 
 test('mutating the original buffer does not change verified inference', () => {
-  const r = review({...withContext, context:rows[2].slice(1)});
+  // Use the flagged fixture's own amount, rounded to paise, rather than the shop amount.
+  const bill = rows[2][0].toFixed(2);
+  const r = review({...base, uri:base.uri.replace('315.75', bill), bill, context:rows[2].slice(1)});
   assert.equal(r.model.state, 'synthetic');
   assert.ok(r.model.score > 0.5);
   assert.equal(r.assessment, 'warning');
