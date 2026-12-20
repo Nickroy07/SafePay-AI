@@ -130,6 +130,9 @@ header{padding-block:20px}
 #qrNotes{color:var(--dim);font-size:14px;white-space:pre-line}
 #resetQR{display:block;background:transparent;color:white;margin:16px auto 0;border:1px solid #739990}
 #resetQR:hover{background:#16443d}
+.scanOptions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin:14px 0 6px}
+.scanOptions .autoChoice{margin:0;min-height:40px}
+#vibrateAlerts{width:20px;height:20px;min-height:0;margin:0;accent-color:#006654;cursor:pointer}
 .autoChoice{display:flex;align-items:center;gap:10px;margin:18px 0 8px;width:fit-content;cursor:pointer;font-size:15px}
 #autoMode{appearance:none;width:40px;height:24px;padding:3px;border:0;border-radius:30px;background:#697780;margin:0;cursor:pointer}
 #autoMode:checked{background:#006654}
@@ -811,7 +814,10 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
   <div id="planHint">Use the amount and UPI ID from a trusted source.</div>
  </div>
 </div>
-<label class="autoChoice"><input type="checkbox" role="switch" id="autoMode" checked autocomplete="off">Automatic review</label>
+<div class="scanOptions">
+ <label class="autoChoice"><input type="checkbox" role="switch" id="autoMode" checked autocomplete="off">Automatic review</label>
+ <label id="vibrateOption" class="autoChoice" hidden><input type="checkbox" id="vibrateAlerts" checked autocomplete="off">Vibrate on warnings</label>
+</div>
 <div class="buttons"><button class="primary" id="camera"><svg viewBox="0 0 24 24"><path d="M8 4H5Q3 4 3 6V9M16 4H19Q21 4 21 6V9M21 15V18Q21 20 19 20H16M8 20H5Q3 20 3 18V15M2 12H22"/></svg>Scan QR</button><button id="upload"><svg viewBox="0 0 24 24"><path d="M3 15V19Q3 21 5 21H19Q21 21 21 19V15M12 3V16M6 9L12 3L18 9"/></svg>Upload image</button></div>
 <input hidden id="picture" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif">
 <div class="entry"><button id="pasteBtn" type="button" aria-expanded="false" aria-controls="pasteForm">Paste a UPI link</button><span>or</span><button type="button" id="example">Try an example ↗</button><button type="button" id="tryMismatch">Try ₹100 vs ₹200</button></div>
@@ -2200,6 +2206,39 @@ function gateInputs(){
   intent:$('intent').value,example:gateSource.example,
   edited:linked&&manualAmount?$('f0').value:null};
 }
+// One short pattern per warning episode. Visual warnings and the gate never
+// depend on hardware availability, browser permission or haptic preferences.
+const warningPulse=(()=>{
+ const option=$('vibrateAlerts'), pattern=[550,180,550,180,550];
+ let pending,until=0,notified=false;
+ try{$('vibrateOption').hidden=typeof navigator.vibrate!=='function'}catch{}
+ function cancel(){
+  clearTimeout(pending);
+  if(until>performance.now()){
+   try{navigator.vibrate(0)}catch{}
+  }
+  until=0;
+ }
+ function reset(){cancel();notified=false}
+ function play(){
+  if(notified||!option.checked||document.hidden||document.body.dataset.view!=='scan')return;
+  notified=true;
+  try{
+   if(typeof navigator.vibrate==='function'&&navigator.vibrate(pattern))
+    until=performance.now()+pattern.reduce((a,b)=>a+b,0);
+  }catch{/* Visual feedback remains available. */}
+ }
+ function update(active,typing=false){
+  if(!active){reset();return}
+  if(notified)return;
+  clearTimeout(pending);
+  if(typing)pending=setTimeout(play,450);
+  else play();
+ }
+ option.onchange=()=>{if(!option.checked)cancel()};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
+ return {update,cancel,reset};
+})();
 function lockGate(){
  approvedStamp=null;
  $('independentCheck').checked=false;
@@ -2209,6 +2248,7 @@ function lockGate(){
  if($('paymentGate').dataset.state==='confirmed')$('paymentGate').dataset.state='review';
 }
 function clearGate(){
+ warningPulse.reset();
  lockGate();gateSource=shownStamp=null;
  $('planSlot').append($('quickBill'));
  $('independentCheck').disabled=true;
@@ -2216,7 +2256,7 @@ function clearGate(){
  $('gateFlash').hidden=true;
  for(const id of ['gateTitle','gateNotice','gateBill','gateQR','gateDelta','gatePayee','gateExpected','gateFlash','gateTerms','confirmText'])$(id).textContent='';
 }
-function drawGate(){
+function drawGate(typing=false){
  lockGate();shownStamp=null;
  $('independentCheck').disabled=true;
  if(!gateSource||!requestData)return;
@@ -2241,6 +2281,7 @@ function drawGate(){
  $('independentCheck').disabled=!eligible;
  $('openUPI').textContent=eligible?'Open UPI app':g.state==='blocked'?'Handoff blocked':'Complete review first';
  shownStamp=g.stamp;
+ warningPulse.update(g.state==='blocked'||!!lastQRSummary?.hasAlert,typing);
 }
 function reviewAgain(){
  lockGate();
@@ -2275,6 +2316,7 @@ $('openUPI').onclick=event=>{
  // Consume the review before navigating. The page never claims payment success.
  lockGate();
  try{
+  warningPulse.cancel();
   const uri=handoffURI(g);
   $('launchState').textContent='If no app opens, use a supported phone. SafePay cannot tell whether a payment was made. Check your app before retrying.';
   openPaymentApp(uri);
@@ -2430,7 +2472,7 @@ function showInstantReview(q){
  $('readerState').textContent=active?'Reviewed locally':'Manual mode';
 }
 
-function compareRequest(record=false){
+function compareRequest(record=false,typing=false){
  const data=requestData;if(!data)return;
  lockGate();if(record)scanSerial++;
  const intent=$('intent').value,expected=$('expectedID').value.trim(),bill=$('expectedAmt').value.trim();
@@ -2466,7 +2508,7 @@ function compareRequest(record=false){
  const state=stopRefund?'Stop — refund/PIN warning':idMismatch&&amtMismatch?'Recipient & amount mismatch':idMismatch?'Recipient mismatch':amtMismatch?'Amount mismatch':hasAlert?'Warning triggered':'QR checked (verify independently)';
  const amountLabel=data.amount===null?'No preset amount':(data.amount/100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
  lastQRSummary={state,hasAlert,phrases,phraseWarnings,large,stopRefund,idMismatch,amtMismatch,idStatus,amtStatus,amountLabel,maskedID:maskVPA(data.addr),independentChecked:$('independentCheck').checked,rules};
- showInstantReview(lastQRSummary);drawGate();
+ showInstantReview(lastQRSummary);drawGate(typing);
  $('verifyState').textContent=$('independentCheck').checked?'Reminder acknowledged':'Not yet verified';
  $('handoffNote').textContent=data.amount!==null?'The QR amount and checks carry over automatically.':sourceAmount()!==null?'Your bill amount will be used.':'No preset amount. Enter the bill here or in review.';
  if(record){
@@ -2487,7 +2529,7 @@ function inspectQR(value,example=false){
  if(document.body.dataset.view!=='scan')showTab('scan');
  clearRequest(true);
  try{requestData=parseRequest(value);gateSource=Object.freeze({raw:value,example});lastQRParseErr=''}
- catch(err){lastQRParseErr=err.message;msg('Handoff blocked. '+err.message);$('scanMessage').scrollIntoView({block:'nearest'});return}
+ catch(err){lastQRParseErr=err.message;msg('Handoff blocked. '+err.message);warningPulse.update(true);$('scanMessage').scrollIntoView({block:'nearest'});return}
  const {name,addr,amount,other,hasName}=requestData;
  $('qrKind').textContent=example?'Fictional example · extracted':'QR information extracted (untrusted)';
  $('extractState').textContent=hasName?'Extracted (self-reported name)':'Extracted (no payee name)';
@@ -2706,7 +2748,7 @@ $('toReview').onclick=()=>{
  location.hash='review';
 };
 $('quickBill').addEventListener('change',()=>{if(requestData&&gateSource&&assessPayment(gateSource.raw,gateInputs()).stamp!==shownStamp)compareRequest(false)});
-for(const id of ['intent','expectedID','expectedAmt'])$(id).addEventListener('input',()=>compareRequest(false));
+for(const id of ['intent','expectedID','expectedAmt'])$(id).addEventListener('input',()=>compareRequest(false,id!=='intent'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(starting||stream))stopReader()});
 window.addEventListener('pagehide',()=>clearRequest());
 
@@ -2749,7 +2791,7 @@ hiMovie.addEventListener('timeupdate',()=>markChapter(hiMovie.currentTime));
 hiMovie.addEventListener('playing',()=>{$('hiStatus').textContent=''});
 hiMovie.addEventListener('error',()=>{$('hiStatus').textContent='वीडियो नहीं खुला। आप इसे डाउनलोड करके देख सकते हैं।'});
 function showTab(tab){
- if(tab!=='scan')lockGate();else if(requestData&&gateSource)drawGate();
+ if(tab!=='scan'){warningPulse.cancel();lockGate()}else if(requestData&&gateSource)drawGate();
  document.body.dataset.view=tab;
  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==tab);
  document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});

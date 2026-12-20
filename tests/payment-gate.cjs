@@ -106,6 +106,65 @@ async function check(browser,url,width){
  console.log('PASS',engine,width,'manual-mode scam blocks, invalid amounts, open amounts, navigation, demo and upload');
  await p.close();
 }
+// Simulate haptics so browser tests never require hardware or a real payment.
+async function checkVibration(browser,url){
+ const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ await p.addInitScript(()=>{
+  window.buzz=[];
+  Object.defineProperty(navigator,'vibrate',{configurable:true,value:value=>{buzz.push(value);return true}});
+ });
+ await p.goto(url+'#scan',{waitUntil:'domcontentloaded'});
+ const pulses=()=>p.evaluate(()=>buzz.filter(Array.isArray));
+ const last=()=>p.evaluate(()=>buzz.at(-1));
+ await p.click('#example');
+ assert.deepEqual(await pulses(),[]);
+ await p.click('#tryMismatch');
+ assert.deepEqual(await pulses(),[[550,180,550,180,550]]);
+ await p.fill('#expectedAmt','111');
+ await p.fill('#expectedAmt','123');
+ await p.waitForTimeout(550);
+ assert.equal((await pulses()).length,1);
+ await p.fill('#expectedAmt','200');
+ assert.equal(await last(),0);
+ await p.locator('#expectedAmt').evaluate(el=>{
+  for(const v of ['1','10','200']){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}
+ });
+ await p.waitForTimeout(550);
+ assert.equal((await pulses()).length,1);
+ await p.fill('#expectedAmt','100');
+ await p.waitForFunction(()=>buzz.filter(Array.isArray).length===2,null,{timeout:3000});
+ await p.uncheck('#vibrateAlerts');assert.equal(await last(),0);
+ await p.click('#tryMismatch');
+ assert.equal((await pulses()).length,2);
+ assert(await p.isDisabled('#openUPI'));
+ await p.check('#vibrateAlerts');
+ await p.evaluate(()=>inspectQR('upi://pay?pa=test@demo&pn=Refund&am=100'));
+ assert.equal((await pulses()).length,3);
+ await p.click('#resetQR');assert.equal(await last(),0);
+ await p.evaluate(()=>inspectQR('upi://pay?pa=test@demo&am=-1'));
+ assert.equal((await pulses()).length,4);
+ await p.click('#example');
+ await p.fill('#expectedID','wrong@demo');
+ await p.click('#resetQR');
+ await p.waitForTimeout(550);
+ assert.equal((await pulses()).length,4);
+ for(const mode of ['unsupported','denied','throws']){
+  await p.evaluate(mode=>{
+   Object.defineProperty(navigator,'vibrate',{configurable:true,value:mode==='unsupported'?undefined:()=>{
+    if(mode==='throws')throw Error('Haptics denied');
+    return false;
+   }});
+  },mode);
+  await p.click('#tryMismatch');
+  assert.equal(await p.innerText('#gateDelta'),'₹100.00 more');
+  assert(await p.isDisabled('#openUPI'));
+ }
+ assert.deepEqual(errors,[]);
+ await p.close();
+ console.log('PASS',engine,'warning vibration, typing debounce, reset, mute and unsupported devices');
+}
 (async()=>{
  const server=http.createServer((req,res)=>{
   const files={'/':['index.html','text/html; charset=utf-8'],'/vendor/jsqr-1.4.0.js':['vendor/jsqr-1.4.0.js','text/javascript'],'/model/safepay-rf-100.bin':['model/safepay-rf-100.bin','application/octet-stream']};
@@ -118,6 +177,7 @@ async function check(browser,url,width){
  try{
   const url=process.argv[2]||'http://127.0.0.1:'+server.address().port+'/';
   b=await ({chromium,webkit,firefox})[engine].launch(engine==='chromium'?{channel:'chrome'}:{});
+  await checkVibration(b,url);
   for(const w of (engine==='chromium'?[390,320,768,1440]:[375,1024]))await check(b,url,w);
  }finally{if(b)await b.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
