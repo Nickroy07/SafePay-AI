@@ -12,6 +12,8 @@ async function check(browser,url,width){
  const paste=async link=>{await click('#pasteBtn');await p.fill('#linkInput',link);await click('#pasteForm button')};
  const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);
  await p.goto(url+'#scan',{waitUntil:'domcontentloaded'});
+ // Explicitly exercise the manual controls. auto-score.cjs covers the default flow.
+ await p.uncheck('#autoMode');
  await p.setInputFiles('#picture',path.join(__dirname,'paper-shop.png'));
  await p.waitForSelector('#receipt');
  await select('#intent','send');await p.fill('#expectedID','other@demo');await p.fill('#expectedAmt','245.00');
