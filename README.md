@@ -50,20 +50,24 @@ SafePay AI keeps **four separate checks independently understandable** instead o
 
 ## Automatic QR review
 
-[Try the scanner](https://nickroy07.github.io/SafePay-AI/#scan). Choose **Try an example** for a fictional request. No payment is initiated. You can turn off **Automatic review** to disable the text model and automatic paste submission. Basic QR validation and warnings remain active.
+[Try the scanner](https://nickroy07.github.io/SafePay-AI/#scan). Choose **Try an example** for a fictional request. No payment is initiated. You can turn off **Automatic review** to disable the text model, automatic paste submission and automatic Random Forest scoring. Basic QR validation and warnings remain active.
 
 The embedded nearest-neighbour model compares short spans in the QR name and note against English, Hindi and Hinglish examples using character trigrams. It can flag wording about credentials, receiving money or pressure to pay. This runs on the device without a model download, API key or network request. The comparison rules check the independently entered details separately. Missing fields stay unknown.
 
 The examples are hand-written. Unseen wording may be missed and ordinary messages can trigger warnings. The matching threshold is a similarity cutoff, not a fraud probability. A match cannot prove fraud, and a lack of matches cannot verify a recipient. If the text model fails, the receipt reports a partial review and retains the QR rules.
 
-## Optional manual AI review
+## Automatic 100-tree review and manual controls
 
-The **Manual AI review** button opens the separate 100-tree research model. Its remaining inputs are synthetic examples, so it does not decide whether a scan is safe.
+With **Automatic review** on, the first valid scan loads the same-site numeric model, verifies its digest and runs three reference checks. Once the amount is known, the scanner shows the result and full report without requiring a button. A scan without a price immediately runs the text and QR checks. Entering a valid bill amount starts the numerical review. No amount is invented.
+
+**Edit review inputs** opens the same result in AI Review. Changes recalculate the result and replace the current scan’s automatic history entry. Turn off **Automatic review** in QR check to use **Manual AI review** and **Run review**. Neither mode initiates payments.
+
+**Interpretation:** The score is an experiment with synthetic assumptions. It cannot verify the recipient or predict the likelihood of real fraud. Keep the QR warnings and the score separate.
 
 
 1. Start the camera with permission, upload an image or paste a complete UPI link. The result appears on the scan screen automatically. The receipt shows the supplied name, address and amount. Editing the bill, expected address or intent immediately updates the review. Clear details or start a new scan to remove the previous result.
 2. A fixed QR amount stays read-only, even if the bill differs. When the amount is blank or zero, the review accepts a bill amount or manual entry. An absent amount cannot generate a score.
-3. Check the assumptions before running the model. The QR does not establish the recipient category, GPS location, fraud history or account activity. Only the amount enters the numerical model from the request. Other fields start from an editable synthetic example with *New payee* and *Normal* as assumptions. The independent amount-ratio feature retains an example value because its formula is undocumented.
+3. Check the assumptions before interpreting the result. The QR does not establish the recipient category, GPS location, fraud history or account activity. Only the amount enters the numerical model from the request. Other fields start from an editable synthetic example with *New payee* and *Normal* as assumptions. The independent amount-ratio feature retains an example value because its formula is undocumented.
 4. Choose **Use my location** to compare your current device location automatically, or use *Unusual* or *High risk* as manual example inputs. The page runs the same forest again with only the location changed to *Normal*. It displays both scores even when they are identical. A separate warning remains visible regardless of score. The independent inconsistent-location flag can also trigger a warning.
 5. A mismatch, PIN cue or refund warning remains visible even if the forest returns zero. Example payments, past reviews and the GAN lab cannot supply a verdict for a different QR. No raw name, note or UPI address is stored in review history.
 
@@ -211,6 +215,7 @@ npm install --no-save --no-package-lock playwright
 npx playwright install chromium
 node tests/qr.cjs
 node tests/instant-review.cjs
+node tests/auto-score.cjs
 node tests/review-lab.cjs
 node tests/qr-review.cjs
 node tests/device-location.cjs
