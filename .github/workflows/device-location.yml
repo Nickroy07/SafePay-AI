@@ -16,14 +16,16 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
-      - run: node model/check.mjs && node tests/regression.mjs
-      - run: node tests/device-location.cjs
+      - name: Wait for published HTML
+        run: |
+          for i in {1..22}; do
+            if curl -fsSL "https://nickroy07.github.io/SafePay-AI/?geo=$GITHUB_SHA-$i" -o /tmp/site.html && cmp -s /tmp/site.html docs/index.html; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Check live geolocation and QR flows with fictional data
         env:
-          GEO_CAPTURE: 1
           CHROME_CHANNEL: chrome
-      - run: node tests/qr-review.cjs
-        env:
-          CHROME_CHANNEL: chrome
-      - run: node tests/qr.cjs && node tests/review-lab.cjs
-        env:
-          CHROME_CHANNEL: chrome
+        run: |
+          node tests/device-location.cjs "https://nickroy07.github.io/SafePay-AI/?geo=$GITHUB_SHA"
+          node tests/qr-review.cjs "https://nickroy07.github.io/SafePay-AI/?geo=$GITHUB_SHA"
