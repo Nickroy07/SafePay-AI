@@ -1025,9 +1025,9 @@ function qrSnapshot(){
  const q=lastQRSummary;
  const issues=q.rules.filter(r=>r.status==='triggered'&&r.id!=='missing-details').map(r=>r.detail);
  const bill=$('expectedAmt').value.trim();
- if(requestData.amount===null&&bill&&paise(bill)===null)issues.push('The entered bill amount is invalid.');
+
  if(requestData.amount===null&&bill&&paise(bill)!==null&&paise($('f0').value)!==paise(bill))issues.push('The review amount differs from the bill you entered.');
- if(requestData.refundCue&&!q.stop)issues.unshift('Check the refund wording before sending money.');
+
  const incomplete=!$('intent').value||!requestData.hasName||q.idStatus!=='Matches entered text'||q.amtStatus!=='Matches bill';
  return {serial:scanSerial,version:scanVersion,masked:q.maskedID,stop:q.stopRefund,issues,incomplete,
   source:requestData.amount!==null?'QR amount':manualAmount?'Entered amount':sourceAmount()!==null?'Bill amount':'Amount needed'};
@@ -1045,7 +1045,7 @@ function scanBanner(qr){
  const q=qrSnapshot();
  banner.classList.toggle('warn',!!q&&(q.issues.length>0||q.stop));
  if(!q){
-  banner.innerHTML='<div>Viewing a separate example. Your last scan is still available.</div><button type="button" data-use-scan>Use scanned QR</button>';
+  banner.innerHTML='<div>This result is separate from your current QR.</div><button type="button" data-use-scan>Use scanned QR</button>';
   return;
  }
  const bill=paise($('expectedAmt').value.trim());
@@ -1053,14 +1053,14 @@ function scanBanner(qr){
  const amt=requestData.amount===null?'No preset amount':qr.amountLabel;
  const intent={send:'Pay someone',receive:'Receive money'}[$('intent').value]||'Intent not set';
  banner.innerHTML='<div class="scanFacts"><div><small>QR payee · unverified</small><strong>'+esc(requestData.name)+'</strong><span>'+esc(q.masked)+'</span></div>'+
-  '<div><small>Requested</small><strong>'+esc(amt)+'</strong><span>'+esc(bill?'Bill '+amountText(bill/100):intent)+'</span></div>'+
-  '<div><small>QR checks</small><strong>'+esc(status)+'</strong><span>'+esc(qr.state)+'</span></div></div><a href="#scan">Check details ↗</a>';
+  '<div><small>Requested</small><strong>'+esc(amt)+'</strong><span>'+esc(bill?'Bill '+amountText(bill/100)+' · '+intent:intent)+'</span></div>'+
+  '<div><small>QR checks</small><strong>'+esc(status)+'</strong><span>'+esc(qr.hasAlert?qr.state:q.incomplete?'ID: '+qr.idStatus+' · Amount: '+qr.amtStatus:'Text match only · no bank verification')+'</span></div></div><a href="#scan">Check details ↗</a>';
 }
 $('qrContext').onclick=e=>{if(e.target.closest('[data-use-scan]'))importQR()};
 $('switchExample').onclick=()=>selectRow(samples[0],0);
-function locationWarning(row){
- if(row[6]==='high-risk')return 'High-risk location selected. Confirm that you initiated this payment.';
- if(row[6]==='unusual')return 'Unusual location selected. Check whether this change is expected.';
+function locationWarning(location){
+ if(location==='high-risk')return 'High-risk location selected. Confirm that you initiated this payment.';
+ if(location==='unusual')return 'Unusual location selected. Check whether this change is expected.';
  return '';
 }
 function locationCheck(item){
@@ -1072,7 +1072,7 @@ function locationCheck(item){
  return '<section class="locationCheck"><h3>What changed with location?</h3><div><span>Normal <b>'+normal.toFixed(4)+'</b></span><span>'+fieldText(item.row,6)+' <b>'+item.res.score.toFixed(4)+'</b></span></div><p>'+esc(msg)+' The warning still applies. This is a manual selection. SafePay does not read GPS.</p></section>';
 }
 function pendingReview(){
- const q=qrSnapshot(),loc=locationWarning({6:$('f6').value}),missing=q&&!$('f0').value;
+ const q=qrSnapshot(),loc=locationWarning($('f6').value),missing=q&&!$('f0').value;
  const title=q?.stop?'Stop and verify':q?.issues.length?'Check the QR warning':missing?'Enter the bill amount':loc?'Verify the location':q?'Ready to review':'Ready for a fresh review';
  const lead=[...(q?.issues||[]),loc].filter(Boolean).join(' ')||(missing?'This QR does not specify an amount. Enter the exact bill total.':q?'Check the assumptions, then run the review for this amount.':'Run the review to see how your edits affect the result.');
  const caution=!!(q?.stop||q?.issues.length||loc);
@@ -1082,7 +1082,8 @@ function pendingReview(){
 
 function inputWarnings(row){
  const flags=[];
- if(locationWarning(row))flags.push(locationWarning(row));
+ const locationFlag=locationWarning(row[6]);
+ if(locationFlag)flags.push(locationFlag);
  if(row[13])flags.push('The inconsistent location flag is on.');
  if(row[4])flags.push('The device is marked as unfamiliar.');
  if(row[5])flags.push('VPN or proxy use is selected. Check the network you are using.');
@@ -1195,7 +1196,7 @@ function render(item,id){
  const {row,res,qr:q}=item,high=res.score>.5,flags=inputWarnings(row);
  const issues=[...(q?.issues||[]),...flags];
  const caution=high||issues.length>0||!!q;
- const title=q?.stop?'Stop and verify':q?.issues.length?'Check the QR warning':locationWarning(row)&&!flags.slice(1).length?'Verify the location':issues.length?'Pause and check the details':high?'Elevated risk signals':q?'Verify the payment details':'Low observed risk';
+ const title=q?.stop?'Stop and verify':q?.issues.length?'Check the QR warning':locationWarning(row[6])&&flags.length===1?'Verify the location':issues.length?'Pause and check the details':high?'Elevated risk signals':q?'Verify the payment details':'Low observed risk';
  const relation=high?'above':res.score===.5?'at':'below';
  const reason=issues.length?issues.join(' ')+(high?' The model score is also above its threshold.':' A score at or below 0.50 does not clear this warning.'):
    high?'The inputs resemble patterns flagged in the synthetic training data.':q?'This score uses assumed payment context. It cannot establish that the payee is genuine.':'The score is '+relation+' its threshold. No separate warning rule was triggered.';
@@ -1298,7 +1299,7 @@ function historyView(){
  }
  $('log').innerHTML=shown.map(({item,idx})=>{
   const kindLabel=item.kind==='qr'?'QR check':item.kind==='review'?(item.qr?'QR review':'AI review'):'GAN vector';
-  const main=item.kind==='qr'?esc(item.maskedID||'Masked ID')+' · '+esc(item.amountLabel||'No amount'):item.row?'₹'+Number(item.row[0]).toLocaleString('en-IN',{maximumFractionDigits:2}):'Synthetic vector';
+  const main=item.kind==='qr'?esc(item.maskedID||'Masked ID')+' · '+esc(item.amountLabel||'No amount'):item.row?(item.qr?esc(item.qr.masked)+' · ':'')+amountText(item.row[0]):'Synthetic vector';
   const ver=item.modelVersion?' · '+esc(item.modelVersion):'';
   const meta=item.res?'Score '+item.res.score.toFixed(4)+ver:esc(item.detail||'Local check');
   const openBtn=item.kind==='qr'?'<span></span>':('<button type="button" data-open="'+idx+'">Reopen →</button>');
@@ -1318,7 +1319,7 @@ $('log').onclick=e=>{
  if(item.row){
   const same=item.qr&&requestData&&item.qr.serial===scanSerial&&item.qr.version===scanVersion;
   selectRow(item.row,item.index,!!same);
-  if(same)manualAmount=item.qr.source==='Entered amount';
+  if(same){manualAmount=item.qr.source==='Entered amount';updateQRForm()}
   if(item.qr&&!same){
    $('mode').textContent='Past review';
    $('scenario').textContent='Saved inputs from an earlier QR review. They are not linked to the current scan.';
@@ -1572,7 +1573,7 @@ function evaluateSafetyRules({qr,intent,expected,bill,parseError}){
  if(!intent)missing.push('intent (pay/receive)');
  if(!qr.hasName)missing.push('payee name in QR');
  if(!expected)missing.push('expected UPI ID');
- if(qr.amount===null)missing.push('QR amount');
+ if(qr.amount===null)missing.push('preset QR amount');
  if(missing.length)rules.push({id:'missing-details',label:'Missing payment details',status:'triggered',detail:'Not provided yet: '+missing.join(', ')+'.'});
  else rules.push({id:'missing-details',label:'Missing payment details',status:'clear',detail:'All expected comparison fields are present.'});
 
@@ -1594,7 +1595,7 @@ function renderConsolidated(){
  const qr=lastQRSummary,ai=(qr&&!linked)?null:lastAI;
  scanBanner(qr);
  if(!qr&&!ai){$('summaryScan').innerHTML=$('summaryReview').innerHTML='';return}
- const qrAlert=!!(qr&&qr.hasAlert);
+
  const aiElevated=!!(ai&&(ai.state===RESULT_STATES.elevated||ai.state.startsWith('Warning')||ai.state.startsWith('Stop')));
  const aiUnavail=!!(ai&&ai.state===RESULT_STATES.unavailable)||(started&&!ready&&!ai);
  const aiInsuff=!!(ai&&ai.state===RESULT_STATES.insufficient);
@@ -1604,7 +1605,7 @@ function renderConsolidated(){
  else if(qr&&qr.idMismatch){overall='Recipient mismatch detected';tone='warn';next='Do not proceed until the recipient UPI ID is independently verified from a trusted source.'}
  else if(qr&&qr.amtMismatch){overall='Amount mismatch detected';tone='warn';next='Do not proceed until the bill amount matches the payment request.'}
  else if(qr&&qr.hasAlert){overall='Check the QR warning';tone='warn';next='Check the flagged details with the intended recipient through a trusted channel.'}
- else if(aiElevated){overall=ai.state.startsWith('Warning')?'Review the input warnings':'Elevated model risk detected';tone='warn';next='Pause and independently verify payment details and recipient identity before paying.'}
+ else if(aiElevated){overall=ai.state.startsWith('Stop')?'Stop and verify':ai.state.startsWith('Warning')?'Review the input warnings':'Elevated model risk detected';tone='warn';next=ai.qr?.issues.length?qrAdvice(ai.qr):nextStep(ai.row,ai.res.score>.5)}
  else if(aiInsuff){overall=RESULT_STATES.insufficient;tone='muted';next='Provide valid values for all 22 AI model features or rely on independent verification inside your UPI app.'}
  else if(aiUnavail){overall='AI assessment unavailable';tone='muted';next='QR validation and rules still apply, but no AI verdict was produced. Do not treat this as a safe result — verify details independently.'}
  else if(qr&&qr.rules.some(r=>r.status!=='clear')){overall='Some details still need verification';tone='muted';next='Compare the UPI ID and amount with a trusted source. Check the registered name in the payment app.'}
@@ -1614,7 +1615,7 @@ function renderConsolidated(){
  const ruleBox='<div class="'+(triggeredRules.length?'flag-card':'')+'"><small>2 · Rule-engine findings (not AI)</small><h4 style="margin:4px 0">'+(qr?(triggeredRules.length?triggeredRules.length+' rule(s) triggered':'No warning rules triggered'):'Not yet run')+'</h4><p class="note" style="margin:0">'+(qr?(triggeredRules.length?triggeredRules.map(r=>esc(r.label)).join(' · '):'Checked mismatch, missing details, refund, PIN and urgency rules.'):'Runs transparently alongside QR parsing.')+'</p></div>';
  let aiBox='';
  if(ai&&ai.res){
-  const sigs=getAISignals(ai).map(s=>esc(s.name)+' ('+(s.v>=0?'+':'')+s.v.toFixed(3)+')').join(', ');
+  const sigs=getAISignals(ai,22).filter(s=>s.i!==6||ai.row[6]==='normal').slice(0,3).map(s=>esc(s.name)+' ('+(s.v>=0?'+':'')+s.v.toFixed(3)+')').join(', ');
   aiBox='<div class="'+(aiElevated?'flag-card':'')+'"><small>3 · AI assessment ('+MODEL_VERSION+')</small><h4 style="margin:4px 0">'+esc(ai.state)+'</h4><p class="note" style="margin:0">Uncalibrated score: '+ai.res.score.toFixed(4)+' (100 trees)<br>Time: '+esc(fmtTime(ai.timestamp))+'<br>Signals: '+sigs+'</p></div>';
  }else if(ai&&ai.state===RESULT_STATES.insufficient){
   aiBox='<div class="unavail-card"><small>3 · AI assessment ('+MODEL_VERSION+')</small><h4 style="margin:4px 0">'+RESULT_STATES.insufficient+'</h4><p class="note" style="margin:0">'+esc(ai.reason||'Missing or out-of-domain inputs.')+'</p></div>';
@@ -1646,6 +1647,7 @@ function clearRequest(){
  for(const id of ['intent','expectedID','expectedAmt','linkInput','picture'])$(id).value='';
  for(const id of ['qrName','qrAddr','qrAmount','qrNotes','outcome','scanMessage','qrRules'])$(id).textContent='';
  if(wasLinked)selectRow(samples[0],0);
+ $('allChecks').open=false;
  $('handoffNote').textContent='';
  renderConsolidated();
 }

@@ -19,6 +19,7 @@ jobs:
       - run: node model/check.mjs && node tests/regression.mjs
       - run: node tests/qr-review.cjs
         env:
+          CAPTURE_QR: 1
           CHROME_CHANNEL: chrome
       - run: node tests/qr.cjs && node tests/review-lab.cjs
         env:
