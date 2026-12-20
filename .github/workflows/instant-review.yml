@@ -1,0 +1,28 @@
+name: Check automatic QR review
+on:
+  push:
+    branches: [feature/instant-qr-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      CHROME_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - run: node tests/regression.mjs
+      - run: SHOW_AUTO=1 node tests/instant-review.cjs
+      - run: node tests/qr.cjs
+      - run: node tests/qr-review.cjs
+      - run: node tests/device-location.cjs
+      - run: node tests/insights.cjs
+      - run: node tests/review-lab.cjs
