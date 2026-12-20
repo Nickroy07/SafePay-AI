@@ -16,6 +16,7 @@ async function check(browser,url,width){
  await p.goto(url+'#model',{waitUntil:'domcontentloaded'});
  await p.waitForSelector('#status[data-state=ready]');
  const get=s=>p.innerText('#'+s),click=s=>p.click('#'+s);
+ await p.waitForFunction(()=>!document.getElementById('lmState').textContent.includes('Checking'));
  console.log('PASS native availability',width,await get('lmState'));
  await click('benchmark');
  await p.waitForSelector('#reportFile:enabled');
