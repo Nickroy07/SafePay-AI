@@ -6,7 +6,7 @@
 [![Model Version](https://img.shields.io/badge/Model-rf--100--synth--v1-002970?style=for-the-badge)](#model-integrity--cryptographic-hashes)
 [![No Backend](https://img.shields.io/badge/Architecture-Static%20HTML%20%2F%20Local%20Inference-112e2e?style=for-the-badge)](#architecture)
 
-> **Independent Hackathon Prototype:** SafePay AI is **not** affiliated with, endorsed by, or live-integrated into Paytm or any bank. It cannot authenticate bank account ownership, initiate transfers, or approve/block payments. The research classifier uses synthetic, rule-labelled data and reports **uncalibrated model scores**, not real-world fraud probabilities.
+> **Independent Hackathon Prototype:** SafePay AI is **not** affiliated with, endorsed by, or live-integrated into Paytm or any bank. It cannot verify account ownership, authorise transfers, or determine payment status. An explicit handoff can open a compatible UPI app with reviewed details. The research classifier uses synthetic, rule-labelled data and reports **uncalibrated model scores**, not real-world fraud probabilities.
 
 ---
 
@@ -40,13 +40,29 @@ SafePay AI keeps **four separate checks independently understandable** instead o
 | Section | Hash | What It Does |
 | --- | --- | --- |
 | **Motion Landing + Paytm Pilot** | `#home` | Scroll-scrubbed all-intra editorial video (1920×1080, 241 frames, 0.115 eased rAF scrub, SVG grain, chapter rail `01–04`, iOS unlock), plus a slide-over **Paytm 45-Day Pilot** drawer & copyable brief generator. |
-| **QR Check** | `#scan` | Camera scan, image upload (up to 12 MB: PNG/JPG/WebP/BMP/GIF), or pasted UPI link. Uses native hardware **`BarcodeDetector`** where supported with a fast, white-backed multi-pass **`jsQR`** fallback (1.8s budget). Handles real Paytm/PhonePe/GPay UPI parameters (`cu=inr`, `am=` / `am=0.00`, `+` in VPA, `mc`, `mode`, `orgid`, `sign`, `tr`). |
+| **QR Check** | `#scan` | Camera scan, image upload (up to 12 MB: PNG/JPG/WebP/BMP/GIF), or pasted UPI link. Uses native hardware **`BarcodeDetector`** where supported with a fast, white-backed multi-pass **`jsQR`** fallback (1.8s budget). Reads common UPI parameters (`cu=inr`, `am=` / `am=0.00`, `+` in VPA, `mc`, `mode`, `orgid`, `sign`, `tr`). |
 | **AI Review** | `#review` | Review a scanned request or edit a sample. See the next step, QR and input warnings, a location comparison and a breakdown of the 100 trees. |
 | **GAN Lab** | `#generator` | Edit any of 22 generated values, paste a whole array, restore the original or generate a new sample. Compare the original and edited scores using the same fixed forest. The experiment never replaces an AI review. |
 | **Session History** | `#history` | In-memory history (up to 50 items, cleared on reload) with separate filter tabs (**All**, **QR checks**, **AI reviews**, **GAN lab**), timestamps, model version, masked UPI IDs (e.g., `pa***@demo`), single-row deletion (`×`), clear-all, and a **privacy notice before CSV export**. |
 | **Model evidence** | `#model` | Exact 22-feature order, preprocessing notes, SHA-256 verification hashes, GAN training provenance, privacy guarantees, and explicit limitations. |
 
 ---
+
+## Pre-payment safety gate
+
+Open [QR check](https://nickroy07.github.io/SafePay-AI/#scan) and choose **Try ₹100 vs ₹200**. The receipt and gate show the expected amount, the QR amount and ₹100.00 more. The example cannot open a payment app.
+
+1. Enter the intended amount, choose whether you are paying or receiving, and optionally enter the expected recipient UPI ID from a trusted source. These fields are available before and after scanning.
+2. The gate compares integer paise and checks the UPI ID case-insensitively. A one-paise difference in either direction blocks handoff. Blank, absent and zero QR amounts are treated as open amounts. Enter a positive bill amount to proceed. Malformed amounts, duplicate fields and unsupported currencies are rejected.
+3. The gate stops for refund, credential and pressure cues, receiving intent, mismatches and unsupported requests. Ask for a fresh QR or confirm the bill independently. A checkbox cannot override a failed check. Neither model controls eligibility. Text rules can miss scams or flag ordinary wording.
+4. For eligible requests, check the recipient and amount independently, tick the confirmation and choose **Open UPI app**. SafePay parses the original QR again and checks the current inputs against the confirmed snapshot. Editing, leaving the scan screen, changing apps, rescanning or attempting a handoff invalidates the confirmation.
+5. Check the registered recipient name and exact amount in the UPI app. The QR name is self-reported. Only the UPI app can take payment authorisation. SafePay cannot determine whether the app opened, whether money moved or whether the bank accepted a payment. Check payment status before retrying.
+
+**Compatibility.** Handoff requires a browser and device with a handler for generic `upi://pay` links. Some mobile browsers, in-app webviews and desktop systems do not support this. Use the original QR on a supported phone and compare details again. A desktop check cannot protect a separate payment made outside SafePay.
+
+**Scope.** SafePay constructs a fresh INR payment URI with the reviewed address, name and amount plus supported note and transaction fields. It does not forward arbitrary URLs, signatures, minimum-amount instructions or unknown parameters. These requests remain review-only, as do demo addresses, nameless requests and amounts above the prototype’s ₹10,00,000 limit. The app never requests a PIN or OTP.
+
+[Payment safety guidance from NPCI](https://www.npci.org.in/fraud-awareness) · [Generic UPI intent overview](https://developers.google.com/pay/india/api/android/in-app-payments)
 
 ## Automatic QR review
 
@@ -216,6 +232,8 @@ npx playwright install chromium
 node tests/qr.cjs
 node tests/instant-review.cjs
 node tests/auto-score.cjs
+# Uses a test recorder at the app boundary. No payment app is opened.
+node tests/payment-gate.cjs
 node tests/review-lab.cjs
 node tests/qr-review.cjs
 node tests/device-location.cjs
