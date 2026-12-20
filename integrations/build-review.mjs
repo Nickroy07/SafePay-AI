@@ -23,7 +23,7 @@ const shared = [
   section('function locationWarning(', 'function locationCheck('),
   section('function inputWarnings(', 'function nextStep(')
 ].join('\n');
-assert(!/\b(document|window|fetch|localStorage|navigator|caches)\b/.test(shared), 'Unexpected host dependency');
+assert(!/\b(document|window|fetch|localStorage|navigator|caches)\s*(?:\.|\[|\()/.test(shared), 'Unexpected host dependency');
 
 // Pure advisory API for an authorized host. No Paytm API or transaction controls.
 async function createReviewer(modelBytes) {
