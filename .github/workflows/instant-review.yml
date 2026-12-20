@@ -1,7 +1,7 @@
 name: Check automatic QR review
 on:
   push:
-    branches: [feature/instant-qr-review, main]
+    branches: [feature/instant-qr-review, feature/pre-payment-gate, main]
     paths: ['docs/**', 'tests/**', '.github/workflows/instant-review.yml']
   workflow_dispatch:
 permissions:
@@ -28,6 +28,27 @@ jobs:
       - run: node tests/device-location.cjs
       - run: node tests/insights.cjs
       - run: node tests/review-lab.cjs
+  gate:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+    env:
+      GATE_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - if: matrix.engine != 'chromium'
+        run: npx playwright install --with-deps "$GATE_ENGINE"
+      - run: SHOW_GATE=1 node tests/payment-gate.cjs
   live:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -55,3 +76,4 @@ jobs:
           exit 1
       - run: node tests/instant-review.cjs "$SITE?release=$GITHUB_SHA"
       - run: node tests/auto-score.cjs "$SITE?release=$GITHUB_SHA"
+      - run: node tests/payment-gate.cjs "$SITE?release=$GITHUB_SHA"
