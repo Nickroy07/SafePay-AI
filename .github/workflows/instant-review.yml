@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
-      - run: node tests/regression.mjs
+      - run: node tests/auto-score.cjs
       - run: node tests/instant-review.cjs
       - run: node tests/qr.cjs
       - run: node tests/qr-review.cjs
