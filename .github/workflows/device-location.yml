@@ -1,0 +1,29 @@
+name: Check opt-in device location and QR reviews
+on:
+  push:
+    branches: [feature/device-location-review]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - run: node model/check.mjs && node tests/regression.mjs
+      - run: node tests/device-location.cjs
+        env:
+          GEO_CAPTURE: 1
+          CHROME_CHANNEL: chrome
+      - run: node tests/qr-review.cjs
+        env:
+          CHROME_CHANNEL: chrome
+      - run: node tests/qr.cjs && node tests/review-lab.cjs
+        env:
+          CHROME_CHANNEL: chrome
