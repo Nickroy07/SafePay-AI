@@ -147,7 +147,58 @@ header{padding-block:20px}
 #autoScore strong,#autoScore span{display:block}
 #autoScore strong{font-size:16px;letter-spacing:-.02em}
 #autoScore span{font-size:13px;white-space:pre-line;margin-top:4px}
-#quickBill{padding:14px 16px;margin-bottom:12px;background:#fff;border-radius:12px;color:#153947}
+
+#quickBill.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:12px;background:transparent;padding:0;margin:18px 0 12px;color:var(--ink)}
+#quickBill label{line-height:1.45;font-size:14px}
+#quickBill label span{color:var(--dim);font-size:12px;font-weight:450}
+#quickBill input,#quickBill select{width:100%;min-width:0;height:46px;min-height:44px;padding:9px 10px;font-size:16px;line-height:1.4;border-radius:10px;background:#fff}
+#quickBill label:nth-child(3),#planHint{grid-column:1/-1}
+#planHint,#handoffHelp,#launchState{font-size:13px;line-height:1.45;color:var(--dim)}
+#planSlot:empty{display:none}
+#scan .story .buttons{margin-top:17px}
+#scan .story h1{font-size:clamp(45px,5vw,68px)}
+#scan .story p{font-size:16px}
+#gateFlash{margin:10px 0 0;padding:10px 12px;background:#fff7ef;border-left:4px solid #b63d1a;border-radius:5px;color:#84280e;font-size:15px;font-weight:680;line-height:1.55;white-space:pre-line;font-variant-numeric:tabular-nums}
+#paymentGate{--gate:#144b55;--tint:#edf5f4;--line:#cddfdf;overflow-wrap:anywhere;scroll-margin:15px;color:var(--ink);margin-bottom:22px;min-width:0}
+#paymentGate[data-state=blocked]{--gate:#932909;--tint:#fff0e5;--line:#f6bf9d}
+#paymentGate[data-state=review],#paymentGate[data-state=confirmed]{--gate:#144589;--tint:#eef5ff;--line:#b8cfee}
+.gateHead{color:var(--gate);display:flex;align-items:center;gap:13px}
+.gateHead svg{flex:none}
+.gateHead small{color:inherit;font-size:11px;letter-spacing:.1em}
+.gateHead h2{font-size:clamp(22px,2vw,28px);line-height:1.16;margin:4px 0;letter-spacing:-.035em}
+#gateNotice{margin:13px 0;font-size:15px;color:var(--gate);font-weight:570;white-space:pre-line}
+#gateNumbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 4px;border-radius:12px;background:var(--tint);color:var(--gate);border:1px solid var(--line);margin:14px 0}
+#gateNumbers div{padding:0 11px;min-width:0}
+#gateNumbers div+div{border-left:1px solid var(--line)}
+#gateNumbers dt,.gateIds span{font-size:12px;font-weight:550}
+#gateNumbers dd{font-weight:720;font-variant-numeric:tabular-nums;margin:4px 0 0;font-size:clamp(16px,1.45vw,21px);letter-spacing:-.025em;line-height:1.35}
+.gateIds>div{display:flex;gap:10px;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--edge);padding:8px 0}
+.gateIds span{color:var(--dim);flex-shrink:0}
+.gateIds bdi{font-size:14px;font-weight:650;min-width:0;text-align:right}
+#gateReview{border-top:1px solid var(--edge);padding-top:15px;margin-top:17px}
+#gateTerms{font-weight:630;font-size:15px}
+#gateReview .verify-check{font-size:14px;margin:10px 0 12px}
+#independentCheck{width:20px;height:20px;accent-color:#006654}
+#openUPI{width:100%;min-height:50px;font-size:16px;padding:12px 10px;white-space:normal}
+#openUPI:disabled{cursor:not-allowed;opacity:1;background:#e5ebe9;border-color:#d4dedc;color:#485956}
+#handoffHelp,#launchState{margin:10px 0 0}
+#launchState{color:var(--ink);font-weight:600}
+#launchState:empty{display:none}
+#scan .gateDetails{margin-top:15px}
+#scan .gateDetails summary{font-weight:650;margin:8px 0}
+#scan .gateDetails #outcome{margin-top:14px}
+@media(max-width:560px){
+ #quickBill.match{grid-template-columns:minmax(0,1fr);gap:10px}
+ #gateNumbers{display:block;padding:6px 12px}
+ #gateNumbers div{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;gap:12px}
+ #gateNumbers div+div{border-left:0;border-top:1px solid var(--line)}
+ #gateNumbers dd{margin:0;text-align:right}
+ #gateNumbers dt{flex:none}
+ .gateIds>div{display:grid;gap:3px}
+ .gateIds bdi{text-align:left}
+ #scan .story h1{font-size:clamp(38px,11vw,48px)}
+}
+
 #quickBill input{width:100%;min-height:44px}
 #scanReport{min-width:0;margin-bottom:24px;overflow-wrap:anywhere}
 #scanReport .report{width:100%}
@@ -751,13 +802,21 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 <div class="cover">
 <div class="story"><small><i></i> UPI request checker</small>
 <h1>Check before<br>you <em>pay.</em></h1>
-<p>Scan a QR for an instant review. If the price is missing, enter it once. The model runs automatically.</p>
+<p>Enter the bill amount and scan the QR. SafePay compares both before you can open a UPI app.</p>
+<div id="planSlot">
+ <div id="quickBill" class="match">
+  <label id="billLabel">Expected amount (₹)<input id="expectedAmt" inputmode="decimal" autocomplete="off" placeholder="e.g. 100.00" aria-describedby="planHint"></label>
+  <label>Expected UPI ID <span>(optional)</span><input id="expectedID" placeholder="shop@bank" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr"></label>
+  <label>Your intention<select id="intent" autocomplete="off"><option value="">Choose one</option><option value="send">Pay someone</option><option value="receive">Receive money or a refund</option></select></label>
+  <div id="planHint">Use your bill or a trusted source. You can also fill these in after scanning.</div>
+ </div>
+</div>
 <label class="autoChoice"><input type="checkbox" role="switch" id="autoMode" checked autocomplete="off">Automatic review</label>
 <div class="buttons"><button class="primary" id="camera"><svg viewBox="0 0 24 24"><path d="M8 4H5Q3 4 3 6V9M16 4H19Q21 4 21 6V9M21 15V18Q21 20 19 20H16M8 20H5Q3 20 3 18V15M2 12H22"/></svg>Scan QR</button><button id="upload"><svg viewBox="0 0 24 24"><path d="M3 15V19Q3 21 5 21H19Q21 21 21 19V15M12 3V16M6 9L12 3L18 9"/></svg>Upload image</button></div>
 <input hidden id="picture" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif">
-<div class="entry"><button id="pasteBtn" type="button" aria-expanded="false" aria-controls="pasteForm">Paste a UPI link</button><span>or</span><button type="button" id="example">Try an example ↗</button></div>
-<form id="pasteForm" hidden><label for="linkInput">UPI payment link</label><div class="flex"><input type="text" id="linkInput" required maxlength="2048" placeholder="upi://pay?pa=…" autocomplete="off" spellcheck="false"><button class="primary">Read link</button></div></form>
-<p id="scanMessage" role="status"></p><a href="#tutorial" class="hiGuide" lang="hi">▷ हिंदी में सीखें · 1 मिनट</a>
+<div class="entry"><button id="pasteBtn" type="button" aria-expanded="false" aria-controls="pasteForm">Paste a UPI link</button><span>or</span><button type="button" id="example">Try an example ↗</button><button type="button" id="tryMismatch">Try ₹100 vs ₹200</button></div>
+<form id="pasteForm" hidden><label for="linkInput">UPI payment link</label><div class="flex"><input type="text" id="linkInput" required placeholder="upi://pay?pa=…" autocomplete="off" spellcheck="false"><button class="primary">Read link</button></div></form>
+<p id="scanMessage" role="alert"></p><a href="#tutorial" class="hiGuide" lang="hi">▷ हिंदी में सीखें · 1 मिनट</a>
 </div>
 <div id="reader" class="reader">
 <div class="spaced readTop"><small id="readerTitle">QR reader</small><span id="readerState">On device</span></div>
@@ -765,8 +824,8 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 <div id="live" hidden><video muted playsinline autoplay id="stream" aria-label="Live QR scanner"></video><div id="frame"></div><button id="stopCam">Stop camera</button></div>
 <div id="receipt" hidden><article id="instantReview" aria-labelledby="instantTitle" role="status" aria-live="polite" aria-atomic="true">
  <small id="instantLabel"></small><h2 id="instantTitle"></h2>
- <ul id="instantReasons"></ul><div id="instantModel"></div><div id="autoScore" hidden></div>
-</article><div id="quickBill" hidden></div><div class="ticket">
+ <div id="gateFlash" hidden></div><ul id="instantReasons"></ul><div id="instantModel"></div><div id="autoScore" hidden></div>
+</article><div class="ticket">
 <small id="qrKind">Payment request</small><h2 id="qrName"></h2>
 <div class="payAddr" id="qrAddr"></div><div class="amt" id="qrAmount"></div>
 <div id="qrNotes"></div></div>
@@ -775,20 +834,40 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 </div>
 <div id="scanReviewGrid">
 <div id="check" class="panel" hidden>
-<div class="spaced"><h2>Compare with your bill</h2><small>Local check only</small></div>
+<section id="paymentGate" aria-labelledby="gateTitle" data-state="waiting">
+ <div class="gateHead">
+  <svg width="28" height="32" viewBox="0 0 28 32" fill="none" aria-hidden="true"><path d="M14 2 26 7v8c0 7-5.5 12-12 15C7.5 27 2 22 2 15V7Z" stroke="currentColor" stroke-width="2"/><path d="M14 10v6m0 5v.2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+  <div><small>Pre-payment safety gate</small><h2 id="gateTitle" role="status" aria-live="polite"></h2></div>
+ </div>
+ <div id="gateNotice" role="alert" aria-atomic="true"></div>
+ <dl id="gateNumbers">
+  <div><dt>Expected</dt><dd id="gateBill"></dd></div>
+  <div><dt>QR amount</dt><dd id="gateQR"></dd></div>
+  <div><dt>Difference</dt><dd id="gateDelta"></dd></div>
+ </dl>
+ <div class="gateIds">
+  <div><span>QR recipient</span><bdi id="gatePayee" dir="ltr"></bdi></div>
+  <div><span>Expected recipient</span><bdi id="gateExpected" dir="ltr"></bdi></div>
+ </div>
+ <div id="gateSlot"></div>
+ <div id="gateReview">
+  <div id="gateTerms"></div>
+  <label class="verify-check"><input type="checkbox" id="independentCheck" autocomplete="off" disabled><span id="confirmText">I checked the amount and UPI ID independently.</span></label>
+  <button class="primary" type="button" id="openUPI" disabled aria-describedby="gateNotice handoffHelp">Open UPI app</button>
+  <p id="launchState" role="status"></p>
+  <p id="handoffHelp">Requires an installed UPI app and a supported browser. On a computer, use your phone to scan the original QR. Always check the registered name and amount in the payment app before authorising.</p>
+ </div>
+</section>
+<details class="gateDetails"><summary>See all checks</summary>
 <div class="split-status">
   <div class="mini-card"><small>Step A · Extracted from QR (untrusted)</small><h4 id="extractState">QR information extracted</h4><p class="note" style="margin:0">What the QR code claims. A QR can claim any recipient name. Always inspect inside your payment app.</p></div>
   <div class="mini-card"><small>Step B · Independent verification</small><h4 id="verifyState">Not yet verified</h4><p class="note" style="margin:0">Matching text here does not prove bank account ownership. Confirm the registered name inside your UPI app.</p></div>
 </div>
-<div class="match"><label>Your intention<select id="intent"><option value="">Choose one</option><option value="send">Pay someone</option><option value="receive">Receive money or a refund</option></select></label>
-<label>Expected UPI ID<input id="expectedID" maxlength="150" placeholder="From a trusted source" autocomplete="off" spellcheck="false"></label>
-<label id="billLabel">Bill amount (₹)<input id="expectedAmt" maxlength="14" inputmode="decimal" autocomplete="off" placeholder="e.g. 250.00"></label></div>
 <div id="outcome" role="status"></div>
-<label class="verify-check"><input type="checkbox" id="independentCheck"><span>I understand that SafePay cannot verify bank ownership, and I will independently confirm the recipient name &amp; amount inside my payment app before paying.</span></label>
 <div class="rules-box">
   <div class="spaced"><h3>Rule-based safety checks</h3><small>Transparent rules · not AI</small></div>
   <ul id="qrRules" class="rules-list"></ul>
-</div>
+</div></details>
 <div class="buttons" style="margin-top:16px">
   <button type="button" class="primary" id="toReview">Manual AI review →</button>
   <span class="note" id="handoffNote">QR details carry over automatically.</span>
@@ -1225,10 +1304,6 @@ function syncScanReport(){
  $('run').hidden=auto;
  $('toReview').textContent=auto?'Edit review inputs →':'Manual AI review →';
  $('handoffNote').textContent=auto?'Changes update the result automatically.':'Use Manual AI review to run the numerical model.';
- const openBill=auto&&requestData.amount===null;
- const billHome=openBill?$('quickBill'):$('intent').closest('.match');
- if($('billLabel').parentElement!==billHome)billHome.append($('billLabel'));
- $('quickBill').hidden=!openBill;
  const badge=$('autoScore');
  badge.hidden=!auto;
  badge.textContent='';delete badge.dataset.state;
@@ -2004,7 +2079,7 @@ function parseRequest(value){
   const key=item.slice(0,idx).toLowerCase();
   if(!/^[a-z0-9._-]+$/.test(key)||fields.has(key))invalid('Duplicate or invalid fields. Ask for a fresh QR code.');
   let val;
-  try{val=decodeURIComponent(key==='pa'?item.slice(idx+1):item.slice(idx+1).replace(/\+/g,' '))}
+  try{val=decodeURIComponent(['pa','am','cu'].includes(key)?item.slice(idx+1):item.slice(idx+1).replace(/\+/g,' '))}
   catch{invalid('Invalid encoding in the payment request.')}
   if(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(val))invalid('Hidden characters detected. Ask for a fresh QR code.');
   fields.set(key,val);
@@ -2013,15 +2088,23 @@ function parseRequest(value){
  const note=(fields.get('tn')||'').trim();
  if(!VPA.test(addr)||name.length>140||note.length>250)invalid('Missing or unsupported UPI ID, name or note. Check the original request.');
  if(fields.has('cu')&&fields.get('cu').trim()&&fields.get('cu').trim().toUpperCase()!=='INR')invalid('Only INR payment requests are supported.');
- const rawAmt=fields.has('am')?fields.get('am').trim():'';
+ const rawAmt=fields.get('am')||'';
  const zeroAmt=rawAmt===''||/^0+(?:\.0{1,2})?$/.test(rawAmt);
  const amount=zeroAmt?null:paise(rawAmt);
  if(fields.has('am')&&!zeroAmt&&amount===null)invalid('The amount is invalid. Ask the recipient for a corrected request.');
- const combined=(name+' '+note).normalize('NFKC').toLowerCase();
- const refundCue=/\b(refund|cashback|reward|prize|lottery|kyc|claim|collect|receive money|won)\b/.test(combined);
- const pinCue=/\b(enter pin|upi pin|m-?pin|otp|secret pin)\b/.test(combined);
- const urgencyCue=/\b(urgent|immediately|police|cbi|customs|blocked|suspended|verify account|penalty|fine|last warning|customer care|helpdesk|digital arrest)\b/.test(combined);
- return {addr,name,hasName,note,amount,refundCue,pinCue,urgencyCue,other:[...fields.keys()].some(k=>!['pa','pn','am','cu','tn','tr','mc','mode','orgid','sign','purpose','url','mam','tid','ver'].includes(k))};
+ const combined=(name+' '+note).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ');
+ const refundCue=/\b(refunds?|cash\s*back|rewards?|prize|lottery|kyc|claim|collect|receive (money|cash)|scan to (receive|recieve)|money back|payment reversal|pais[ae] wapas|paise lene ke liye|inaam jeeto|won)\b|पैसे वापस|पैसे पाने|रिफंड|कैशबैक|इनाम/.test(combined);
+ const pinCue=/\b((enter|share|send|tell me your) (your )?(upi )?pin|upi pin|m ?pin|o ?t ?p|secret pin|verification code|share the code|pin (daalo|dalo|batao|bataiye))\b|ओटीपी|पिन (डाल|बता)/.test(combined);
+ const urgencyCue=/\b(urgent|immediately|police|cbi|customs|blocked|suspended|verify account|penalty|fine|last warning|customer care|helpdesk|digital arrest|pay (right now|within minutes)|account (will be closed|will expire)|avoid account suspension|abhi payment karo|jaldi paise bhejo|khata band)\b|तुरंत भुगतान|अकाउंट बंद|खाता बंद|अभी पैसे भेजो/.test(combined);
+ // Never silently strip signatures, minimum amounts, URLs or unknown merchant fields.
+ const allowed=['pa','pn','am','cu','tn','tr','mc','mode','orgid','ver'];
+ const other=[...fields.keys()].some(k=>!allowed.includes(k));
+ const formats={tr:/^[\w.-]{1,64}$/,mc:/^\d{4}$/,mode:/^\d{2}$/,orgid:/^\d{1,12}$/,ver:/^\d{1,2}(\.\d{1,2})?$/};
+ const unsupported=other||Object.entries(formats).some(([k,re])=>fields.has(k)&&!re.test(fields.get(k)))||
+  /[&=#?%]|https?:|upi:|www\./i.test(name+' '+note)||/^[.+-]|@[-.]|[.-]$|\.\./.test(addr)||
+  (fields.has('cu')&&!fields.get('cu').trim())||fields.get('pa')!==addr;
+ const forward=['tn',...Object.keys(formats)].filter(k=>fields.get(k)).map(k=>[k,fields.get(k)]);
+ return {addr,name,hasName,note,amount,refundCue,pinCue,urgencyCue,other,unsupported,forward};
 }
 let requestData=null,stream=null,scanToken=0,frameHandle,starting=false;
 function evaluateSafetyRules({qr,intent,expected,bill,parseError}){
@@ -2063,6 +2146,139 @@ function evaluateSafetyRules({qr,intent,expected,bill,parseError}){
 
  return rules;
 }
+// The handoff policy uses only the original QR and explicit user inputs.
+// No AI result, history item, UI label or payment URL is an authority.
+function gateMoney(n){
+ return n===null?'Not set':'₹'+Math.floor(n/100).toLocaleString('en-IN')+'.'+String(n%100).padStart(2,'0');
+}
+function assessPayment(raw,inputs){
+ const qr=parseRequest(raw),bill=inputs.amount.trim(),expected=inputs.recipient.trim();
+ const amount=paise(bill),delta=qr.amount===null||amount===null?null:qr.amount-amount;
+ const diff=delta===null?'—':gateMoney(Math.abs(delta))+(delta>0?' more':delta<0?' less':'');
+ const problems=[],needs=[];
+ const different=expected&&expected.toLowerCase()!==qr.addr.toLowerCase();
+ if(delta)problems.push('The QR asks for '+diff+' than your bill. Check the bill and ask for a corrected QR.');
+ if(expected&&!VPA.test(expected))problems.push('Enter a valid expected UPI ID from a trusted source.');
+ else if(different)problems.push('Recipient mismatch. The QR points to a different UPI ID.');
+ if(inputs.intent==='receive'||qr.refundCue)problems.push('Stop. This QR sends money. Never scan to receive a refund, reward or cashback.');
+ if(qr.pinCue)problems.push('Stop. The wording asks for a PIN or verification code. Do not share it.');
+ if(qr.urgencyCue)problems.push('Suspicious pressure or impersonation wording. Verify through a trusted channel.');
+ if(amount===null){
+  if(bill)problems.push('Use a positive rupee amount with at most two decimal places.');
+  else needs.push('Enter the amount from your bill.');
+ }
+ if((amount||0)>100000000||(qr.amount||0)>100000000)problems.push('Above SafePay’s ₹10,00,000 review limit. Handoff disabled.');
+ if(!['receive','send'].includes(inputs.intent))needs.push('Choose your payment intention.');
+ if(qr.amount===null&&inputs.edited!==null&&paise(inputs.edited.trim())!==amount)
+  problems.push('The amount in AI Review differs from your bill. Re-enter the bill or reset the edited amount.');
+ if(!qr.hasName)problems.push('The QR has no recipient name. Ask for a complete payment request.');
+ if(qr.unsupported)problems.push('This request uses unsupported fields or payment terms. SafePay cannot forward it reliably.');
+ if(inputs.example||/@demo$/i.test(qr.addr))needs.push('Example only. This request cannot open a payment app.');
+ const state=problems.length?'blocked':needs.length?'waiting':'review';
+ const title=delta?'Amount mismatch':different?'Recipient mismatch':problems.length?'Do not proceed':needs.length?'Review required':'Confirm before opening UPI';
+ const message=problems.length?problems.join('\n'):needs.length?needs.join(' '):
+  (qr.amount===null?'No preset amount. The app will receive the bill amount you entered.':'The QR amount matches your bill.')+
+  (expected?' The UPI ID matches your entry.':' No expected UPI ID was provided. Check the ID independently.');
+ const stamp=JSON.stringify([raw,inputs.serial,inputs.amount,inputs.recipient,inputs.intent,inputs.edited,inputs.example]);
+ return {state,title,message,qr,amount,expected,delta,diff,stamp};
+}
+function handoffURI(result){
+ if(result.state!=='review'||!result.amount)throw Error('Payment review incomplete');
+ const q=result.qr;
+ const pairs=[['pa',q.addr],['pn',q.name],['am',(Math.floor(result.amount/100))+'.'+String(result.amount%100).padStart(2,'0')],['cu','INR']];
+ for(const [key,value] of q.forward)pairs.push([key,value]);
+ return 'upi://pay?'+pairs.map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+}
+
+// Keep only this scan's source in memory. Reparse it on confirmation and launch.
+let gateSource=null,approvedStamp=null,shownStamp=null;
+function gateInputs(){
+ return {serial:scanSerial,amount:$('expectedAmt').value,recipient:$('expectedID').value,
+  intent:$('intent').value,example:gateSource.example,
+  edited:linked&&manualAmount?$('f0').value:null};
+}
+function lockGate(){
+ approvedStamp=null;
+ $('independentCheck').checked=false;
+ $('openUPI').disabled=true;
+ $('verifyState').textContent='Not yet verified';
+ $('launchState').textContent='';
+ if($('paymentGate').dataset.state==='confirmed')$('paymentGate').dataset.state='review';
+}
+function clearGate(){
+ lockGate();gateSource=shownStamp=null;
+ $('planSlot').append($('quickBill'));
+ $('independentCheck').disabled=true;
+ $('paymentGate').dataset.state='waiting';
+ $('gateFlash').hidden=true;
+ for(const id of ['gateTitle','gateNotice','gateBill','gateQR','gateDelta','gatePayee','gateExpected','gateFlash','gateTerms','confirmText'])$(id).textContent='';
+}
+function drawGate(){
+ lockGate();shownStamp=null;
+ $('independentCheck').disabled=true;
+ if(!gateSource||!requestData)return;
+ if($('quickBill').parentElement!==$('gateSlot'))$('gateSlot').append($('quickBill'));
+ const g=assessPayment(gateSource.raw,gateInputs());
+ const eligible=g.state==='review';
+ $('paymentGate').dataset.state=g.state;
+ $('gateTitle').textContent=g.title;
+ $('gateNotice').textContent=g.message;
+ $('gateBill').textContent=gateMoney(g.amount);
+ $('gateQR').textContent=g.qr.amount===null?'Not preset':gateMoney(g.qr.amount);
+ $('gateDelta').textContent=g.diff;
+ $('gatePayee').textContent=g.qr.addr;
+ $('gateExpected').textContent=g.expected||'Not provided';
+ $('gateFlash').hidden=g.state!=='blocked';
+ $('gateFlash').textContent=g.delta?
+  'Expected '+gateMoney(g.amount)+' · QR '+gateMoney(g.qr.amount)+'\n'+g.diff+' · UPI handoff blocked':
+  g.state==='blocked'?'UPI handoff blocked · '+g.title:'';
+ $('gateTerms').textContent=eligible?'Review '+gateMoney(g.amount)+' to '+g.qr.addr:
+  g.state==='blocked'?'Handoff blocked. Resolve the warning first.':'Complete the checks to continue.';
+ $('confirmText').textContent=eligible?'I independently checked '+g.qr.addr+' and the amount of '+gateMoney(g.amount)+' against a trusted source.':'Confirmation is available only when the checks pass.';
+ $('independentCheck').disabled=!eligible;
+ $('openUPI').textContent=eligible?'Open UPI app':g.state==='blocked'?'Handoff blocked':'Complete review first';
+ shownStamp=g.stamp;
+}
+function reviewAgain(){
+ lockGate();
+ if(gateSource&&requestData)compareRequest(false);
+ $('launchState').textContent='Details changed. Check the latest recipient and amount again.';
+}
+function currentGate(){
+ if(!gateSource||!requestData||document.body.dataset.view!=='scan'||document.hidden)return null;
+ try{
+  const g=assessPayment(gateSource.raw,gateInputs());
+  if(g.state!=='review'||g.stamp!==shownStamp||g.qr.addr!==requestData.addr||g.qr.amount!==requestData.amount||
+     $('gatePayee').textContent!==g.qr.addr||$('gateBill').textContent!==gateMoney(g.amount)||
+     $('gateQR').textContent!==(g.qr.amount===null?'Not preset':gateMoney(g.qr.amount)))return null;
+  return g;
+ }catch{return null}
+}
+$('independentCheck').onchange=()=>{
+ if(!$('independentCheck').checked){lockGate();return}
+ const g=currentGate();
+ if(!g){reviewAgain();return}
+ approvedStamp=g.stamp;
+ $('paymentGate').dataset.state='confirmed';
+ $('verifyState').textContent='Checked by you · no bank lookup';
+ $('openUPI').disabled=false;
+ $('launchState').textContent='';
+};
+function openPaymentApp(uri){window.location.assign(uri)}
+$('openUPI').onclick=event=>{
+ event.preventDefault();
+ const g=currentGate();
+ if(!event.isTrusted||!g||!$('independentCheck').checked||approvedStamp!==g.stamp){reviewAgain();return}
+ // Consume the review before navigating. The page never claims payment success.
+ lockGate();
+ try{
+  const uri=handoffURI(g);
+  $('launchState').textContent='If no app opens, use a supported phone. SafePay cannot tell whether a payment was made. Check your app before retrying.';
+  openPaymentApp(uri);
+ }catch{$('launchState').textContent='Could not open a UPI app. Confirm the details independently on a supported phone.'}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lockGate()});
+
 function renderRuleItems(rules){
  return rules.map(r=>'<li class="'+r.status+'"><div><strong>'+esc(r.label)+'</strong><span>'+esc(r.detail)+'</span></div><span class="badge '+(r.status==='triggered'?'warn':r.status==='clear'?'':'neutral')+'">'+(r.status==='triggered'?'Triggered':r.status==='clear'?'Clear':'Not checked')+'</span></li>').join('');
 }
@@ -2117,14 +2333,17 @@ function stopReader(){
  $('readerTitle').textContent=requestData?'Request details':'QR reader';
  $('readerState').textContent='On device';
 }
-function clearRequest(){
+function clearRequest(keepPlan=false){
+ const preserve=keepPlan&&!requestData;
+ clearGate();
  const wasLinked=linked;
  linked=false;manualAmount=false;
  requestData=null;lastQRSummary=null;lastQRParseErr='';stopReader();
  $('receipt').hidden=$('check').hidden=true;
  delete $('instantReview').dataset.state;delete $('instantReview').dataset.tone;$('independentCheck').checked=false;
  $('verifyState').textContent='Not yet verified';
- for(const id of ['intent','expectedID','expectedAmt','linkInput','picture'])$(id).value='';
+ if(!preserve)for(const id of ['intent','expectedID','expectedAmt'])$(id).value='';
+ $('linkInput').value=$('picture').value='';
  for(const id of ['instantTitle','instantReasons','instantLabel','instantModel','qrName','qrAddr','qrAmount','qrNotes','outcome','scanMessage','qrRules'])$(id).textContent='';
  if(wasLinked)selectRow(samples[0],0);
  $('allChecks').open=false;
@@ -2213,6 +2432,7 @@ function showInstantReview(q){
 
 function compareRequest(record=false){
  const data=requestData;if(!data)return;
+ lockGate();if(record)scanSerial++;
  const intent=$('intent').value,expected=$('expectedID').value.trim(),bill=$('expectedAmt').value.trim();
  const alerts=[],notes=[];
  let idMismatch=false,amtMismatch=false,idStatus='Not compared',amtStatus=data.amount===null?'No amount in QR':'Not compared';
@@ -2246,14 +2466,14 @@ function compareRequest(record=false){
  const state=stopRefund?'Stop — refund/PIN warning':idMismatch&&amtMismatch?'Recipient & amount mismatch':idMismatch?'Recipient mismatch':amtMismatch?'Amount mismatch':hasAlert?'Warning triggered':'QR checked (verify independently)';
  const amountLabel=data.amount===null?'No preset amount':(data.amount/100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
  lastQRSummary={state,hasAlert,phrases,phraseWarnings,large,stopRefund,idMismatch,amtMismatch,idStatus,amtStatus,amountLabel,maskedID:maskVPA(data.addr),independentChecked:$('independentCheck').checked,rules};
- showInstantReview(lastQRSummary);
+ showInstantReview(lastQRSummary);drawGate();
  $('verifyState').textContent=$('independentCheck').checked?'Reminder acknowledged':'Not yet verified';
  $('handoffNote').textContent=data.amount!==null?'The QR amount and checks carry over automatically.':sourceAmount()!==null?'Your bill amount will be used.':'No preset amount. Enter the bill here or in review.';
  if(record){
   pushHistory({kind:'qr',state,maskedID:maskVPA(data.addr),amountLabel,detail:idStatus+' · '+amtStatus});
  }
  if(record){
-  scanSerial++;scanVersion=0;importQR();
+  scanVersion=0;importQR();
   if(showingScan())deviceArea.enter();
  }else{
   scanVersion++;
@@ -2265,9 +2485,9 @@ function compareRequest(record=false){
 let lastBill='';
 function inspectQR(value,example=false){
  if(document.body.dataset.view!=='scan')showTab('scan');
- clearRequest();
- try{requestData=parseRequest(value);lastQRParseErr=''}
- catch(err){lastQRParseErr=err.message;msg(err.message);return}
+ clearRequest(true);
+ try{requestData=parseRequest(value);gateSource=Object.freeze({raw:value,example});lastQRParseErr=''}
+ catch(err){lastQRParseErr=err.message;msg('Handoff blocked. '+err.message);$('scanMessage').scrollIntoView({block:'nearest'});return}
  const {name,addr,amount,other,hasName}=requestData;
  $('qrKind').textContent=example?'Fictional example · extracted':'QR information extracted (untrusted)';
  $('extractState').textContent=hasName?'Extracted (self-reported name)':'Extracted (no payee name)';
@@ -2281,7 +2501,7 @@ function inspectQR(value,example=false){
 function paste(open){
  if(open&&document.body.dataset.view!=='scan')showTab('scan');
  $('pasteForm').hidden=!open;$('pasteBtn').setAttribute('aria-expanded',String(open));
- if(open){clearRequest();$('linkInput').focus()}
+ if(open){clearRequest(true);$('linkInput').focus()}
 }
 // Fast hardware BarcodeDetector (Chrome/Edge/Android) + smart multi-pass jsQR fallback.
 let qrDetector=null,qrDetectorInit=false,scanCanvas=null,scanCtx=null;
@@ -2395,7 +2615,7 @@ function decoderReady(){
 }
 $('picture').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
- clearRequest();paste(false);const token=scanToken;
+ clearRequest(true);paste(false);const token=scanToken;
  if(!decoderReady())return;
  const isImg=(file.type&&file.type.startsWith('image/'))||/\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name||'');
  if(!isImg||file.size>12582912){msg('Choose a PNG, JPG, WebP, BMP or GIF image up to 12 MB.');return}
@@ -2420,7 +2640,7 @@ $('picture').onchange=async e=>{
 };
 $('camera').onclick=async()=>{
  if(starting||stream)return;
- clearRequest();paste(false);
+ clearRequest(true);paste(false);
  if(!decoderReady())return;
  if(!navigator.mediaDevices?.getUserMedia){msg('Camera unavailable here. Upload a QR image or paste a UPI link.');return}
  const token=scanToken;starting=true;$('camera').disabled=true;
@@ -2461,7 +2681,7 @@ $('camera').onclick=async()=>{
  }catch{if(token===scanToken){stopReader();msg('Camera access unavailable. Upload a screenshot or paste a payment link instead.')}}
 };
 $('stopCam').onclick=stopReader;
-$('upload').onclick=()=>{clearRequest();$('picture').click()};
+$('upload').onclick=()=>{clearRequest(true);$('picture').click()};
 $('pasteBtn').onclick=()=>paste($('pasteForm').hidden);
 $('autoMode').onchange=()=>{
  if(requestData){delete requestData.phrases;compareRequest(false);if(!linked&&$('autoMode').checked)importQR();if(showingScan())deviceArea.enter()}
@@ -2474,6 +2694,10 @@ $('linkInput').addEventListener('input',e=>{
  }
 });
 $('pasteForm').onsubmit=e=>{e.preventDefault();inspectQR($('linkInput').value.trim())};
+$('tryMismatch').onclick=()=>{
+ clearRequest();$('expectedAmt').value='100.00';$('intent').value='send';
+ inspectQR('upi://pay?pa=sample.shop@demo&pn=Neem%20Street%20Store&am=200.00&cu=INR',true);
+};
 $('example').onclick=()=>inspectQR('upi://pay?pa=sample.shop@demo&pn=Neem%20Street%20Store&am=250.00&cu=INR',true);
 $('resetQR').onclick=()=>{clearRequest();$('camera').focus()};
 $('toReview').onclick=()=>{
@@ -2481,10 +2705,10 @@ $('toReview').onclick=()=>{
  if(!linked)importQR();
  location.hash='review';
 };
-$('independentCheck').addEventListener('change',()=>compareRequest(false));
+$('quickBill').addEventListener('change',()=>{if(requestData&&gateSource&&assessPayment(gateSource.raw,gateInputs()).stamp!==shownStamp)compareRequest(false)});
 for(const id of ['intent','expectedID','expectedAmt'])$(id).addEventListener('input',()=>compareRequest(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(starting||stream))stopReader()});
-window.addEventListener('pagehide',clearRequest);
+window.addEventListener('pagehide',()=>clearRequest());
 
 // The Hindi video is separate from the guided, interactive tour.
 const hiMovie=$('hindiFilm'),chapterButtons=Array.from($('hiChapters').children);
@@ -2525,6 +2749,7 @@ hiMovie.addEventListener('timeupdate',()=>markChapter(hiMovie.currentTime));
 hiMovie.addEventListener('playing',()=>{$('hiStatus').textContent=''});
 hiMovie.addEventListener('error',()=>{$('hiStatus').textContent='वीडियो नहीं खुला। आप इसे डाउनलोड करके देख सकते हैं।'});
 function showTab(tab){
+ if(tab!=='scan')lockGate();else if(requestData&&gateSource)drawGate();
  document.body.dataset.view=tab;
  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==tab);
  document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
