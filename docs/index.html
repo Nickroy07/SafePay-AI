@@ -132,7 +132,9 @@ header{padding-block:20px}
 #resetQR:hover{background:#16443d}
 .scanOptions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin:14px 0 6px}
 .scanOptions .autoChoice{margin:0;min-height:40px}
-#vibrateAlerts{width:20px;height:20px;min-height:0;margin:0;accent-color:#006654;cursor:pointer}
+#alertStatus:empty{display:none}
+#alertStatus{flex-basis:100%;font-size:14px}
+#vibrateAlerts,#soundAlerts{width:20px;height:20px;min-height:0;margin:0;accent-color:#006654;cursor:pointer}
 .autoChoice{display:flex;align-items:center;gap:10px;margin:18px 0 8px;width:fit-content;cursor:pointer;font-size:15px}
 #autoMode{appearance:none;width:40px;height:24px;padding:3px;border:0;border-radius:30px;background:#697780;margin:0;cursor:pointer}
 #autoMode:checked{background:#006654}
@@ -817,6 +819,9 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 <div class="scanOptions">
  <label class="autoChoice"><input type="checkbox" role="switch" id="autoMode" checked autocomplete="off">Automatic review</label>
  <label id="vibrateOption" class="autoChoice" hidden><input type="checkbox" id="vibrateAlerts" checked autocomplete="off">Vibrate on warnings</label>
+ <label class="autoChoice"><input type="checkbox" id="soundAlerts" checked autocomplete="off">Warning sound</label>
+ <button type="button" id="testAlert">Test alert</button>
+ <span id="alertStatus" role="status"></span>
 </div>
 <div class="buttons"><button class="primary" id="camera"><svg viewBox="0 0 24 24"><path d="M8 4H5Q3 4 3 6V9M16 4H19Q21 4 21 6V9M21 15V18Q21 20 19 20H16M8 20H5Q3 20 3 18V15M2 12H22"/></svg>Scan QR</button><button id="upload"><svg viewBox="0 0 24 24"><path d="M3 15V19Q3 21 5 21H19Q21 21 21 19V15M12 3V16M6 9L12 3L18 9"/></svg>Upload image</button></div>
 <input hidden id="picture" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif">
@@ -1660,7 +1665,7 @@ function reportHTML(id,tag,title,lead,visual,content,warn=false){
  if(id==='output'){cancelGuide();cancelGuide=()=>{}}
  $(id).innerHTML='<div id="readout'+id+'" class="enter"><div class="heroBox"><div class="kicker '+(warn?'warnText':'')+'">'+esc(tag)+'</div><h2>'+esc(title)+'</h2><p>'+esc(lead)+'</p>'+visual+'</div><div class="contentBox">'+content+'</div></div>';
 }
-function empty(id){
+function empty(id,notify=false){
  if(id==='genResult'){labIntro();return}
  if(!ready){
    if(lastModelErr)unavailablePanel(id,lastModelErr);
@@ -1670,7 +1675,9 @@ function empty(id){
  if(deviceArea.advisory())return;
  if(activeSample>=0){
    const row=samples[activeSample].slice();row[0]=Number(row[0].toFixed(2));const features=transform(row);
-   render({kind:'review',row,features,index:activeSample,res:predict(features),preview:true},id);
+   const preview={kind:'review',row,features,index:activeSample,res:predict(features),preview:true};
+   render(preview,id);
+   if(notify)warningPulse.review(preview);
  }else pendingReview();
 }
 function unavailablePanel(id,reason){
@@ -1681,7 +1688,7 @@ function unavailablePanel(id,reason){
 function insufficientPanel(id,reason){
  reportHTML(id,'Input check','Insufficient information','No prediction was made.','',advice('Check the highlighted input',reason,'amber'),true);
 }
-function selectRow(row,index=-1,fromQR=false){
+function selectRow(row,index=-1,fromQR=false,notify=false){
  linked=fromQR;
  row.forEach((v,i)=>$('f'+i).value=(i===0&&index>=0)?Number(v).toFixed(2):v);activeSample=index;
  clearFieldErrors();
@@ -1689,7 +1696,7 @@ function selectRow(row,index=-1,fromQR=false){
  $('mode').classList.toggle('edited',index===-1);
  $('scenario').textContent=scenarioNotes[index]||'Your changes apply only to this example. Run the review again to update the result.';
  Array.from($('samples').children).forEach((el,i)=>{el.classList.toggle('chosen',i===index);el.setAttribute('aria-pressed',String(i===index))});
- showSource();deviceArea.reset();lastAI=null;$('problem').textContent='';empty('output');renderConsolidated();
+ showSource();deviceArea.reset();lastAI=null;$('problem').textContent='';empty('output',notify);renderConsolidated();
 }
 function getAISignals(item,limit=3){
  const values=item.row?new Array(20).fill(0):item.res.paths.slice();
@@ -1782,6 +1789,7 @@ function analyse(row,x,automatic=false){
  const saved=automatic&&qr?historyRows.findIndex(h=>h.automatic&&h.qr?.serial===qr.serial):-1;
  if(saved<0)pushHistory(item);else historyRows[saved]=item;
  render(item,'output');renderConsolidated();
+ warningPulse.review(item);
  if(!automatic)focusReport('output');
 }
 
@@ -1831,7 +1839,7 @@ $('form').oninput=e=>{
  clearFieldErrors();
  showSource();deviceArea.paint();$('problem').textContent='';empty('output');updateAutomaticReview();
 };
-Array.from($('samples').children).forEach((b,i)=>b.onclick=()=>selectRow(samples[i],i));
+Array.from($('samples').children).forEach((b,i)=>b.onclick=()=>selectRow(samples[i],i,false,true));
 function download(name,data,type){
  const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
@@ -2209,35 +2217,96 @@ function gateInputs(){
 // One short pattern per warning episode. Visual warnings and the gate never
 // depend on hardware availability, browser permission or haptic preferences.
 const warningPulse=(()=>{
- const option=$('vibrateAlerts'), pattern=[550,180,550,180,550];
- let pending,until=0,notified=false;
+ const vibration=$('vibrateAlerts'),sound=$('soundAlerts'),status=$('alertStatus');
+ const duration=2000;
+ let audio,voice,until=0,gate=new Set(),model=new Set();
  try{$('vibrateOption').hidden=typeof navigator.vibrate!=='function'}catch{}
- function cancel(){
-  clearTimeout(pending);
+ // Unlock audio on the gesture that starts a scan, before async camera/file work.
+ function prime(){
+  if(!sound.checked||!['scan','review'].includes(document.body.dataset.view))return;
+  try{
+   const Context=window.AudioContext||window.webkitAudioContext;
+   if(!Context)return;
+   if(!audio||audio.state==='closed')audio=new Context();
+   if(audio.state!=='running')audio.resume().catch(()=>{});
+  }catch{}
+ }
+ for(const event of ['click','touchend','keydown'])document.addEventListener(event,prime,{capture:true,passive:true});
+ function silence(){
+  if(!voice)return;
+  const old=voice;voice=null;
+  try{old.stop();old.disconnect()}catch{}
+ }
+ function stopVibration(){
   if(until>performance.now()){
    try{navigator.vibrate(0)}catch{}
   }
   until=0;
  }
- function reset(){cancel();notified=false}
+ function cancel(){silence();stopVibration()}
+ function reset(){cancel();gate.clear();model.clear();status.textContent=''}
+ function tone(){
+  silence();prime();
+  if(!audio)return false;
+  const now=audio.currentTime,end=now+duration/1000;
+  const osc=audio.createOscillator(),gain=audio.createGain();
+  osc.type='sine';
+  for(let i=0;i<8;i++)osc.frequency.setValueAtTime(i%2?660:880,now+i*.25);
+  gain.gain.setValueAtTime(0,now);
+  gain.gain.linearRampToValueAtTime(.16,now+.02);
+  gain.gain.setValueAtTime(.16,end-.05);
+  gain.gain.linearRampToValueAtTime(0,end);
+  osc.connect(gain);gain.connect(audio.destination);
+  osc.onended=()=>{osc.disconnect();gain.disconnect();if(voice===osc)voice=null};
+  voice=osc;osc.start(now);osc.stop(end);
+  // Never queue a stale alarm for a later tap if autoplay is blocked.
+  if(audio.state!=='running')setTimeout(()=>{
+   if(voice===osc&&audio.state!=='running'){silence();status.textContent='Sound blocked. Tap Test alert to retry.'}
+  },300);
+  return true;
+ }
  function play(){
-  if(notified||!option.checked||document.hidden||document.body.dataset.view!=='scan')return;
-  notified=true;
-  try{
-   if(typeof navigator.vibrate==='function'&&navigator.vibrate(pattern))
-    until=performance.now()+pattern.reduce((a,b)=>a+b,0);
-  }catch{/* Visual feedback remains available. */}
+  if(document.hidden||playing||!['scan','review'].includes(document.body.dataset.view))return;
+  const info=[];
+  if(vibration.checked&&!$('vibrateOption').hidden){
+   try{
+    if(navigator.vibrate(duration))until=performance.now()+duration;
+    else info.push('Vibration blocked.');
+   }catch{info.push('Vibration unavailable.')}
+  }
+  if(sound.checked){
+   try{if(!tone())info.push('Sound unavailable.')}catch{info.push('Sound unavailable.')}
+  }
+  status.textContent=info.join(' ');
  }
- function update(active,typing=false){
-  if(!active){reset();return}
-  if(notified)return;
-  clearTimeout(pending);
-  if(typing)pending=setTimeout(play,450);
-  else play();
+ function update(keys){
+  const fresh=keys.some(k=>!gate.has(k));
+  gate=new Set(keys);
+  if(fresh)play();
+  else if(!gate.size&&!model.size)cancel();
  }
- option.onchange=()=>{if(!option.checked)cancel()};
+ function review(item){
+  const keys=inputWarnings(item.row,item.autoLocation);
+  if(item.res.score>.5)keys.push('elevated');
+  const fresh=keys.some(k=>!model.has(k));
+  model=new Set(keys);
+  if(!item.automatic){
+   if(keys.length||item.qr?.issues.length||item.qr?.stop)play();
+   else cancel();
+  }else if(fresh)play();
+  else if(!gate.size&&!model.size)cancel();
+ }
+ vibration.onchange=()=>{if(!vibration.checked)stopVibration()};
+ sound.onchange=()=>{if(!sound.checked)silence();else prime()};
+ $('testAlert').onclick=()=>{
+  if(!sound.checked&&($('vibrateOption').hidden||!vibration.checked)){
+   status.textContent='Turn on an alert first.';return;
+  }
+  play();
+  if(!status.textContent)status.textContent='If silent, check media volume and Do Not Disturb.';
+ };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
- return {update,cancel,reset};
+ return {update,review,cancel,reset};
 })();
 function lockGate(){
  approvedStamp=null;
@@ -2256,7 +2325,7 @@ function clearGate(){
  $('gateFlash').hidden=true;
  for(const id of ['gateTitle','gateNotice','gateBill','gateQR','gateDelta','gatePayee','gateExpected','gateFlash','gateTerms','confirmText'])$(id).textContent='';
 }
-function drawGate(typing=false){
+function drawGate(){
  lockGate();shownStamp=null;
  $('independentCheck').disabled=true;
  if(!gateSource||!requestData)return;
@@ -2281,7 +2350,14 @@ function drawGate(typing=false){
  $('independentCheck').disabled=!eligible;
  $('openUPI').textContent=eligible?'Open UPI app':g.state==='blocked'?'Handoff blocked':'Complete review first';
  shownStamp=g.stamp;
- warningPulse.update(g.state==='blocked'||!!lastQRSummary?.hasAlert,typing);
+ const q=lastQRSummary;
+ const flags=q.rules.filter(r=>r.status==='triggered'&&r.id!=='missing-details').map(r=>r.id);
+ if(q.large)flags.push('large');
+ if(q.idMismatch)flags.push('different-id');
+ if(q.amtMismatch)flags.push('different-amount');
+ if($('intent').value==='receive')flags.push('receive-intent');
+ if(g.state==='blocked')flags.push('blocked');
+ warningPulse.update(flags.concat(q.phrases.topics));
 }
 function reviewAgain(){
  lockGate();
@@ -2472,7 +2548,7 @@ function showInstantReview(q){
  $('readerState').textContent=active?'Reviewed locally':'Manual mode';
 }
 
-function compareRequest(record=false,typing=false){
+function compareRequest(record=false){
  const data=requestData;if(!data)return;
  lockGate();if(record)scanSerial++;
  const intent=$('intent').value,expected=$('expectedID').value.trim(),bill=$('expectedAmt').value.trim();
@@ -2508,7 +2584,7 @@ function compareRequest(record=false,typing=false){
  const state=stopRefund?'Stop — refund/PIN warning':idMismatch&&amtMismatch?'Recipient & amount mismatch':idMismatch?'Recipient mismatch':amtMismatch?'Amount mismatch':hasAlert?'Warning triggered':'QR checked (verify independently)';
  const amountLabel=data.amount===null?'No preset amount':(data.amount/100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
  lastQRSummary={state,hasAlert,phrases,phraseWarnings,large,stopRefund,idMismatch,amtMismatch,idStatus,amtStatus,amountLabel,maskedID:maskVPA(data.addr),independentChecked:$('independentCheck').checked,rules};
- showInstantReview(lastQRSummary);drawGate(typing);
+ showInstantReview(lastQRSummary);drawGate();
  $('verifyState').textContent=$('independentCheck').checked?'Reminder acknowledged':'Not yet verified';
  $('handoffNote').textContent=data.amount!==null?'The QR amount and checks carry over automatically.':sourceAmount()!==null?'Your bill amount will be used.':'No preset amount. Enter the bill here or in review.';
  if(record){
@@ -2529,7 +2605,7 @@ function inspectQR(value,example=false){
  if(document.body.dataset.view!=='scan')showTab('scan');
  clearRequest(true);
  try{requestData=parseRequest(value);gateSource=Object.freeze({raw:value,example});lastQRParseErr=''}
- catch(err){lastQRParseErr=err.message;msg('Handoff blocked. '+err.message);warningPulse.update(true);$('scanMessage').scrollIntoView({block:'nearest'});return}
+ catch(err){lastQRParseErr=err.message;msg('Handoff blocked. '+err.message);warningPulse.update(['invalid-qr']);$('scanMessage').scrollIntoView({block:'nearest'});return}
  const {name,addr,amount,other,hasName}=requestData;
  $('qrKind').textContent=example?'Fictional example · extracted':'QR information extracted (untrusted)';
  $('extractState').textContent=hasName?'Extracted (self-reported name)':'Extracted (no payee name)';
@@ -2748,7 +2824,7 @@ $('toReview').onclick=()=>{
  location.hash='review';
 };
 $('quickBill').addEventListener('change',()=>{if(requestData&&gateSource&&assessPayment(gateSource.raw,gateInputs()).stamp!==shownStamp)compareRequest(false)});
-for(const id of ['intent','expectedID','expectedAmt'])$(id).addEventListener('input',()=>compareRequest(false,id!=='intent'));
+for(const id of ['intent','expectedID','expectedAmt'])$(id).addEventListener('input',()=>compareRequest(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(starting||stream))stopReader()});
 window.addEventListener('pagehide',()=>clearRequest());
 
