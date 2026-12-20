@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 7
     env:
       CHROME_CHANNEL: chrome
+      SHOW_UI: 1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,3 +19,8 @@ jobs:
         with:
           node-version: 22
       - run: node model/replay.mjs
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - run: node model/check.mjs && node tests/regression.mjs
+      - run: node tests/insights.cjs
+      - if: always()
+        run: node tests/qr-review.cjs && node tests/device-location.cjs && node tests/review-lab.cjs

@@ -49,3 +49,7 @@ for(const [i,{features,label}] of pairs.entries()){
 }
 const report={version:MODEL_VERSION,numericHash:NUMERIC_MODEL_HASH,source,csvBlob:hash,compared,changedLocations,sweep,swapped};
 console.log('METRICS '+JSON.stringify(report));
+const embedded=html.match(/const replayEvidence=(.*?);/);
+assert.ok(embedded,'Missing evidence snapshot');
+assert.deepEqual(JSON.parse(embedded[1]),report,'Rebuild the evidence snapshot after any model or data change');
+console.log('PASS 20,000 exact tree and path comparisons, 20,000 location swaps and both threshold sweeps');
