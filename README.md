@@ -207,6 +207,25 @@ node tests/device-location.cjs
 node model/export_numeric.mjs /path/to/best_rf_model.pkl
 ```
 
+### Time a QR upload through AI Review
+
+Run `node tests/qr-timing.cjs` from a checkout that matches the published app. This online test uses Google Chrome and Playwright (1.56.1 in CI). It compares the live HTML with `docs/index.html` before measuring.
+
+The test uploads the fictional ₹315.75 QR from `tests/paper-shop.png` and supplies a different recipient and a ₹245.00 bill. Each review must show a fresh score, both mismatch warnings and the local question panel. The test also checks for horizontal overflow and uncaught page errors.
+
+[Example GitHub Actions run on 20 December 2026](https://github.com/Nickroy07/SafePay-AI/actions/runs/50592015010)
+
+| Chrome layout | Scan | Samples | Median | p95 |
+| --- | --- | ---: | ---: | ---: |
+| Desktop (1440 × 940) | First | 5 | 247.0 ms | 456.1 ms |
+| Desktop (1440 × 940) | Repeat | 30 | 66.6 ms | 72.0 ms |
+| Mobile emulation (390 × 844) | First | 5 | 216.3 ms | 250.0 ms |
+| Mobile emulation (390 × 844) | Repeat | 30 | 66.8 ms | 68.6 ms |
+
+For each layout, five fresh browser contexts each run one first scan and six repeats. Timing starts at the file input change event and ends after two animation frame callbacks give Chrome a chance to paint the result. It excludes initial page load, camera use and human input time. The log breaks out QR decoding and rules, review handoff and model readiness, DOM updates and the wait for frames.
+
+These numbers describe one CI runner. Chrome emulates the mobile viewport and touch input on the same machine. Actual phone performance may differ. With just five first scans, the nearest-rank p95 is the slowest observation.
+
 ---
 
 ## Judge Demo Walkthrough (8 Scenarios)
