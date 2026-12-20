@@ -29,6 +29,8 @@ async function check(browser,url,width){
    }
  });
  await page.goto(url+'#scan',{waitUntil:'domcontentloaded'});
+ // Explicitly exercise the manual controls. auto-score.cjs covers the default flow.
+ await page.uncheck('#autoMode');
  await click('example');await page.selectOption('#intent','send');await page.fill('#expectedAmt','245');await click('toReview');
  await page.waitForSelector('#status[data-state=ready]',{timeout:40000});
  assert.equal(await page.evaluate(()=>requests),0);
