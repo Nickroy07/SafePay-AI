@@ -1,4 +1,4 @@
-name: Check local insights
+name: Verify deployed SafePay
 on:
   push:
     branches: [feature/local-ai-insights]
@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 7
     env:
       CHROME_CHANNEL: chrome
-      SHOW_UI: 1
+
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,9 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node model/replay.mjs
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
-      - run: node model/check.mjs && node tests/regression.mjs
-      - run: node tests/insights.cjs
-      - if: always()
-        run: node tests/qr-review.cjs && node tests/device-location.cjs && node tests/review-lab.cjs
+      - name: Check published HTML against tested build
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsSL "https://nickroy07.github.io/SafePay-AI/?release=$GITHUB_SHA" -o /tmp/published.html || true
+            if cmp -s docs/index.html /tmp/published.html; then echo 'PASS identical Pages HTML'; exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Live mobile and desktop smoke tests
+        run: node tests/insights.cjs "https://nickroy07.github.io/SafePay-AI/?release=$GITHUB_SHA"
