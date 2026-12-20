@@ -41,12 +41,20 @@ SafePay AI keeps **four separate checks independently understandable** instead o
 | --- | --- | --- |
 | **Motion Landing + Paytm Pilot** | `#home` | Scroll-scrubbed all-intra editorial video (1920×1080, 241 frames, 0.115 eased rAF scrub, SVG grain, chapter rail `01–04`, iOS unlock), plus a slide-over **Paytm 45-Day Pilot** drawer & copyable brief generator. |
 | **QR Check** | `#scan` | Camera scan, image upload (up to 12 MB: PNG/JPG/WebP/BMP/GIF), or pasted UPI link. Uses native hardware **`BarcodeDetector`** where supported with a fast, white-backed multi-pass **`jsQR`** fallback (1.8s budget). Handles real Paytm/PhonePe/GPay UPI parameters (`cu=inr`, `am=` / `am=0.00`, `+` in VPA, `mc`, `mode`, `orgid`, `sign`, `tr`). |
-| **AI Review** | `#review` | Review a sample or edit 20 fields. See the next step, explicit warnings, the three strongest model factors and an optional breakdown of all 100 trees. |
+| **AI Review** | `#review` | Review a scanned request or edit a sample. See the next step, QR and input warnings, a location comparison and a breakdown of the 100 trees. |
 | **GAN Lab** | `#generator` | Edit any of 22 generated values, paste a whole array, restore the original or generate a new sample. Compare the original and edited scores using the same fixed forest. The experiment never replaces an AI review. |
 | **Session History** | `#history` | In-memory history (up to 50 items, cleared on reload) with separate filter tabs (**All**, **QR checks**, **AI reviews**, **GAN lab**), timestamps, model version, masked UPI IDs (e.g., `pa***@demo`), single-row deletion (`×`), clear-all, and a **privacy notice before CSV export**. |
 | **Model Notes** | `#model` | Exact 22-feature order, preprocessing notes, SHA-256 verification hashes, GAN training provenance, privacy guarantees, and explicit limitations. |
 
 ---
+
+## From a scan to AI Review
+
+1. Scan a payment QR, upload an image or paste a UPI link. The main action and the AI Review tab use the same request. The page shows the claimed name, a masked ID, the exact requested amount and comparison results. A new scan replaces the previous inputs and score.
+2. A fixed QR amount stays read-only, even if the bill differs. When the amount is blank or zero, the review accepts a bill amount or manual entry. An absent amount cannot generate a score.
+3. Check the assumptions before running the model. The QR does not establish the recipient category, GPS location, fraud history or account activity. Only the amount enters the numerical model from the request. Other fields start from an editable synthetic example with *New payee* and *Normal* as assumptions. The independent amount-ratio feature retains an example value because its formula is undocumented.
+4. Select *Unusual* or *High risk* and run the review. The page runs the same forest again with only the location changed to *Normal*. It displays both scores even when they are identical. A separate warning remains visible regardless of score. The independent inconsistent-location flag can also trigger a warning.
+5. A mismatch, PIN cue or refund warning remains visible even if the forest returns zero. Example payments, past reviews and the GAN lab cannot supply a verdict for a different QR. No raw name, note or UPI address is stored in review history.
 
 ## Explicit Advisory States
 
@@ -54,8 +62,8 @@ SafePay AI **never** emits a low-risk verdict when inputs are invalid or model v
 
 | State | Meaning |
 | --- | --- |
-| **Low observed risk** | Valid model inference returned mean class-1 leaf score ≤ 0.50 and no high-value rule escalation triggered. *Still requires independent app verification.* |
-| **Elevated risk signals** | Model score > 0.50 **or** explicit high-value amount escalation (> ~₹4,747 synthetic training ceiling). |
+| **Low observed risk** | Example with score ≤ 0.50 and no input warnings. *Still requires independent app verification.* |
+| **Elevated risk signals** | Model score > 0.50. Specific warnings take priority in the heading. |
 | **Insufficient information** | Missing, invalid, zero/negative, non-integer (where required), out-of-range, or > ₹10,00,000 inputs. No prediction issued. |
 | **AI unavailable** | Classifier failed to load, timed out, or failed SHA-256 integrity verification. Never treated as safe. |
 
@@ -65,7 +73,7 @@ The upstream synthetic dataset's amount column spans approximately `₹0.01` to 
 
 - SafePay **preserves the exact INR amount** entered by the user (and never clamps values copied from QR Check).
 - For `₹0.01` to `~₹4,747.86`: exact min–max scaling runs unchanged.
-- For `> ~₹4,747.86` up to `₹10,00,000`: the model evaluates its amount feature at the upper training boundary (`1.0`), **and** a transparent rule-based warning explicitly flags the high-value amount above the synthetic ceiling and escalates the state to **`Elevated risk signals`**.
+- For `> ~₹4,747.86` up to `₹10,00,000`: the model evaluates its amount feature at the upper training boundary (`1.0`), **and** a transparent rule-based warning explicitly flags the high-value amount above the synthetic ceiling and prompts independent verification.
 - Truly invalid amounts (`0`, negative, `< ₹0.01`, `> ₹10,00,000`, `NaN`, empty) are strictly rejected with clean human-readable messages (**no raw 16-decimal dataset floats exposed**).
 
 ---
@@ -159,6 +167,7 @@ npm install --no-save --no-package-lock playwright
 npx playwright install chromium
 node tests/qr.cjs
 node tests/review-lab.cjs
+node tests/qr-review.cjs
 
 # 5. Reproduce pure-numeric binary from the verified upstream .pkl
 node model/export_numeric.mjs /path/to/best_rf_model.pkl
@@ -171,8 +180,8 @@ node model/export_numeric.mjs /path/to/best_rf_model.pkl
 1. **Normal QR payment** — Click *Try an example* (`₹250.00`), enter `sample.shop@demo` + `250.00` + *Pay someone* → all checks clear with independent verification reminder.
 2. **QR mismatch** — Upload `tests/paper-shop.png` (`₹315.75`), enter `other@demo` + `250.00` → Recipient & Amount mismatch triggered clearly.
 3. **Refund / PIN / Urgency scam** — Paste `upi://pay?pa=fake.kyc@demo&pn=Urgent%20KYC%20Refund&tn=Enter%20UPI%20PIN%20immediately&am=10000.00&cu=INR` and select *Receive money or a refund* → all 5 scam/mismatch rules trigger simultaneously.
-4. **Genuine Random Forest prediction** — In **AI Review**, test *Verified payee* (`0.0000`, `Low observed risk`), *New payee* (`0.2593`), and *Flagged payee* (`1.0000`, `Elevated risk signals`) with individual tree outputs and plain-English path contributions. The blacklist warning on the second example remains visible even when its model score is low.
-5. **High-value amount handling (`₹50,000`)** — Enter `50000` in Amount → genuine model runs at boundary `1.0` while the separate high-value rule escalates the state to `Elevated risk signals` (never silently clamped or hidden).
+4. **Genuine Random Forest prediction** — In **AI Review**, test *Verified payee* (`0.0000`, `Low observed risk`), *New payee* (`0.2593`), and *Flagged payee* (`1.0000`, above threshold) with individual tree outputs and plain-English path contributions. The blacklist warning on the second example remains visible even when its model score is low.
+5. **High-value amount handling (`₹50,000`)** — Enter `50000` in Amount → genuine model runs at boundary `1.0` while the separate high-value rule prompts verification (never silently clamped or hidden).
 6. **Unavailable model safe failure** — Click **Test unavailable model** (or open `?model=unavailable#review`) → `AI unavailable` across status, panel, and summary (never low risk); click **Retry verification** to restore.
 7. **GAN Lab** — Choose **Run experiment** for a baseline. **Try a single edit** changes just the scaled amount and reruns both versions. Change a scaled input, rerun and compare both scores. **Reset edits** restores the original sample. **Generate new sample** draws an entirely new one. The GAN only generates numbers. The forest evaluates them, with no payment rules or production integration.
 8. **History & Privacy** — Filter **QR checks** / **AI reviews** / **GAN lab**, confirm masked VPAs (`fa***@demo`), delete a single row (`×`), inspect the **CSV privacy notice**, and clear history.

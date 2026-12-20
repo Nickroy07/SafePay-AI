@@ -44,13 +44,21 @@ async function main() {
     assert.match(await page.innerText('#outcome'), /mismatch/i);
     console.log('PASS live QR example detects amount mismatch');
     await page.click('nav a[href="#review"]');
+    await page.waitForSelector('#review');
+    assert.equal(await page.inputValue('#f0'),'250.00');
+    await page.selectOption('#f6','unusual');
+    await page.click('#run');
+    assert.match(await page.innerText('#output'),/QR amount differs/);
+    assert.match(await page.innerText('#output'),/Unusual location/);
+    const beforeTour=await page.innerText('#output');
     await page.click('#tour');
     await page.locator('#guide').waitFor();
     await page.locator('#readinggenResult').waitFor({timeout:42000});
     await page.locator('#genResult').getByText(/changed from/).waitFor({timeout:10000});
     await page.locator('#guide').waitFor({state:'hidden',timeout:11000});
     await page.locator('#review').waitFor();
-    assert.match(await page.innerText('#readingoutput'), /0.2593/);
+    assert.equal(await page.innerText('#output'),beforeTour);
+    assert.equal(await page.inputValue('#f0'),'250.00');
     assert.deepEqual(errors,[]);
     console.log('PASS full live 45-second walkthrough restores the previous review');
   } finally { await browser.close() }
