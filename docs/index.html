@@ -1319,6 +1319,7 @@ $('log').onclick=e=>{
  if(item.row){
   const same=item.qr&&requestData&&item.qr.serial===scanSerial&&item.qr.version===scanVersion;
   selectRow(item.row,item.index,!!same);
+  $('f0').value=item.row[0].toFixed(2);
   if(same){manualAmount=item.qr.source==='Entered amount';updateQRForm()}
   if(item.qr&&!same){
    $('mode').textContent='Past review';
@@ -1597,7 +1598,7 @@ function renderConsolidated(){
  if(!qr&&!ai){$('summaryScan').innerHTML=$('summaryReview').innerHTML='';return}
 
  const aiElevated=!!(ai&&(ai.state===RESULT_STATES.elevated||ai.state.startsWith('Warning')||ai.state.startsWith('Stop')));
- const aiUnavail=!!(ai&&ai.state===RESULT_STATES.unavailable)||(started&&!ready&&!ai);
+ const aiUnavail=!!(ai&&ai.state===RESULT_STATES.unavailable)||!!(lastModelErr&&!ready);
  const aiInsuff=!!(ai&&ai.state===RESULT_STATES.insufficient);
  let overall='Checks completed — independent verification required',tone='',next='Verify the registered recipient name and exact bill amount inside your UPI app before proceeding.';
  if(qr&&qr.stopRefund){overall='Stop — refund / PIN warning';tone='warn';next='Do not proceed or enter your UPI PIN. A UPI payment QR sends money rather than receiving a refund or reward.'}
