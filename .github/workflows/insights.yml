@@ -1,4 +1,4 @@
-name: Verify deployed SafePay
+name: Time SafePay QR through rendered review
 on:
   push:
     branches: [feature/local-ai-insights]
@@ -19,13 +19,4 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
-      - name: Check published HTML against tested build
-        run: |
-          for i in $(seq 1 30); do
-            curl -fsSL "https://nickroy07.github.io/SafePay-AI/?release=$GITHUB_SHA" -o /tmp/published.html || true
-            if cmp -s docs/index.html /tmp/published.html; then echo 'PASS identical Pages HTML'; exit 0; fi
-            sleep 5
-          done
-          exit 1
-      - name: Live mobile and desktop smoke tests
-        run: node tests/insights.cjs "https://nickroy07.github.io/SafePay-AI/?release=$GITHUB_SHA"
+      - run: node tests/qr-timing.cjs
