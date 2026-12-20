@@ -1,12 +1,14 @@
 name: Check automatic QR review
 on:
   push:
-    branches: [feature/instant-qr-review]
+    branches: [feature/instant-qr-review, main]
+    paths: ['docs/**', 'tests/**', '.github/workflows/instant-review.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   qa:
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 9
     env:
@@ -20,9 +22,35 @@ jobs:
           node-version: 22
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
       - run: node tests/regression.mjs
-      - run: SHOW_AUTO=1 node tests/instant-review.cjs
+      - run: node tests/instant-review.cjs
       - run: node tests/qr.cjs
       - run: node tests/qr-review.cjs
       - run: node tests/device-location.cjs
       - run: node tests/insights.cjs
       - run: node tests/review-lab.cjs
+  live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      CHROME_CHANNEL: chrome
+      SITE: https://nickroy07.github.io/SafePay-AI/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - name: Wait for matching Pages HTML
+        run: |
+          for i in $(seq 1 36); do
+            if curl -fsSL --max-time 8 "$SITE?release=$GITHUB_SHA" -o /tmp/release.html && cmp -s docs/index.html /tmp/release.html; then
+              echo 'PASS published HTML matches this commit'
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - run: node tests/instant-review.cjs "$SITE?release=$GITHUB_SHA"
