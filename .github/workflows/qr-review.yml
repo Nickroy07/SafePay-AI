@@ -1,0 +1,44 @@
+name: Check QR handoff and location
+on:
+  push:
+    branches: [fix/qr-review-location]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - name: Verify the full guided walkthrough and published build
+        run: node tests/verify-pages.cjs
+        env:
+          CHROME_CHANNEL: chrome
+  live-qr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - name: Wait for the published build
+        run: |
+          for i in {1..24}; do
+            if curl -fsSL "https://nickroy07.github.io/SafePay-AI/?check=$GITHUB_SHA-$i" -o /tmp/site.html && cmp -s /tmp/site.html docs/index.html; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Verify live QR inputs and all three location settings
+        run: node tests/qr-review.cjs https://nickroy07.github.io/SafePay-AI/?verify=$GITHUB_SHA
+        env:
+          CHROME_CHANNEL: chrome
