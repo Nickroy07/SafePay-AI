@@ -144,6 +144,15 @@ header{padding-block:20px}
 #instantReasons li+li{margin-top:6px}
 #instantModel{border-top:1px solid #2342;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.45}
 #reader{scroll-margin-top:10px}
+#scan .rules-list,#scan .summary-grid,#scan .split-status{grid-auto-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#scan .rules-list li>div,#scan .story,#scan .summary-grid>div,#scan .mini-card{min-width:0}
+#scan .rules-list .badge{flex:none}
+@media(max-width:400px){
+ #scan .rules-list li{flex-direction:column;gap:5px}
+ #scan .match,#scan .summary-grid,#scan .split-status,#scan .cover{grid-template-columns:minmax(0,1fr)}
+ #scan .reader .readTop{gap:6px}
+ #scan .story h1{font-size:clamp(38px,12vw,48px)}
+}
 #reader:has(#receipt:not([hidden])) .ticket{padding:16px 19px}
 #reader:has(#receipt:not([hidden])) .amt{font-size:30px;margin:10px 0}
 @media(max-width:480px){#reader{padding:15px}#receipt{margin-top:14px}#instantReview{padding:15px}#readerState{font-size:12px}}
@@ -730,7 +739,7 @@ header nav .tutorialLink:focus-visible{outline:3px solid #449bff;outline-offset:
 <div class="cover">
 <div class="story"><small><i></i> UPI request checker</small>
 <h1>Check before<br>you <em>pay.</em></h1>
-<p>Scan a QR to see warnings instantly. Your phone checks the wording and payment details locally.</p>
+<p>Scan a QR to see warnings instantly. Your device checks the wording and payment details locally.</p>
 <label class="autoChoice"><input type="checkbox" role="switch" id="autoMode" checked autocomplete="off">Automatic review</label>
 <div class="buttons"><button class="primary" id="camera"><svg viewBox="0 0 24 24"><path d="M8 4H5Q3 4 3 6V9M16 4H19Q21 4 21 6V9M21 15V18Q21 20 19 20H16M8 20H5Q3 20 3 18V15M2 12H22"/></svg>Scan QR</button><button id="upload"><svg viewBox="0 0 24 24"><path d="M3 15V19Q3 21 5 21H19Q21 21 21 19V15M12 3V16M6 9L12 3L18 9"/></svg>Upload image</button></div>
 <input hidden id="picture" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif">
@@ -1174,7 +1183,7 @@ function showSource(){
  const on=linked&&!!requestData;
  $('f0').readOnly=on&&requestData.amount!==null;
  if(!on)$('fh0').textContent=FIELD_META[0].hint;
- $('reviewIntro').textContent=on?'Check the request and adjust the assumptions before running the model.':'Explore a sample payment. See what influenced the model and what to check next.';
+ $('reviewIntro').textContent=on?'Optional experiment. Adjust the example inputs to see how the score changes.':'Explore a sample payment. See what influenced the model and what to check next.';
  $('form').classList.toggle('linked',on);
  $('samples').hidden=on;
  $('switchExample').hidden=!on;
@@ -2006,7 +2015,7 @@ function renderConsolidated(){
  }else if(aiUnavail){
   aiBox='<div class="unavail-card"><small>3 · AI assessment ('+MODEL_VERSION+')</small><h4 style="margin:4px 0">'+RESULT_STATES.unavailable+'</h4><p class="note" style="margin:0">Classifier could not be verified. Never interpret as safe.</p></div>';
  }else{
-  aiBox='<div><small>3 · AI assessment ('+MODEL_VERSION+')</small><h4 style="margin:4px 0">Not yet run</h4><p class="note" style="margin:0">Review the amount and assumptions in AI review, then run the model.</p></div>';
+  aiBox='<div><small>3 · AI assessment ('+MODEL_VERSION+')</small><h4 style="margin:4px 0">Not yet run</h4><p class="note" style="margin:0">Use Manual AI review to explore assumptions.</p></div>';
  }
  const partnerBox='<div class="partner-card"><small>4 · Recipient verification (partner dependency)</small><h4 style="margin:4px 0">Unavailable in standalone prototype</h4><p class="note" style="margin:0">Extracting a UPI ID or matching text does <strong>not</strong> prove bank account ownership. Confirm the registered name inside your UPI app.</p></div>';
  if(qr&&!ai&&!aiUnavail){
@@ -2115,7 +2124,7 @@ function showInstantReview(q){
  $('instantReasons').replaceChildren(...details.map(line=>{const li=document.createElement('li');li.textContent=line;return li}));
  $('instantModel').textContent=model.state==='manual'?'Local text model off. Basic QR checks stay on.':
   model.state==='unavailable'?'Text model unavailable. Only QR rules ran.':
-  'On-device text model · '+(model.topics.length?'check highlighted wording':!requestData.hasName&&!requestData.note?'no text to assess':'no phrase flagged')+'.';
+  'On-device text model · '+(model.topics.length?'check highlighted wording':!requestData.hasName&&!requestData.note?'no text to assess':'no additional phrase match')+'.';
  $('readerState').textContent=active?'Reviewed locally':'Manual mode';
 }
 
